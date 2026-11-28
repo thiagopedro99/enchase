@@ -134,7 +134,7 @@ describe('Suggestions account', () => {
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(votesSent(fetcher)).toEqual([])
-    expect(button).toHaveFocus()
+    await waitFor(() => expect(button).toHaveFocus())
   })
 
   it('says who is signed in and marks the suggestions that the visitor voted for', async () => {
