@@ -36,4 +36,5 @@ As skills de design e de animação (de `emilkowalski/skills`) ficam fora do git
 - Mensagem **em inglês**, com **descrição curta** (uma linha, imperativo, sem ponto final).
 - **Nunca** adicionar trailer `Co-Authored-By` nem qualquer atribuição ao Claude, nos commits ou nas descrições de PR.
 - O **autor e o committer** de todo commit são o dono do repositório, nunca `Claude <noreply@anthropic.com>`: o GitHub liga esse e-mail à conta `@claude`, que passa a aparecer como contribuidora. Leia o nome e o e-mail do próprio histórico (`git log -1 --author=thiagopedro9 --format='%an <%ae>' origin/main`) e passe-os no commit. Ao trazer commits de outra sessão (cherry-pick), regrave o autor antes de enviar. Não reescreva commits que já foram enviados.
+- Os commits saem **sem assinatura**. O ambiente em nuvem assina por padrão com uma chave do contêiner (`commit.gpgsign = true` global), que não é do dono: com o autor certo, o GitHub marca o commit como não verificado. Antes do primeiro commit de uma sessão, desligue no clone com `git config --local commit.gpgsign false` (ou use `--no-gpg-sign` em rebase e cherry-pick).
 - Só commitar quando o usuário pedir.
