@@ -1,4 +1,3 @@
-import { Fragment } from 'react'
 import { UIProvider } from 'enchase'
 import { en, ptBR } from 'enchase/locales'
 import { CodeBlock } from 'enchase/experimental/code-block'
@@ -11,18 +10,14 @@ const noteStyle = { fontSize: '0.875rem', color: 'var(--enchase-color-text-secon
 
 const cellStyle = { padding: '0.5rem 0.75rem', textAlign: 'start' as const, borderBlockEnd: '1px solid var(--enchase-color-border)', verticalAlign: 'top' }
 
-const HighlightedSample = () => (
-  <>
-    {sampleTokens.map(([kind, text], index) =>
-      kind ? (
-        <span key={index} data-token={kind}>
-          {text}
-        </span>
-      ) : (
-        <Fragment key={index}>{text}</Fragment>
-      )
-    )}
-  </>
+const highlightedSample = sampleTokens.map(([kind, text], index) =>
+  kind ? (
+    <span key={index} data-token={kind}>
+      {text}
+    </span>
+  ) : (
+    text
+  )
 )
 
 const TokenTable = () => (
@@ -82,7 +77,7 @@ const meta = {
       control: 'text'
     },
     children: {
-      description: 'The same code already highlighted, in place of the plain text: text and elements, usually spans with `data-token`. It is only for show, so the copy and the line numbers do not depend on it, but with `showLineNumbers` it is split at the line breaks, inside the spans as well, and it should have the same lines as `code`. The component has no highlighter and brings none.',
+      description: 'The same code already highlighted, in place of the plain text: text and elements, usually spans with `data-token`. It is only for show, so the copy and the line numbers do not depend on it, but with `showLineNumbers` it is split at the line breaks, inside the spans as well, and it should have the same lines as `code`. Only text and HTML elements are split: an element of one of your own components is kept whole, in one line, so pass the spans themselves and not a component that draws them. The component has no highlighter and brings none.',
       control: false
     },
     label: {
@@ -135,7 +130,7 @@ export const Playground: Story = {}
 export const Highlighted: Story = {
   render: (args) => (
     <CodeBlock {...args}>
-      <HighlightedSample />
+      {highlightedSample}
     </CodeBlock>
   ),
   parameters: {
@@ -156,7 +151,7 @@ export const SyntaxConvention: Story = {
   render: () => (
     <div style={{ display: 'grid', gap: '1.5rem' }}>
       <CodeBlock code={sampleCode} label="total.ts" language="TypeScript">
-        <HighlightedSample />
+        {highlightedSample}
       </CodeBlock>
       <TokenTable />
     </div>
@@ -167,7 +162,7 @@ export const WithLineNumbers: Story = {
   args: { showLineNumbers: true },
   render: (args) => (
     <CodeBlock {...args}>
-      <HighlightedSample />
+      {highlightedSample}
     </CodeBlock>
   ),
   parameters: {
@@ -259,7 +254,7 @@ export const RightToLeft: Story = {
   render: () => (
     <div dir="rtl">
       <CodeBlock code={sampleCode} label="total.ts" language="TypeScript" showLineNumbers>
-        <HighlightedSample />
+        {highlightedSample}
       </CodeBlock>
     </div>
   )
@@ -316,7 +311,7 @@ export const CustomHooks: Story = {
       }
     >
       <CodeBlock code={sampleCode} label="total.ts" language="TypeScript" showLineNumbers>
-        <HighlightedSample />
+        {highlightedSample}
       </CodeBlock>
     </div>
   )
