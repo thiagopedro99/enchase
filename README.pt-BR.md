@@ -1040,7 +1040,7 @@ Cada hook devolve o estado e um getter por parte (`getTabProps(value, props?)`, 
 
 ## Experimental
 
-`enchase/experimental/<nome>` também guarda componentes novos, ainda fora da API estável, e não só os aliases deprecados dos hooks acima: a forma deles ainda pode mudar fora do semver. O [VERSIONING.md](VERSIONING.md), em inglês, tem as regras. Hoje tem cinco: o `Board`, um quadro kanban, o `DateRangePicker`, um campo de período, o `EmptyState`, o bloco para quando não há nada a mostrar, o `FileUpload`, um campo para escolher arquivos, e o `Stepper`, o indicador de um processo em etapas. O `Board`:
+`enchase/experimental/<nome>` também guarda componentes novos, ainda fora da API estável, e não só os aliases deprecados dos hooks acima: a forma deles ainda pode mudar fora do semver. O [VERSIONING.md](VERSIONING.md), em inglês, tem as regras. Hoje tem sete: o `Board`, um quadro kanban, o `CodeBlock`, um bloco de código com botão de copiar, o `DateRangePicker`, um campo de período, o `EmptyState`, o bloco para quando não há nada a mostrar, o `FileUpload`, um campo para escolher arquivos, o `Stepper`, o indicador de um processo em etapas, e a `Timeline`, uma lista de acontecimentos em ordem. O `Board`:
 
 ```tsx
 'use client'

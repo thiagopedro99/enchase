@@ -211,7 +211,7 @@ Each hook has an entry of its own, `enchase/headless/tabs`, `pagination`, `segme
 
 ## Experimental
 
-`enchase/experimental/<name>` also holds components that are new and not yet part of the stable API, not only the deprecated hook aliases above: their shape can still change outside semver. [VERSIONING.md](VERSIONING.md#experimental) has the rules. Today there are five: `Board`, a Kanban board, `DateRangePicker`, a field for a period, `EmptyState`, the block for when there is nothing to show, `FileUpload`, a field to choose files, and `Stepper`, the indicator of a process in steps. The `Board`:
+`enchase/experimental/<name>` also holds components that are new and not yet part of the stable API, not only the deprecated hook aliases above: their shape can still change outside semver. [VERSIONING.md](VERSIONING.md#experimental) has the rules. Today there are seven: `Board`, a Kanban board, `CodeBlock`, a block of code with a copy button, `DateRangePicker`, a field for a period, `EmptyState`, the block for when there is nothing to show, `FileUpload`, a field to choose files, `Stepper`, the indicator of a process in steps, and `Timeline`, a list of events in order. The `Board`:
 
 ```tsx
 'use client'
