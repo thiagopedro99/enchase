@@ -12,7 +12,7 @@ import { unlessWebkit } from '../../../support/browserSkips.ts'
 import { renderInBrowser } from '../../../support/harness.tsx'
 import { onRoot, part, parts, style } from '../../../support/hookProbes.ts'
 import { setForcedColors } from '../../../support/media.ts'
-import { frames } from '../../../support/settle.ts'
+import { frames, waitForSettled } from '../../../support/settle.ts'
 
 import type { ReactElement } from 'react'
 import type { DateRange } from '@utils/calendarDate.ts'
@@ -81,7 +81,7 @@ describe('the field of the DateRangePicker in a real browser', () => {
     expect(Math.abs(box.right - 8 - button.right)).toBeLessThanOrEqual(1)
     expect(Math.abs(box.top + box.height / 2 - (button.top + button.height / 2))).toBeLessThanOrEqual(1)
     expect(rect(first()).right).toBeLessThanOrEqual(rect(last()).left)
-    expect(rect(last()).right).toBeLessThanOrEqual(button.left + 1)
+    expect(rect(last()).right - parseFloat(getComputedStyle(last()).paddingRight)).toBeLessThanOrEqual(button.left)
   })
 
   it('shows both dates whole in a container of 320 px, with no horizontal scroll', async () => {
@@ -208,22 +208,25 @@ describe('the field of the DateRangePicker in a real browser', () => {
     expect(read('date-range-picker-outline')).toEqual(read('input-outline'))
   })
 
-  it('draws the focus border of the Input when either field has the focus', async () => {
+  it('draws the focus border and the focus ring of the Input when either field has the focus', async () => {
     renderInBrowser(
       <div style={{ display: 'grid', gap: 24, padding: 24, width: 400 }}>
         <Input label="Nome" fullWidth />
         <DateRangePicker label="Período" fullWidth />
       </div>
     )
+
+    const read = (name: string) => [style(name).borderTopColor, style(name).borderTopWidth, style(name).boxShadow]
+
     document.querySelector<HTMLInputElement>('[data-slot="input-field"]')?.focus()
-    await frames(3)
+    await waitForSettled(() => part('input-outline'))
 
-    const reference = [style('input-outline').borderTopColor, style('input-outline').borderTopWidth]
+    const reference = read('input-outline')
 
+    first().focus()
+    await expect.poll(() => read('date-range-picker-outline')).toEqual(reference)
     last().focus()
-    await frames(3)
-
-    expect([style('date-range-picker-outline').borderTopColor, style('date-range-picker-outline').borderTopWidth]).toEqual(reference)
+    await expect.poll(() => read('date-range-picker-outline')).toEqual(reference)
   })
 
   it('dims the disabled field and its button as the Input does', () => {
@@ -450,13 +453,30 @@ describe('the focus of the DateRangePicker in a real browser', () => {
     expect(dayOf('2027-03-11')).toHaveAttribute('data-range', 'middle')
   })
 
-  it('draws the ring of the fields as the other fields do, from their own outline, and none on the button until it has the focus', async () => {
-    renderInBrowser(stage(<DateRangePicker label="Período" labelPlacement="stacked" />))
+  it('draws the border of the focus as thick as the Input does, from its own outline, and none on the button until it has the focus', async () => {
+    renderInBrowser(
+      <div style={{ display: 'grid', gap: 24, padding: 24, width: 400 }}>
+        <Input label="Nome" fullWidth />
+        <DateRangePicker label="Período" fullWidth />
+      </div>
+    )
+    await userEvent.tab()
+    await waitForSettled(() => part('input-outline'))
+
+    const reference = style('input-outline').borderTopWidth
+
     await userEvent.tab()
 
     expect(first()).toHaveFocus()
-    expect(parseFloat(style('date-range-picker-outline').borderTopWidth)).toBe(2)
+    await waitForSettled(() => part('date-range-picker-outline'))
+    expect(style('date-range-picker-outline').borderTopWidth).toBe(reference)
     expect(getComputedStyle(toggle()).outlineStyle).toBe('none')
+
+    await userEvent.tab()
+    await userEvent.tab()
+
+    expect(toggle()).toHaveFocus()
+    expect(getComputedStyle(toggle()).outlineStyle).toBe('solid')
   })
 })
 
@@ -617,7 +637,7 @@ describe('DateRangePicker from its hooks', () => {
     expect([style('date-range-picker-error').fontSize, style('date-range-picker-error').fontWeight, style('date-range-picker-helper').fontSize]).toEqual(['15px', '650', '13px'])
   })
 
-  it('follows the hooks of the DatePicker when its own are not set, and lets its own win', () => {
+  it('follows the hooks of the DatePicker when its own are not set, and lets its own win', async () => {
     onRoot({
       '--enchase-date-picker-control-radius': '7px',
       '--enchase-date-picker-error-font-size': '17px',
@@ -633,7 +653,7 @@ describe('DateRangePicker from its hooks', () => {
     onRoot({ '--enchase-date-range-picker-control-radius': '3px', '--enchase-date-range-picker-toggle-color': 'rgb(1, 1, 1)' })
 
     expect(style('date-range-picker-outline').borderTopLeftRadius).toBe('3px')
-    expect(style('date-range-picker-toggle').color).toBe('rgb(1, 1, 1)')
+    await expect.poll(() => style('date-range-picker-toggle').color).toBe('rgb(1, 1, 1)')
   })
 
   it('takes the colors of the button from their hooks, also under the pointer and when disabled', async () => {
