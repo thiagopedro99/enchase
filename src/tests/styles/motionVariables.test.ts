@@ -20,6 +20,7 @@ const prefixes: Record<string, string> = {
   'common/DateRangePicker/subcomponentes/DateRangePickerToggle/styles.module.css': 'date-range-picker',
   'common/FileUpload/styles.module.css': 'file-upload',
   'common/FileUpload/subcomponentes/FileUploadList/styles.module.css': 'file-upload',
+  'common/Stepper/subcomponentes/StepperItem/styles.module.css': 'stepper',
   'common/DatePicker/subcomponentes/DatePickerToggle/styles.module.css': 'date-picker',
   'common/Drawer/styles.module.css': 'drawer',
   'common/Icon/swap.module.css': 'icon-swap',

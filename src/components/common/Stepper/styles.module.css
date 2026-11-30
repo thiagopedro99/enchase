@@ -1,0 +1,71 @@
+.stepper {
+  --stepper-room: calc(100cqw - var(--stepper-count, 4) * var(--enchase-stepper-step-min-width, 9rem));
+  --stepper-text-size: clamp(1px, calc(var(--stepper-room) * 9999), 100cqw);
+  --stepper-item-gap: clamp(0px, calc(var(--stepper-room) * 9999), var(--enchase-stepper-trigger-gap, var(--enchase-space-sm)));
+  --stepper-text-clip: clamp(0px, calc(var(--stepper-room) * -9999), 100vmax);
+  --stepper-summary-size: clamp(0px, calc(var(--stepper-room) * -9999), 100rem);
+  --stepper-summary-gap: clamp(0px, calc(var(--stepper-room) * -9999), var(--enchase-stepper-summary-margin-block-start, var(--enchase-space-sm)));
+  --stepper-connector-size: var(--enchase-stepper-connector-size, var(--enchase-border-width, 1px));
+  --stepper-label-inset: max(0px, calc((var(--stepper-marker-size) - 1lh) / 2));
+
+  box-sizing: border-box;
+  container-type: inline-size;
+  min-inline-size: 0;
+  margin: 0;
+  font-family: inherit;
+}
+
+:where(.stepper) {
+  inline-size: var(--enchase-stepper-width, 100%);
+  max-inline-size: 100%;
+}
+
+.stepper[data-size='sm'] {
+  --stepper-marker-size: var(--enchase-stepper-marker-size-sm, 1.5rem);
+}
+
+.stepper[data-size='md'] {
+  --stepper-marker-size: var(--enchase-stepper-marker-size-md, 2rem);
+}
+
+.list {
+  display: flex;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepper[data-orientation='horizontal'] .list {
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+.stepper[data-orientation='vertical'] .list {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.summary {
+  box-sizing: border-box;
+  margin: 0;
+  overflow: hidden;
+  font-family: inherit;
+}
+
+:where(.summary) {
+  font-size: var(--enchase-stepper-summary-font-size, var(--enchase-font-size-sm));
+  font-weight: var(--enchase-stepper-summary-font-weight, var(--enchase-font-weight-medium));
+  line-height: var(--enchase-stepper-summary-line-height, var(--enchase-line-height-snug, 1.4));
+  color: var(--enchase-stepper-summary-color, var(--enchase-color-text-secondary));
+}
+
+.stepper[data-orientation='vertical'] .summary {
+  max-block-size: 0;
+}
+
+.stepper[data-orientation='horizontal'] .summary {
+  max-block-size: var(--stepper-summary-size);
+  margin-block-start: var(--stepper-summary-gap);
+}

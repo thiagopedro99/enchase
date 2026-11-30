@@ -8,7 +8,8 @@ const circles: Record<string, number> = {
   'common/Progress/styles.module.css': 1,
   'common/Slider/styles.module.css': 2,
   'common/Switch/styles.module.css': 2,
-  'common/RadioGroup/styles.module.css': 2
+  'common/RadioGroup/styles.module.css': 2,
+  'common/Stepper/subcomponentes/StepperItem/styles.module.css': 1,
 }
 
 const buttons = [
@@ -23,6 +24,7 @@ const buttons = [
   'common/DatePicker/subcomponentes/DatePickerToggle/styles.module.css',
   'common/DateRangePicker/subcomponentes/DateRangePickerToggle/styles.module.css',
   'common/FileUpload/subcomponentes/FileUploadList/styles.module.css',
+  'common/Stepper/subcomponentes/StepperItem/styles.module.css',
   'common/DatePicker/subcomponentes/Calendar/subcomponentes/CalendarGrid/styles.module.css',
   'common/DatePicker/subcomponentes/Calendar/subcomponentes/CalendarHeader/styles.module.css',
   'common/Drawer/styles.module.css',

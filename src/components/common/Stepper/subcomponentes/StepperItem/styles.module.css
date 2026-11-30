@@ -1,0 +1,299 @@
+.step {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+[data-slot='stepper'][data-orientation='horizontal'] .step {
+  flex: 1 1 auto;
+  align-items: flex-start;
+}
+
+[data-slot='stepper'][data-orientation='horizontal'] .step:last-child {
+  flex-grow: 0;
+}
+
+[data-slot='stepper'][data-orientation='vertical'] .step {
+  flex-direction: column;
+}
+
+[data-slot='stepper'][data-orientation='vertical'] .step:not(:last-child) {
+  padding-block-end: var(--enchase-stepper-step-padding-block-end, var(--enchase-space-md));
+}
+
+.item {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  align-items: flex-start;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  margin: 0;
+  font-family: inherit;
+  color: inherit;
+  text-align: start;
+  background-color: transparent;
+  border: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(.item) {
+  gap: var(--enchase-stepper-trigger-gap, var(--enchase-space-sm));
+  padding-block: var(--enchase-stepper-trigger-padding-block, var(--enchase-space-xs));
+  padding-inline: var(--enchase-stepper-trigger-padding-inline, var(--enchase-space-xs));
+  border-radius: var(--enchase-stepper-trigger-radius, var(--enchase-radius-button));
+}
+
+[data-slot='stepper'][data-orientation='horizontal'] .step:not([data-state='current']) .item {
+  gap: var(--stepper-item-gap);
+}
+
+button.item {
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+button.item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: currentColor;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--enchase-stepper-duration, var(--enchase-motion-duration-fast)) var(--enchase-stepper-ease, var(--enchase-motion-ease-out));
+}
+
+button.item:disabled {
+  cursor: not-allowed;
+}
+
+button.item:focus-visible {
+  outline: var(--enchase-focus-width, 2px) solid var(--enchase-focus-color, var(--enchase-color-primary));
+  outline-offset: var(--enchase-focus-offset, 2px);
+  scroll-margin: calc(var(--enchase-focus-width, 2px) + var(--enchase-focus-offset, 2px));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.item:hover:not(:disabled)::after {
+    opacity: var(--enchase-state-hover);
+  }
+}
+
+button.item:active:not(:disabled)::after {
+  opacity: var(--enchase-state-pressed);
+}
+
+.marker {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--stepper-marker-size);
+  block-size: var(--stepper-marker-size);
+  font-variant-numeric: tabular-nums;
+  border-style: solid;
+  border-width: var(--enchase-stepper-marker-border-width, var(--enchase-border-width, 1px));
+}
+
+:where(.marker) {
+  font-size: var(--enchase-stepper-marker-font-size-md, var(--enchase-font-size-sm));
+  font-weight: var(--enchase-stepper-marker-font-weight, var(--enchase-font-weight-semibold));
+  line-height: var(--enchase-stepper-marker-line-height, var(--enchase-line-height-none, 1));
+  color: var(--enchase-stepper-marker-color-upcoming, var(--enchase-color-text-secondary));
+  background-color: var(--enchase-stepper-marker-background-upcoming, transparent);
+  border-color: var(--enchase-stepper-marker-border-color-upcoming, var(--enchase-color-border-strong));
+  border-radius: var(--enchase-stepper-marker-radius, var(--enchase-radius-full));
+}
+
+[data-slot='stepper'][data-size='sm'] .marker {
+  font-size: var(--enchase-stepper-marker-font-size-sm, var(--enchase-font-size-xs));
+}
+
+.marker svg {
+  inline-size: calc(var(--stepper-marker-size) * 0.5625);
+  block-size: calc(var(--stepper-marker-size) * 0.5625);
+}
+
+.step[data-state='complete'] .marker {
+  color: var(--enchase-stepper-marker-color-complete, var(--enchase-color-primary));
+  background-color: var(--enchase-stepper-marker-background-complete, var(--enchase-color-primary-container));
+  border-color: var(--enchase-stepper-marker-border-color-complete, var(--enchase-color-primary));
+}
+
+.step[data-state='current'] .marker {
+  color: var(--enchase-stepper-marker-color-current, var(--enchase-color-on-primary));
+  background-color: var(--enchase-stepper-marker-background-current, var(--enchase-color-primary));
+  border-color: var(--enchase-stepper-marker-border-color-current, var(--enchase-color-primary));
+  border-width: var(--enchase-stepper-marker-border-width-current, var(--enchase-border-width-strong, 2px));
+}
+
+.step[data-error] .marker {
+  color: var(--enchase-stepper-marker-color-error, var(--enchase-color-on-error-container));
+  background-color: var(--enchase-stepper-marker-background-error, var(--enchase-color-error-container));
+  border-color: var(--enchase-stepper-marker-border-color-error, var(--enchase-color-error));
+}
+
+.step[data-disabled] .marker {
+  color: var(--enchase-stepper-marker-color-disabled, var(--enchase-color-text-disabled));
+  background-color: var(--enchase-stepper-marker-background-disabled, transparent);
+  border-color: var(--enchase-stepper-marker-border-color-disabled, var(--enchase-color-border));
+}
+
+@media (forced-colors: active) {
+  .step[data-state='current'] .marker {
+    color: HighlightText;
+    background-color: Highlight;
+    border-color: Highlight;
+  }
+
+  .step[data-state='complete'] .marker,
+  .step[data-state='upcoming'] .marker {
+    border-color: CanvasText;
+  }
+
+  .step[data-error] .marker {
+    border-color: Mark;
+    border-width: var(--enchase-border-width-strong, 2px);
+  }
+
+  .step[data-disabled] .marker {
+    border-color: GrayText;
+  }
+}
+
+.text {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-align: start;
+}
+
+[data-slot='stepper'][data-orientation='vertical'] .text {
+  flex: 1 1 auto;
+}
+
+[data-slot='stepper'][data-orientation='horizontal'] .step:not([data-state='current']) .text {
+  max-inline-size: var(--stepper-text-size);
+  max-block-size: var(--stepper-text-size);
+  clip-path: inset(var(--stepper-text-clip));
+}
+
+.label {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding-block: var(--stepper-label-inset);
+  overflow: hidden;
+  overflow-wrap: normal;
+  text-overflow: ellipsis;
+}
+
+:where(.label) {
+  font-size: var(--enchase-stepper-label-font-size-md, var(--enchase-font-size-base));
+  font-weight: var(--enchase-stepper-label-font-weight, var(--enchase-font-weight-medium));
+  line-height: var(--enchase-stepper-label-line-height, var(--enchase-line-height-snug, 1.4));
+  color: var(--enchase-stepper-label-color, var(--enchase-color-text-primary));
+}
+
+[data-slot='stepper'][data-size='sm'] .label {
+  font-size: var(--enchase-stepper-label-font-size-sm, var(--enchase-font-size-sm));
+}
+
+.step[data-state='upcoming'] .label {
+  color: var(--enchase-stepper-label-color-upcoming, var(--enchase-color-text-secondary));
+}
+
+.step[data-state='current'] .label {
+  font-weight: var(--enchase-stepper-label-font-weight-current, var(--enchase-font-weight-semibold));
+}
+
+.step[data-error] .label {
+  color: var(--enchase-stepper-label-color-error, var(--enchase-color-error));
+}
+
+.step[data-disabled] .label {
+  color: var(--enchase-stepper-label-color-disabled, var(--enchase-color-text-disabled));
+}
+
+.optional {
+  white-space: nowrap;
+}
+
+:where(.optional) {
+  font-weight: var(--enchase-stepper-optional-font-weight, var(--enchase-font-weight-regular));
+  color: var(--enchase-stepper-optional-color, var(--enchase-color-text-secondary));
+}
+
+.step[data-disabled] .optional {
+  color: var(--enchase-stepper-label-color-disabled, var(--enchase-color-text-disabled));
+}
+
+.description {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: hidden;
+  overflow-wrap: normal;
+  text-overflow: ellipsis;
+}
+
+:where(.description) {
+  margin-block-start: var(--enchase-stepper-description-margin-block-start, 0);
+  font-size: var(--enchase-stepper-description-font-size-md, var(--enchase-font-size-sm));
+  line-height: var(--enchase-stepper-description-line-height, var(--enchase-line-height-normal, 1.5));
+  color: var(--enchase-stepper-description-color, var(--enchase-color-text-secondary));
+}
+
+[data-slot='stepper'][data-size='sm'] .description {
+  font-size: var(--enchase-stepper-description-font-size-sm, var(--enchase-font-size-xs));
+}
+
+.step[data-disabled] .description {
+  color: var(--enchase-stepper-description-color-disabled, var(--enchase-color-text-disabled));
+}
+
+.connector {
+  box-sizing: border-box;
+}
+
+:where(.connector) {
+  background-color: var(--enchase-stepper-connector-background, var(--enchase-color-border));
+}
+
+.step[data-state='complete'] .connector {
+  background-color: var(--enchase-stepper-connector-background-complete, var(--enchase-color-primary));
+}
+
+[data-slot='stepper'][data-orientation='horizontal'] .connector {
+  flex: 1 1 0;
+  min-inline-size: var(--enchase-stepper-connector-min-width, var(--enchase-space-sm));
+  block-size: var(--stepper-connector-size);
+  margin-block-start: calc(var(--enchase-stepper-trigger-padding-block, var(--enchase-space-xs)) + var(--stepper-marker-size) / 2 - var(--stepper-connector-size) / 2);
+}
+
+[data-slot='stepper'][data-orientation='vertical'] .connector {
+  position: absolute;
+  inline-size: var(--stepper-connector-size);
+  inset-inline-start: calc(var(--enchase-stepper-trigger-padding-inline, var(--enchase-space-xs)) + var(--stepper-marker-size) / 2 - var(--stepper-connector-size) / 2);
+  inset-block-start: calc(var(--enchase-stepper-trigger-padding-block, var(--enchase-space-xs)) + var(--stepper-marker-size) + var(--enchase-stepper-connector-gap, var(--enchase-space-xs)));
+  inset-block-end: calc(var(--enchase-stepper-connector-gap, var(--enchase-space-xs)) - var(--enchase-stepper-trigger-padding-block, var(--enchase-space-xs)));
+}
+
+@media (forced-colors: active) {
+  .connector {
+    background-color: CanvasText;
+  }
+
+  .step[data-state='complete'] .connector {
+    background-color: Highlight;
+  }
+}
