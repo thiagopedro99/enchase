@@ -1,0 +1,22 @@
+.timeline {
+  --timeline-marker-size: var(--enchase-timeline-marker-size-md, 1.5rem);
+  --timeline-item-gap: var(--enchase-timeline-item-gap-md, var(--enchase-space-lg));
+
+  container-type: inline-size;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  list-style: none;
+}
+
+:where(.timeline) {
+  inline-size: var(--enchase-timeline-width, 100%);
+  max-inline-size: 100%;
+}
+
+.timeline[data-size='sm'] {
+  --timeline-marker-size: var(--enchase-timeline-marker-size-sm, 1.25rem);
+  --timeline-item-gap: var(--enchase-timeline-item-gap-sm, var(--enchase-space-md));
+}

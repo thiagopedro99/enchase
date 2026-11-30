@@ -10,6 +10,7 @@ const circles: Record<string, number> = {
   'common/Switch/styles.module.css': 2,
   'common/RadioGroup/styles.module.css': 2,
   'common/Stepper/subcomponentes/StepperItem/styles.module.css': 1,
+  'common/Timeline/subcomponentes/TimelineEntry/styles.module.css': 1,
 }
 
 const buttons = [
