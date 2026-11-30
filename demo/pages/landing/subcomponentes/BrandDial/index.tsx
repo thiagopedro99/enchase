@@ -1,4 +1,4 @@
-import { VisuallyHidden } from 'enchase'
+import { Tooltip, VisuallyHidden } from 'enchase'
 import { useId } from 'react'
 
 import { brands, defaultBrand } from '../../defaultData.ts'
@@ -20,11 +20,13 @@ const BrandDial = ({ look, onLookChange }: BrandDialProps) => {
       </span>
       <div className={styles.options}>
         {brands.map(({ value, label }) => (
-          <label key={value} className={styles.option} title={label}>
-            <input type="radio" name={name} className={styles.input} value={value} checked={look.brand === value} onChange={() => onLookChange({ ...look, brand: value }, origin())} />
-            <span className={styles.swatch} data-auto={value === defaultBrand ? '' : undefined} style={value === defaultBrand ? undefined : ({ '--landing-swatch': value } as CSSProperties)} aria-hidden="true" />
-            <VisuallyHidden>{label}</VisuallyHidden>
-          </label>
+          <Tooltip key={value} text={label} placement="bottom" describe={false}>
+            <label className={styles.option}>
+              <input type="radio" name={name} className={styles.input} value={value} checked={look.brand === value} onChange={() => onLookChange({ ...look, brand: value }, origin())} />
+              <span className={styles.swatch} data-auto={value === defaultBrand ? '' : undefined} style={value === defaultBrand ? undefined : ({ '--landing-swatch': value } as CSSProperties)} aria-hidden="true" />
+              <VisuallyHidden>{label}</VisuallyHidden>
+            </label>
+          </Tooltip>
         ))}
       </div>
     </div>
