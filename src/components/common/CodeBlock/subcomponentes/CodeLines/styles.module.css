@@ -1,0 +1,21 @@
+.line {
+  display: block;
+  min-block-size: 1lh;
+  padding-inline-start: var(--code-block-gutter);
+  text-indent: calc(-1 * var(--code-block-gutter));
+}
+
+.lineNumber {
+  display: inline-block;
+  box-sizing: border-box;
+  inline-size: calc(var(--code-block-digits, 1) * 1ch);
+  margin-inline-end: var(--enchase-code-block-line-number-margin-inline-end, var(--enchase-space-md));
+  text-align: end;
+  text-indent: 0;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:where(.lineNumber) {
+  color: var(--enchase-code-block-line-number-color, var(--enchase-color-text-secondary));
+}

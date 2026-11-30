@@ -26,6 +26,7 @@ const buttons = [
   'common/DateRangePicker/subcomponentes/DateRangePickerToggle/styles.module.css',
   'common/FileUpload/subcomponentes/FileUploadList/styles.module.css',
   'common/Stepper/subcomponentes/StepperItem/styles.module.css',
+  'common/CodeBlock/subcomponentes/CopyButton/styles.module.css',
   'common/DatePicker/subcomponentes/Calendar/subcomponentes/CalendarGrid/styles.module.css',
   'common/DatePicker/subcomponentes/Calendar/subcomponentes/CalendarHeader/styles.module.css',
   'common/Drawer/styles.module.css',

@@ -42,7 +42,14 @@ const notSlots = [
   'select-picker',
   'sidebar-item-list',
   'toast-body',
-  'toast-icon'
+  'toast-icon',
+  'code-block-token-keyword',
+  'code-block-token-string',
+  'code-block-token-comment',
+  'code-block-token-number',
+  'code-block-token-function',
+  'code-block-token-variable',
+  'code-block-token-punctuation'
 ]
 
 const progressive: Record<string, string[]> = { '--enchase-popover-max-height': ['100dvh', '100vh'] }

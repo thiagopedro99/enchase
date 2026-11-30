@@ -21,6 +21,7 @@ const prefixes: Record<string, string> = {
   'common/FileUpload/styles.module.css': 'file-upload',
   'common/FileUpload/subcomponentes/FileUploadList/styles.module.css': 'file-upload',
   'common/Stepper/subcomponentes/StepperItem/styles.module.css': 'stepper',
+  'common/CodeBlock/subcomponentes/CopyButton/styles.module.css': 'code-block',
   'common/DatePicker/subcomponentes/DatePickerToggle/styles.module.css': 'date-picker',
   'common/Drawer/styles.module.css': 'drawer',
   'common/Icon/swap.module.css': 'icon-swap',

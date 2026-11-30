@@ -1,0 +1,55 @@
+.copy {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--enchase-code-block-duration, var(--enchase-motion-duration-fast)) var(--enchase-code-block-ease, var(--enchase-motion-ease-out)),
+    color var(--enchase-code-block-duration, var(--enchase-motion-duration-fast)) var(--enchase-code-block-ease, var(--enchase-motion-ease-out));
+}
+
+:where(.copy) {
+  inline-size: max(24px, var(--enchase-hit-size, 40px));
+  block-size: max(24px, var(--enchase-hit-size, 40px));
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  color: var(--enchase-code-block-copy-color, var(--enchase-color-text-secondary));
+  border-radius: var(--enchase-code-block-copy-radius, var(--enchase-radius-button));
+}
+
+.copy[data-state='copied'] {
+  color: var(--enchase-code-block-copy-color-copied, var(--enchase-color-success));
+}
+
+.copy[data-state='failed'] {
+  color: var(--enchase-code-block-copy-color-failed, var(--enchase-color-error));
+}
+
+.copy:focus-visible {
+  outline: var(--enchase-focus-width, 2px) solid var(--enchase-focus-color, var(--enchase-color-primary));
+  outline-offset: var(--enchase-focus-offset, 2px);
+  scroll-margin: calc(var(--enchase-focus-width, 2px) + var(--enchase-focus-offset, 2px));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .copy:hover {
+    background-color: color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-hover, 0.08) * 100%), transparent);
+  }
+
+  .copy[data-state='idle']:hover {
+    color: var(--enchase-code-block-copy-color-hover, var(--enchase-color-text-primary));
+  }
+}
+
+.copy:active {
+  background-color: color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-pressed, 0.1) * 100%), transparent);
+}
