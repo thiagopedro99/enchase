@@ -9,6 +9,7 @@
 
 :where(.header) {
   gap: var(--enchase-code-block-header-gap, var(--enchase-space-sm));
+  min-block-size: var(--enchase-code-block-header-min-height, calc(max(24px, var(--enchase-hit-size, 40px)) + var(--enchase-space-xs) * 2 + var(--enchase-border-width, 1px)));
   padding-block: var(--enchase-code-block-header-padding-block, var(--enchase-space-xs));
   padding-inline: var(--enchase-code-block-header-padding-inline, var(--enchase-space-md));
   background-color: var(--enchase-code-block-header-background, var(--enchase-color-surface-container));
