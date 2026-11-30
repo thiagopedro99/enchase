@@ -134,6 +134,7 @@
       "types": "./dist-lib/types/lib/experimental/empty-state.d.ts",
       "import": "./dist-lib/experimental/empty-state.js",
       "default": "./dist-lib/experimental/empty-state.js"
+    },
     "./experimental/date-range-picker": {
       "types": "./dist-lib/types/lib/experimental/date-range-picker.d.ts",
       "import": "./dist-lib/experimental/date-range-picker.js",

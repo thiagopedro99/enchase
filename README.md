@@ -211,7 +211,7 @@ Each hook has an entry of its own, `enchase/headless/tabs`, `pagination`, `segme
 
 ## Experimental
 
-`enchase/experimental/<name>` also holds components that are new and not yet part of the stable API, not only the deprecated hook aliases above: their shape can still change outside semver. [VERSIONING.md](VERSIONING.md#experimental) has the rules. Today there are two, `Board`, a Kanban board, and `DateRangePicker`, which comes after it. The `Board`:
+`enchase/experimental/<name>` also holds components that are new and not yet part of the stable API, not only the deprecated hook aliases above: their shape can still change outside semver. [VERSIONING.md](VERSIONING.md#experimental) has the rules. Today there are three: `Board`, a Kanban board, `DateRangePicker`, a field for a period, and `EmptyState`, the block for when there is nothing to show. The `Board`:
 
 ```tsx
 'use client'
@@ -246,6 +246,15 @@ export const MyBoard = () => (
 Each card's handle is a button: Space or Enter picks it up, the arrow keys move it (Up and Down inside the column, Left and Right to the next or previous column, mirrored in `dir="rtl"`), Home and End jump to the ends of the column, Space or Enter drops it again, and Esc cancels. A per-card menu, "Move {card} to", moves it the same way with no dragging at all, which is also what WCAG 2.2's 2.5.7 (Dragging Movements) asks every drag-and-drop interface to offer.
 
 `DateRangePicker`, from `enchase/experimental/date-range-picker`, is a field for a period with a single calendar, the filter that most admin screens need. Its value is `{ start, end }`, each one a `YYYY-MM-DD` string like the one of `DatePicker`, or `null`, and the range is always in order. A click in the calendar follows one rule: with no date, or with both already chosen, the date starts a range; with only the start chosen, a date on the same day or later closes it and an earlier one becomes the new start. Typing goes by field: the first field changes the start (the range starts again if the new start is after the end) and the second changes the end (the range starts again if the new end is before the start). The field is a group of two text inputs ("Start date" and "End date", or the texts of the `labels` prop) and a button that opens the calendar, which closes when the range is complete. `startName` and `endName` send the two dates in a form. Like the `Board`, its props, its CSS hooks and its keyboard behavior may still change in a minor version.
+
+`EmptyState`, from `enchase/experimental/empty-state`, is the block for when there is nothing to show: an empty list, a search with no result, a column with no card. It takes a `title` and, optionally, a `description`, an `icon` and `actions`, in three sizes, centered or aligned to the start. The title is a `p` unless `titleAs` asks for a heading, and the block has no role of its own: pass `role="status"` when it appears in answer to an action of the user, such as a filter.
+
+```tsx
+import { EmptyState } from 'enchase/experimental/empty-state'
+import { Button } from 'enchase'
+
+<EmptyState title="No orders match these filters" description="Change the search or the status to see other orders." actions={<Button variant="outline">Clear filters</Button>} />
+```
 
 ## Density
 

@@ -1036,7 +1036,7 @@ Cada hook devolve o estado e um getter por parte (`getTabProps(value, props?)`, 
 
 ## Experimental
 
-`enchase/experimental/<nome>` também guarda componentes novos, ainda fora da API estável, e não só os aliases deprecados dos hooks acima: a forma deles ainda pode mudar fora do semver. O [VERSIONING.md](VERSIONING.md), em inglês, tem as regras. Hoje tem dois, o `Board`, um quadro kanban, e o `DateRangePicker`, que vem depois dele. O `Board`:
+`enchase/experimental/<nome>` também guarda componentes novos, ainda fora da API estável, e não só os aliases deprecados dos hooks acima: a forma deles ainda pode mudar fora do semver. O [VERSIONING.md](VERSIONING.md), em inglês, tem as regras. Hoje tem três: o `Board`, um quadro kanban, o `DateRangePicker`, um campo de período, e o `EmptyState`, o bloco para quando não há nada a mostrar. O `Board`:
 
 ```tsx
 'use client'
@@ -1071,6 +1071,15 @@ O `Board` é controlado: nunca reordena `items` por conta própria, e chama `onM
 A alça de cada cartão é um botão: espaço ou Enter pega o cartão, as setas movem (para cima e para baixo dentro da coluna, para a esquerda e para a direita para a coluna anterior ou a próxima, espelhadas com `dir="rtl"`), Home e End vão para o topo ou o fim da coluna, espaço ou Enter solta de novo, e Esc cancela. Um menu por cartão, "Mover {cartão} para", move do mesmo jeito sem nenhum arrasto, que é também o que o critério 2.5.7 (Movimentos de Arrastar) da WCAG 2.2 exige de toda interface com arrastar-e-soltar.
 
 O `DateRangePicker`, de `enchase/experimental/date-range-picker`, é um campo de período com um calendário só, o filtro que a maioria das telas administrativas pede. O valor é `{ start, end }`, cada um um texto `YYYY-MM-DD`, o mesmo do `DatePicker`, ou `null`, e o intervalo está sempre em ordem. O clique no calendário segue uma regra só: sem nenhuma data, ou com as duas já escolhidas, a data começa um intervalo; com só o início escolhido, uma data igual ou posterior fecha o intervalo e uma anterior vira o novo início. A digitação vai por campo: o primeiro troca o início (o intervalo recomeça se o início novo for depois do fim) e o segundo troca o fim (o intervalo recomeça se o fim novo for antes do início). Um intervalo pode atravessar dias desabilitados, que nunca são início nem fim. O campo é um grupo com dois campos de texto ("Data inicial" e "Data final" em pt-BR, ou os textos da prop `labels`) e um botão que abre o calendário, que fecha quando o intervalo se completa; o foco volta ao botão e uma região viva anuncia o período. `startName` e `endName` enviam as duas datas em um formulário, e o campo volta ao `defaultValue` quando o formulário é limpo. Como o `Board`, as props, os ganchos de CSS e o teclado dele ainda podem mudar em uma minor.
+
+O `EmptyState`, de `enchase/experimental/empty-state`, é o bloco para quando não há nada a mostrar: uma lista vazia, uma busca sem resultado, uma coluna sem cartões. Recebe um `title` e, se quiser, `description`, `icon` e `actions`, em três tamanhos, centralizado ou alinhado ao início. O título é um `p`, a não ser que `titleAs` peça um título de seção, e o bloco não tem papel próprio: passe `role="status"` quando ele aparecer em resposta a uma ação de quem usa, como um filtro.
+
+```tsx
+import { EmptyState } from 'enchase/experimental/empty-state'
+import { Button } from 'enchase'
+
+<EmptyState title="Nenhum pedido com esses filtros" description="Mude a busca ou a situação para ver outros pedidos." actions={<Button variant="outline">Limpar filtros</Button>} />
+```
 
 ## Densidade
 
