@@ -6,6 +6,7 @@ To upgrade over several versions, read the pages of every minor in between, from
 
 | Upgrading to | Page |
 | --- | --- |
+| 0.32 | [docs/migration/0.32.md](docs/migration/0.32.md) |
 | 0.31 | [docs/migration/0.31.md](docs/migration/0.31.md) |
 | 0.30 | [docs/migration/0.30.md](docs/migration/0.30.md) |
 | 0.29 | [docs/migration/0.29.md](docs/migration/0.29.md) |

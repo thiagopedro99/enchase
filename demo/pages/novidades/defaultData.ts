@@ -10,6 +10,43 @@ export const anchorOf = (version: string) => `v-${version.replace(/\./g, '-')}`
 
 export const releases: ReleaseNote[] = [
   {
+    version: '0.32.0',
+    previous: '0.31.0',
+    date: '30 de novembro de 2026',
+    shortDate: '30 nov',
+    title: 'Colunas fixas e linhas que abrem na tabela',
+    summary: 'A `Table` ganha colunas fixas e linhas que abrem um detalhe, e chegam dois componentes experimentais: a `Timeline`, uma lista de acontecimentos em ordem, e o `CodeBlock`, um bloco de código com botão de copiar. Nada do que já existia mudou.',
+    behavior: false,
+    groups: [
+      {
+        kind: 'novo',
+        items: [
+          'Colunas fixas na `Table`: `sticky` com `start` ou `end` na coluna a mantém à vista enquanto as outras rolam para o lado. A divisória só aparece quando há conteúdo rolado por baixo.',
+          'Linhas que abrem na `Table`: `renderExpandedRow` desenha o detalhe numa linha logo abaixo, com a largura da parte visível da tabela. `expandedKeys` controla quais estão abertas e `isRowExpandable` tira o botão de uma linha.',
+          'A coluna fixa pega sozinha a cor de onde a tabela está: página, `Card`, `Modal`, `Drawer` ou `Popover`. Em outra superfície, defina `--enchase-table-cell-background-sticky`.',
+          '`Timeline`, em `enchase/experimental/timeline`: título, tempo, descrição, ícone e tom por item, empilhada ou com o tempo numa coluna própria.',
+          '`CodeBlock`, em `enchase/experimental/code-block`: barra com rótulo e linguagem, botão de copiar, números de linha e quebra de linha. Não traz realçador: você passa o código já colorido em `children`.',
+          'Página de Exemplos: a tela de pedidos usa a coluna fixa, a linha que abre e a `Timeline` no histórico do pedido.'
+        ]
+      }
+    ],
+    migration: {
+      text: 'Nada a mudar no que você já usa: os dois recursos da `Table` só ligam quando você pede. A `Timeline` e o `CodeBlock` são experimentais: a API deles pode mudar numa versão minor, e as notas avisam.',
+      blocks: [
+        {
+          label: 'Coluna fixa e linha que abre',
+          language: 'tsx',
+          code: "const colunas: TableColumn<Pedido>[] = [\n  { key: 'id', header: 'Pedido', rowHeader: true, sticky: 'start' },\n  { key: 'cliente', header: 'Cliente' },\n  { key: 'total', header: 'Total', align: 'end' }\n]\n\n<Table\n  ariaLabel=\"Pedidos\"\n  columns={colunas}\n  rows={pedidos}\n  getRowKey={(pedido) => pedido.id}\n  renderExpandedRow={(pedido) => <Historico pedido={pedido} />}\n/>"
+        },
+        {
+          label: 'Linha do tempo',
+          language: 'tsx',
+          code: "import { Timeline } from 'enchase/experimental/timeline'\n\nconst itens = [\n  { value: 'criado', title: 'Pedido criado', time: '27 de novembro' },\n  { value: 'pago', title: 'Pagamento aprovado', time: '27 de novembro', tone: 'success' as const, current: true }\n]\n\n<Timeline ariaLabel=\"Histórico do pedido\" items={itens} />"
+        }
+      ]
+    }
+  },
+  {
     version: '0.31.0',
     previous: '0.30.0',
     date: '30 de novembro de 2026',

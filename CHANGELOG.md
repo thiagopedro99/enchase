@@ -1,5 +1,46 @@
 # Changelog
 
+## v0.32.0
+
+[compare changes](https://github.com/thiagopedro99/enchase/compare/v0.31.0...v0.32.0)
+
+### Enhancements
+
+- Add Timeline component ([62b7683](https://github.com/thiagopedro99/enchase/commit/62b7683))
+- Wire Timeline's experimental public entry ([4c41964](https://github.com/thiagopedro99/enchase/commit/4c41964))
+- Add CodeBlock component ([5741a71](https://github.com/thiagopedro99/enchase/commit/5741a71))
+- Wire CodeBlock's experimental public entry ([d8b730b](https://github.com/thiagopedro99/enchase/commit/d8b730b))
+- Add sticky columns to the Table ([cc5e258](https://github.com/thiagopedro99/enchase/commit/cc5e258))
+- Add rows that expand to the Table ([d320cd3](https://github.com/thiagopedro99/enchase/commit/d320cd3))
+- Let the Card set the background of fixed Table cells ([aff5446](https://github.com/thiagopedro99/enchase/commit/aff5446))
+- Let Modal, Drawer and Popover set the background of fixed Table cells ([3d544ef](https://github.com/thiagopedro99/enchase/commit/3d544ef))
+
+### Performance
+
+- Slim the Table cells and layout hook ([2d06c35](https://github.com/thiagopedro99/enchase/commit/2d06c35))
+- Trim stickyLayout ([40ac318](https://github.com/thiagopedro99/enchase/commit/40ac318))
+
+### Fixes
+
+- Break long words in the free content of the Timeline ([a3e4678](https://github.com/thiagopedro99/enchase/commit/a3e4678))
+- Give the CodeBlock bar the same height with or without the button ([b434eec](https://github.com/thiagopedro99/enchase/commit/b434eec))
+- Type the children of the CodeBlock line splitter with undefined ([3704e12](https://github.com/thiagopedro99/enchase/commit/3704e12))
+- Name the Table expand button from its own text and the row header ([8e579ca](https://github.com/thiagopedro99/enchase/commit/8e579ca))
+- Keep the data-slot names of the Table leading cells literal ([c2856dd](https://github.com/thiagopedro99/enchase/commit/c2856dd))
+
+### Notes
+
+- No breaking change. `npm run check:api` against 0.31.0 reports 31 keys of `exports` (two more, `./experimental/timeline` and `./experimental/code-block`) and none removed, 14 stable entries with 1,146 lines of declarations (12 more) and none removed, changed or widened, 1,550 `--enchase-*` names (99 more) and 362 `data-slot` names (23 more) with none removed, and the same 991 hooks in the 5 styles. `api-breaks.json` declares nothing. What the `Table` gains is opt-in, and a table that does not use it looks as before: the stories of the `Table`, the `Card`, the `Modal`, the `Drawer` and the `Popover` were measured element by element against the library of 0.31.0, in size and in 29 computed properties, and none differs.
+- The `Table` fixes columns. `sticky: 'start'` or `sticky: 'end'` in a column keeps it in view while the others scroll sideways. The columns that count are the ones marked `start` in a row from the first one and the ones marked `end` in a row from the last one; a column marked anywhere else is not fixed. With a column fixed at the start, the column of the checkboxes and the column of the button that opens a row stay fixed in front of it. The values are logical and mirror in a page with `dir="rtl"`. A divider shows at the edge of a fixed group only while there is content scrolled under it, and the root says so with `data-scrolled-start` and `data-scrolled-end`. A control that takes the keyboard focus behind a fixed column is scrolled into view.
+- A fixed cell needs an opaque background, the hook `--enchase-table-cell-background-sticky`, which is the color of the page by default. `Card`, `Modal` (and so `ConfirmModal`), `Drawer` and `Popover` now set this hook to their own background, so a table inside one of them needs nothing from you. On any other surface, set the hook on it or around the table; set on `:root`, it loses to those four. For them it is one more custom property and no change in how they look.
+- The `Table` opens rows. `renderExpandedRow` adds a column with a button in each row and draws what it returns in a row right below, as wide as the visible part of the table and not as its scrolling width. `expandedKeys`, `defaultExpandedKeys` and `onExpandedKeysChange` hold the open rows by the key of `getRowKey`, and `isRowExpandable` leaves a row without the button. The button has `aria-expanded`, and its name is its own text followed by the header cell of the row, such as "Show details #4821"; without a `rowHeader` column it is the text alone. A closed detail is not in the DOM. The three texts are new optional keys of the labels, `expandRow`, `collapseRow` and `rowDetails`, in English and in Portuguese; a locale of your own without them shows the English ones.
+- A new component, `Timeline`, in `enchase/experimental/timeline`: a vertical list of events in order, such as the history of an order, a career or the activity of an account. Each item of `items` takes a `title` and, optionally, a `time`, a `description`, an `icon`, a `tone`, `current` and a free `content`. It is an ordered list with nothing to interact with, and a `tone` only colors the marker, so it is never the only way something is said. `layout="split"` puts the time in a column of its own and goes back to the stacked layout when the container is narrower than 30rem. It comes in two sizes, and `titleAs` makes the titles headings.
+- A new component, `CodeBlock`, in `enchase/experimental/code-block`: a block of code with a bar, a copy button and scroll. It brings no syntax highlighter: `code` is the text that the button copies and, without `children`, the text that is shown, and `children` is the same listing already highlighted by you. Spans with `data-token` set to `keyword`, `string`, `comment`, `number`, `function`, `variable` or `punctuation` take their color from the hooks `--enchase-code-block-token-<kind>-color`, whose defaults pass 4.5:1 on the block in the five styles, light and dark. `showLineNumbers` adds numbers that are not selected, not copied and not read, and `wrap` breaks the long lines. The `<pre>` takes the keyboard focus only while it scrolls, the code always runs from the left to the right, and the button says in a live region that it copied or that the browser refused. The texts come in English and in Portuguese, and `labels` takes any other language.
+- Both components are experimental: the entries may change or go away in a minor version, as `VERSIONING.md` says, and the notes will list every change. They are not in the kit of `enchase eject`.
+- If you ejected the `Table`, the kit changes for it: `index.tsx`, `types.ts` and `styles.module.css` differ and there are ten new files, for the fixed columns and for the rows that open. The stylesheets of `Card`, `Modal`, `Drawer` and `Popover` gain the one line that sets the hook above. `enchase eject --diff` shows all of it.
+- Weight: the package goes from 1,159 to 1,228 files and from 560.5 kB packed (560,481 bytes) to 587.9 kB (587,910 bytes). The 69 new files are the two components (20 of JavaScript and 20 declarations, with their entries), the new parts of the `Table` (8 of JavaScript and 8 declarations), `dist-lib/css/timeline.css` (8,721 bytes), `dist-lib/css/code-block.css` (7,381 bytes), the 10 new files of the `Table` in the kit of `enchase eject` and `docs/migration/0.32.md`. `styles.css` goes from 369,371 to 394,901 bytes, with the css of the two components and of the two features of the `Table`, whose own `css/table.css` goes from 8,137 to 16,852 bytes; an app that imports the css of each component pays only for what it uses. `theme.css` stays at 45,303 bytes. In `test:size`, minified: the `Table` goes from 19,265 to 24,424 bytes (6,770 to 8,413 gzip), which every app that uses it pays, with or without the two features, and its budget goes from 21,504 to 25,600; `Timeline` is 2,721 bytes (budget 3,072) and `CodeBlock` 12,964 (budget 13,312).
+- Checked: lint, `docs:api:check`, the build, the 6,742 jsdom tests, `build:lib`, `check:api` against 0.31.0, `pack:check` (publint and attw, with the 31 keys of `exports`), `test:consumer`, `test:eject` and `test:size` pass here on the release commit. On the commit before it, CI passed the package workflow, with `test:next`, the whole browser suites in real Chromium, Firefox and WebKit, and the accessibility audit of the stories, in the five styles and the two color modes. The fixed column and the open rows were also looked at in the orders example of the site, wide and narrow, light and dark. One spec failed on the way, and it was not a defect of a component: a native button with no style, in the detail of a row of a test, failed the contrast audit of the dark theme in WebKit, which draws it on a gray of the system. Not checked, as before: a real Safari and a real touch screen.
+
 ## v0.31.0
 
 [compare changes](https://github.com/thiagopedro99/enchase/compare/v0.30.0...v0.31.0)
