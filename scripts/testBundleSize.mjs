@@ -43,7 +43,8 @@ const budgets = [
   { label: 'ColorModeProvider with shadcn', source: "export { ColorModeProvider } from 'enchase'\nexport { shadcn } from 'enchase/styles/shadcn'\n", maxBytes: 86016, styles: ['shadcn'], density: true },
   { label: 'ColorModeProvider with workbench', source: "export { ColorModeProvider } from 'enchase'\nexport { workbench } from 'enchase/styles/workbench'\n", maxBytes: 91136, styles: ['workbench'], density: true },
   { label: 'ColorModeProvider with material2', source: "export { ColorModeProvider } from 'enchase'\nexport { material2 } from 'enchase/styles/material2'\n", maxBytes: 75776, styles: ['material2'], density: true },
-  { label: 'Board', source: "export { Board } from 'enchase/experimental/board'\n", maxBytes: 59392 }
+  { label: 'Board', source: "export { Board } from 'enchase/experimental/board'\n", maxBytes: 59392 },
+  { label: 'EmptyState', source: "export { EmptyState } from 'enchase/experimental/empty-state'\n", maxBytes: 2560 }
 ]
 
 const hookNames = `import { readFileSync } from 'node:fs'
