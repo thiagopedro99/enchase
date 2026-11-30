@@ -1,0 +1,186 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:where(.wrapper) {
+  gap: var(--enchase-input-gap, var(--enchase-space-xs));
+  inline-size: auto;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+:where(.wrapper[data-full-width]) {
+  inline-size: 100%;
+}
+
+:where(.wrapper)::before {
+  content: '';
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--enchase-file-upload-min-width, calc(var(--enchase-input-min-width, 200px) * 1.5));
+  max-inline-size: 100%;
+  block-size: 0;
+  margin-block-end: calc(var(--enchase-input-gap, var(--enchase-space-xs)) * -1);
+  pointer-events: none;
+}
+
+.label {
+  margin: 0;
+  font-size: var(--enchase-input-label-font-size-stacked, var(--enchase-font-size-sm));
+  font-weight: var(--enchase-input-label-font-weight-stacked, var(--enchase-font-weight-medium));
+  line-height: var(--enchase-input-label-line-height-stacked, var(--enchase-line-height-snug, 1.4));
+  color: var(--enchase-input-label-color-stacked, var(--enchase-color-text-primary));
+}
+
+.label[data-has-error] {
+  color: var(--enchase-input-label-color-stacked-error, var(--enchase-color-error));
+}
+
+.wrapper[data-disabled] > .label {
+  color: var(--enchase-input-label-color-stacked-disabled, var(--enchase-color-text-disabled));
+  opacity: var(--enchase-input-opacity-disabled, 1);
+}
+
+.required {
+  display: var(--enchase-input-required-display, inline);
+  margin-inline-start: var(--enchase-input-required-gap, 0.25rem);
+  color: var(--enchase-input-required-color, var(--enchase-color-error));
+}
+
+.required::after {
+  content: '*';
+}
+
+.dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+  cursor: pointer;
+  isolation: isolate;
+  background-color: var(--enchase-file-upload-dropzone-background, var(--enchase-input-field-background, transparent));
+  border: var(--enchase-border-width, 1px) dashed var(--enchase-file-upload-dropzone-border-color, var(--enchase-input-outline-border-color, var(--enchase-color-border-strong)));
+  transition:
+    border-color var(--enchase-file-upload-duration, var(--enchase-motion-duration-fast)) var(--enchase-file-upload-ease, var(--enchase-motion-ease-out)),
+    background-color var(--enchase-file-upload-duration, var(--enchase-motion-duration-fast)) var(--enchase-file-upload-ease, var(--enchase-motion-ease-out));
+}
+
+:where(.dropzone) {
+  gap: var(--enchase-file-upload-dropzone-gap, var(--enchase-space-xs));
+  min-inline-size: min(var(--enchase-file-upload-min-width, calc(var(--enchase-input-min-width, 200px) * 1.5)), 100%);
+  min-block-size: var(--enchase-file-upload-dropzone-min-height, calc(var(--enchase-input-height, 3.5rem) * 2));
+  padding-block: var(--enchase-file-upload-dropzone-padding-block, var(--enchase-space-md));
+  padding-inline: var(--enchase-file-upload-dropzone-padding-inline, var(--enchase-space-md));
+  border-radius: var(--enchase-file-upload-dropzone-radius, var(--enchase-radius-control));
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.input:disabled {
+  cursor: not-allowed;
+}
+
+.icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  color: var(--enchase-file-upload-icon-color, var(--enchase-color-text-secondary));
+}
+
+.prompt {
+  margin: 0;
+  font-size: var(--enchase-file-upload-prompt-font-size, var(--enchase-font-size-sm));
+  font-weight: var(--enchase-file-upload-prompt-font-weight, var(--enchase-font-weight-medium));
+  line-height: var(--enchase-file-upload-prompt-line-height, var(--enchase-line-height-snug, 1.4));
+  color: var(--enchase-file-upload-prompt-color, var(--enchase-color-text-primary));
+}
+
+.dropzone:has(.input:focus-visible) {
+  outline: var(--enchase-focus-width, 2px) solid var(--enchase-focus-color, var(--enchase-color-primary));
+  outline-offset: var(--enchase-focus-offset, 2px);
+  scroll-margin: calc(var(--enchase-focus-width, 2px) + var(--enchase-focus-offset, 2px));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wrapper:not([data-disabled]) .dropzone:not([data-dragging]):hover {
+    background-color: var(--enchase-file-upload-dropzone-background-hover, color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-hover, 0.08) * 100%), transparent));
+    border-color: var(--enchase-file-upload-dropzone-border-color-hover, var(--enchase-input-outline-border-color-hover, var(--enchase-color-text-primary)));
+  }
+
+  .wrapper[data-invalid]:not([data-disabled]) .dropzone:not([data-dragging]):hover {
+    border-color: var(--enchase-file-upload-dropzone-border-color-error-hover, var(--enchase-input-outline-border-color-error-hover, var(--enchase-color-error)));
+  }
+}
+
+.wrapper[data-invalid]:not([data-disabled]) .dropzone:not([data-dragging]) {
+  border-color: var(--enchase-file-upload-dropzone-border-color-error, var(--enchase-input-outline-border-color-error, var(--enchase-color-error)));
+}
+
+.dropzone[data-dragging] {
+  background-color: var(--enchase-file-upload-dropzone-background-dragging, var(--enchase-color-primary-container));
+  border-color: var(--enchase-file-upload-dropzone-border-color-dragging, var(--enchase-color-primary));
+}
+
+.dropzone[data-dragging] .icon {
+  color: var(--enchase-file-upload-icon-color-dragging, var(--enchase-color-on-primary-container));
+}
+
+.dropzone[data-dragging] .prompt {
+  color: var(--enchase-file-upload-prompt-color-dragging, var(--enchase-color-on-primary-container));
+}
+
+.dropzone:has(.input:disabled) {
+  cursor: not-allowed;
+  background-color: var(--enchase-file-upload-dropzone-background-disabled, var(--enchase-input-field-background-disabled, transparent));
+  border-color: var(--enchase-file-upload-dropzone-border-color-disabled, var(--enchase-input-outline-border-color-disabled, color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-disabled-container, 0.12) * 100%), transparent)));
+  opacity: var(--enchase-input-opacity-disabled, 1);
+}
+
+.dropzone:has(.input:disabled) .icon {
+  color: var(--enchase-file-upload-icon-color-disabled, var(--enchase-color-text-disabled));
+}
+
+.dropzone:has(.input:disabled) .prompt {
+  color: var(--enchase-file-upload-prompt-color-disabled, var(--enchase-color-text-disabled));
+}
+
+.error {
+  font-size: var(--enchase-file-upload-error-font-size, var(--enchase-input-error-font-size, var(--enchase-font-size-xs)));
+  font-weight: var(--enchase-file-upload-error-font-weight, var(--enchase-input-error-font-weight, var(--enchase-font-weight-medium)));
+  color: var(--enchase-input-error-color, var(--enchase-color-error));
+}
+
+.helper {
+  font-size: var(--enchase-file-upload-helper-font-size, var(--enchase-input-helper-font-size, var(--enchase-font-size-xs)));
+  color: var(--enchase-input-helper-color, var(--enchase-color-text-secondary));
+}
+
+@media (forced-colors: active) {
+  .dropzone[data-dragging] {
+    border-style: solid;
+    border-color: Highlight;
+  }
+}

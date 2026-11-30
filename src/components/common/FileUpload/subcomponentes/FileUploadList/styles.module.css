@@ -1,0 +1,98 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where(.list) {
+  gap: var(--enchase-file-upload-list-gap, var(--enchase-space-xs));
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  margin: 0;
+  border: var(--enchase-border-width, 1px) solid var(--enchase-file-upload-item-border-color, var(--enchase-color-border));
+}
+
+:where(.item) {
+  gap: var(--enchase-file-upload-item-gap, var(--enchase-space-sm));
+  padding-block: var(--enchase-file-upload-item-padding-block, var(--enchase-space-xs));
+  padding-inline: var(--enchase-file-upload-item-padding-inline, var(--enchase-space-md));
+  padding-inline-end: var(--enchase-file-upload-item-padding-inline-end, var(--enchase-space-xs));
+  border-radius: var(--enchase-file-upload-item-radius, var(--enchase-radius-control));
+}
+
+.name {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--enchase-file-upload-item-name-font-size, var(--enchase-font-size-sm));
+  line-height: var(--enchase-file-upload-item-name-line-height, var(--enchase-line-height-snug, 1.4));
+  color: var(--enchase-file-upload-item-name-color, var(--enchase-color-text-primary));
+}
+
+.size {
+  flex: none;
+  margin: 0;
+  white-space: nowrap;
+  font-size: var(--enchase-file-upload-item-size-font-size, var(--enchase-font-size-xs));
+  color: var(--enchase-file-upload-item-size-color, var(--enchase-color-text-secondary));
+}
+
+.remove {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  background-color: transparent;
+  border: none;
+  color: var(--enchase-file-upload-item-remove-color, var(--enchase-color-text-secondary));
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--enchase-file-upload-duration, var(--enchase-motion-duration-fast)) var(--enchase-file-upload-ease, var(--enchase-motion-ease-out)),
+    color var(--enchase-file-upload-duration, var(--enchase-motion-duration-fast)) var(--enchase-file-upload-ease, var(--enchase-motion-ease-out));
+}
+
+:where(.remove) {
+  inline-size: max(24px, var(--enchase-hit-size, 40px));
+  block-size: max(24px, var(--enchase-hit-size, 40px));
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  border-radius: var(--enchase-file-upload-item-remove-radius, var(--enchase-radius-button));
+}
+
+.remove:focus-visible {
+  outline: var(--enchase-focus-width, 2px) solid var(--enchase-focus-color, var(--enchase-color-primary));
+  outline-offset: var(--enchase-focus-offset, 2px);
+  scroll-margin: calc(var(--enchase-focus-width, 2px) + var(--enchase-focus-offset, 2px));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .remove:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-hover, 0.08) * 100%), transparent);
+    color: var(--enchase-file-upload-item-remove-color-hover, var(--enchase-color-text-primary));
+  }
+}
+
+.remove:active:not(:disabled) {
+  background-color: color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-pressed, 0.1) * 100%), transparent);
+}
+
+.remove:disabled {
+  color: var(--enchase-file-upload-item-remove-color-disabled, var(--enchase-color-text-disabled));
+  opacity: var(--enchase-input-opacity-disabled, 1);
+  cursor: not-allowed;
+}
