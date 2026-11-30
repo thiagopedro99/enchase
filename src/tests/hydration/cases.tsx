@@ -24,6 +24,7 @@ import { DateRangePicker } from '@components/common/DateRangePicker/index.tsx'
 import { FileUpload } from '@components/common/FileUpload/index.tsx'
 import { Stepper } from '@components/common/Stepper/index.tsx'
 import { Timeline } from '@components/common/Timeline/index.tsx'
+import { CodeBlock } from '@components/common/CodeBlock/index.tsx'
 import { Skeleton } from '@components/common/Skeleton/index.tsx'
 import { Slider } from '@components/common/Slider/index.tsx'
 import { Textarea } from '@components/common/Textarea/index.tsx'
@@ -92,6 +93,8 @@ export const hydrationCases: HydrationCase[] = [
   { name: 'Stepper that is interactive, not linear and vertical', element: <Stepper orientation="vertical" size="sm" linear={false} value="payment" onValueChange={noop} steps={[{ value: 'cart', label: 'Cart' }, { value: 'shipping', label: 'Shipping' }, { value: 'payment', label: 'Payment' }, { value: 'done', label: 'Done' }]} /> },
   { name: 'Timeline', element: <Timeline ariaLabel="Order history" items={[{ value: 'placed', title: 'Order placed', time: '9:41', description: 'We received your order.' }, { value: 'shipped', title: 'Shipped', tone: 'success', current: true, content: <a href="/track">Track the package</a> }, { title: 'Delivery', tone: 'warning', icon: <span>!</span> }]} /> },
   { name: 'Timeline that is split, small and with headings', element: <Timeline layout="split" size="sm" titleAs="h3" items={[{ title: 'Signed in', time: 'Today' }, { title: 'Password changed', time: 'Yesterday', tone: 'error', current: true }]} /> },
+  { name: 'CodeBlock', element: <CodeBlock label="total.ts" language="TypeScript" code={'const total = 1\nconsole.log(total)'} /> },
+  { name: 'CodeBlock with highlighted children, line numbers and wrapping', element: <CodeBlock code={'const a = 1\n// done'} showLineNumbers wrap copy={false} label="a.ts"><span data-token="keyword">const</span> a = <span data-token="number">1</span>{'\n'}<span data-token="comment">// done</span></CodeBlock> },
   {
     name: 'Fields with the label at the start of the control, the variants and the required mark',
     element: (
