@@ -1,5 +1,5 @@
 .stepper {
-  --stepper-room: calc(100cqw - var(--stepper-count, 4) * var(--enchase-stepper-step-min-width, 9rem));
+  --stepper-room: calc(100cqw - var(--stepper-count, 4) * var(--enchase-stepper-step-min-width, 9rem) + 0.1px);
   --stepper-text-size: clamp(1px, calc(var(--stepper-room) * 9999), 100cqw);
   --stepper-item-gap: clamp(0px, calc(var(--stepper-room) * 9999), var(--enchase-stepper-trigger-gap, var(--enchase-space-sm)));
   --stepper-text-clip: clamp(0px, calc(var(--stepper-room) * -9999), 100vmax);

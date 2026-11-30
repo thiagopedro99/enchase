@@ -283,6 +283,18 @@ describe('Stepper in a narrow container in a real browser', () => {
     expect(rect(part('stepper-summary', 0, over)).height).toBe(0)
   })
 
+  it('expands, and does not show the summary, at exactly the width of the steps', () => {
+    renderInBrowser(
+      <Box width={4 * 9 * rem()}>
+        <Stepper steps={four} defaultValue="profile" />
+      </Box>
+    )
+
+    expect(parts('stepper-step').map(isHidden)).toEqual([false, false, false, false])
+    expect(rect(part('stepper-summary')).height).toBe(0)
+    noSidewaysScroll()
+  })
+
   it('lets a hook change how much room a step needs', () => {
     renderInBrowser(
       <Box width={400}>
