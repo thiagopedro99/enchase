@@ -20,6 +20,7 @@ import { Checkbox } from '@components/common/Checkbox/index.tsx'
 import { CheckboxGroup } from '@components/common/CheckboxGroup/index.tsx'
 import { Combobox } from '@components/common/Combobox/index.tsx'
 import { DatePicker } from '@components/common/DatePicker/index.tsx'
+import { DateRangePicker } from '@components/common/DateRangePicker/index.tsx'
 import { Skeleton } from '@components/common/Skeleton/index.tsx'
 import { Slider } from '@components/common/Slider/index.tsx'
 import { Textarea } from '@components/common/Textarea/index.tsx'
@@ -80,6 +81,8 @@ export const hydrationCases: HydrationCase[] = [
   { name: 'DatePicker', element: <DatePicker label="Birthday" name="birthday" helperText="Type it or open the calendar" defaultValue="2026-10-28" min="2026-01-01" max="2026-12-31" /> },
   { name: 'DatePicker that starts open', element: <DatePicker label="Date" defaultOpen defaultValue="2026-10-28" error="Choose another date" /> },
   { name: 'DatePicker with a language of its own', element: <DatePicker label="Date" locale="en-CA" defaultValue="2026-10-28" /> },
+  { name: 'DateRangePicker', element: <DateRangePicker label="Trip" startName="from" endName="to" helperText="Type the dates or open the calendar" defaultValue={{ start: '2026-10-12', end: '2026-10-16' }} min="2026-01-01" max="2026-12-31" /> },
+  { name: 'DateRangePicker that starts open', element: <DateRangePicker label="Trip" defaultOpen defaultValue={{ start: '2026-10-12', end: null }} error="Choose the end" /> },
   {
     name: 'Fields with the label at the start of the control, the variants and the required mark',
     element: (
