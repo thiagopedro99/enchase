@@ -2703,10 +2703,11 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 
 | Hook | Default | Property |
 | --- | --- | --- |
+| `--enchase-stepper-connector-min-width` | `0.5rem` (`--enchase-space-sm`) | `--stepper-connector-min` |
 | `--enchase-stepper-connector-size` | `1px` (`--enchase-border-width`) | `--stepper-connector-size` |
 | `--enchase-stepper-marker-size-md` | `2rem` | `--stepper-marker-size` |
 | `--enchase-stepper-marker-size-sm` | `1.5rem` | `--stepper-marker-size` |
-| `--enchase-stepper-step-min-width` | `9rem` | `--stepper-room` |
+| `--enchase-stepper-step-min-width` | `10rem` | `--stepper-room` |
 | `--enchase-stepper-summary-color` | `var(--enchase-color-text-secondary)` | `color` |
 | `--enchase-stepper-summary-font-size` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` |
 | `--enchase-stepper-summary-font-weight` | `500` (`--enchase-font-weight-medium`) | `font-weight` |
@@ -2722,7 +2723,6 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-stepper-connector-background` | `var(--enchase-color-border-strong)` | `background-color` |
 | `--enchase-stepper-connector-background-complete` | `var(--enchase-color-primary)` | `background-color` |
 | `--enchase-stepper-connector-gap` | `0.25rem` (`--enchase-space-xs`) | `inset-block-start`, `inset-block-end` |
-| `--enchase-stepper-connector-min-width` | `0.5rem` (`--enchase-space-sm`) | `min-inline-size` |
 | `--enchase-stepper-description-color` | `var(--enchase-color-text-secondary)` | `color` |
 | `--enchase-stepper-description-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
 | `--enchase-stepper-description-font-size-md` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` |

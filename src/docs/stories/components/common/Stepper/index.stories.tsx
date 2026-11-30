@@ -256,13 +256,13 @@ export const NarrowContainer: Story = {
     docs: {
       description: {
         story:
-          'The root is a size container, so the layout follows the width of the stepper and not the one of the window. When the steps do not fit, the labels of the steps that are not the current one are hidden (they stay for screen readers), the markers and the label of the current step are kept, and a "Step 2 of 5" text shows up. A step needs `--enchase-stepper-step-min-width` (9rem) with its label, so the threshold grows with the number of steps. Nothing scrolls sideways, even at 320 px. The vertical layout always shows everything. Here, the same five steps in boxes of 320, 480 and 720 px.'
+          'The root is a size container, so the layout follows the width of the stepper and not the one of the window. When the steps do not fit, the labels of the steps that are not the current one are hidden (they stay for screen readers), the markers and the label of the current step are kept, and a "Step 2 of 5" text shows up. A step needs `--enchase-stepper-step-min-width` (10rem) with its label, so the threshold grows with the number of steps: five steps need 50rem. Nothing scrolls sideways, even at 320 px, and a word is never broken in the middle. The vertical layout always shows everything. Here, the same five steps in boxes of 320, 640 and 960 px.'
       }
     }
   },
   render: () => (
     <div style={{ display: 'grid', gap: '1.5rem' }}>
-      {[320, 480, 720].map((width) => (
+      {[320, 640, 960].map((width) => (
         <div key={width} style={{ display: 'grid', gap: '0.5rem', inlineSize: width, maxInlineSize: '100%' }}>
           <div style={noteStyle}>{width} px</div>
           <Stepper ariaLabel={`Import in ${width} pixels`} steps={importSteps} value="validate" />
