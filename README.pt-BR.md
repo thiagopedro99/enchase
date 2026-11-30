@@ -107,6 +107,7 @@ O `GlobalStyles` é opcional. Ele acrescenta uma folha pequena, em `@layer encha
 | `enchase/headless/<nome>` | Um hook sem markup por entrada (`tabs`, `pagination`, `segmented-control`, `accordion` e `slider`), com os tipos. Para Client Components, sem CSS e sem componente. |
 | `enchase/experimental/<nome>` | O caminho antigo dos mesmos cinco hooks: um alias deprecado, removido na 1.0. Use `enchase/headless/<nome>`. |
 | `enchase/experimental/board` | `Board`, novo e ainda fora da API estável. Veja "Experimental". |
+| `enchase/experimental/empty-state` | `EmptyState`, o bloco de "não há nada aqui", novo e ainda fora da API estável. Veja "Experimental". |
 | `enchase/styles.css` | CSS dos componentes. |
 | `enchase/styles.layer.css` | O mesmo CSS dentro de `@layer enchase`. |
 | `enchase/css/<nome>.css` | O CSS de um componente, cortado de `enchase/styles.css`. O `enchase/css/index.json` é o mapa: o arquivo de cada componente e os arquivos de que ele precisa. |

@@ -1944,6 +1944,43 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-drawer-title-font-size` | `1.75rem` (`--enchase-font-size-2xl`) | `font-size` |
 | `--enchase-drawer-title-font-weight` | `500` (`--enchase-font-weight-medium`) | `font-weight` |
 
+### EmptyState
+
+| Hook | Default | Property |
+| --- | --- | --- |
+| `--enchase-empty-state-actions-gap` | `0.5rem` (`--enchase-space-sm`) | `gap` |
+| `--enchase-empty-state-actions-margin-block-start-lg` | `1.5rem` (`--enchase-space-lg`) | `margin-block-start` |
+| `--enchase-empty-state-actions-margin-block-start-md` | `1rem` (`--enchase-space-md`) | `margin-block-start` |
+| `--enchase-empty-state-actions-margin-block-start-sm` | `0.5rem` (`--enchase-space-sm`) | `margin-block-start` |
+| `--enchase-empty-state-description-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-empty-state-description-font-size-lg` | `1.125rem` (`--enchase-font-size-lg`) | `font-size` |
+| `--enchase-empty-state-description-font-size-md` | `1rem` (`--enchase-font-size-base`) | `font-size` |
+| `--enchase-empty-state-description-font-size-sm` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` |
+| `--enchase-empty-state-description-line-height` | `1.5` (`--enchase-line-height-normal`) | `line-height` |
+| `--enchase-empty-state-description-max-width` | `28rem` | `max-inline-size` |
+| `--enchase-empty-state-gap` | `0.5rem` (`--enchase-space-sm`) | `gap` |
+| `--enchase-empty-state-icon-background` | `var(--enchase-color-surface-container-high)` | `background-color` |
+| `--enchase-empty-state-icon-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-empty-state-icon-margin-block-end-lg` | `1rem` (`--enchase-space-md`) | `margin-block-end` |
+| `--enchase-empty-state-icon-margin-block-end-md` | `0.5rem` (`--enchase-space-sm`) | `margin-block-end` |
+| `--enchase-empty-state-icon-margin-block-end-sm` | `0.25rem` (`--enchase-space-xs`) | `margin-block-end` |
+| `--enchase-empty-state-icon-radius` | `0.75rem` (`--enchase-radius-lg`) | `border-radius` |
+| `--enchase-empty-state-icon-size-lg` | `4rem` | `inline-size`, `block-size` |
+| `--enchase-empty-state-icon-size-md` | `3rem` | `inline-size`, `block-size` |
+| `--enchase-empty-state-icon-size-sm` | `2.5rem` | `inline-size`, `block-size` |
+| `--enchase-empty-state-padding-block-lg` | `4rem` (`--enchase-space-3xl`) | `padding-block` |
+| `--enchase-empty-state-padding-block-md` | `2rem` (`--enchase-space-xl`) | `padding-block` |
+| `--enchase-empty-state-padding-block-sm` | `1rem` (`--enchase-space-md`) | `padding-block` |
+| `--enchase-empty-state-padding-inline-lg` | `2rem` (`--enchase-space-xl`) | `padding-inline` |
+| `--enchase-empty-state-padding-inline-md` | `1.5rem` (`--enchase-space-lg`) | `padding-inline` |
+| `--enchase-empty-state-padding-inline-sm` | `1rem` (`--enchase-space-md`) | `padding-inline` |
+| `--enchase-empty-state-title-color` | `var(--enchase-color-text-primary)` | `color` |
+| `--enchase-empty-state-title-font-size-lg` | `1.75rem` (`--enchase-font-size-2xl`) | `font-size` |
+| `--enchase-empty-state-title-font-size-md` | `1.375rem` (`--enchase-font-size-xl`) | `font-size` |
+| `--enchase-empty-state-title-font-size-sm` | `1.125rem` (`--enchase-font-size-lg`) | `font-size` |
+| `--enchase-empty-state-title-font-weight` | `600` (`--enchase-font-weight-semibold`) | `font-weight` |
+| `--enchase-empty-state-title-line-height` | `1.4` (`--enchase-line-height-snug`) | `line-height` |
+
 ### Flex
 
 | Hook | Default | Property |

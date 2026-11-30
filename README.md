@@ -284,6 +284,7 @@ The Storybook has a Density item in the toolbar and a System/Density page with t
 | `enchase/headless/<name>` | One headless hook per entry (`tabs`, `pagination`, `segmented-control`, `accordion` and `slider`), with its types. For Client Components, with no CSS and no component. |
 | `enchase/experimental/<name>` | The old path of the same five hooks: a deprecated alias, removed in 1.0. Use `enchase/headless/<name>`. |
 | `enchase/experimental/board` | `Board`, new and not yet part of the stable API. See [Experimental](#experimental). |
+| `enchase/experimental/empty-state` | `EmptyState`, the "nothing here" block, new and not yet part of the stable API. See [Experimental](#experimental). |
 | `enchase/styles.css` | The CSS of the components. |
 | `enchase/styles.layer.css` | The same CSS inside `@layer enchase`. |
 | `enchase/css/<name>.css` | The CSS of one component, cut from `enchase/styles.css`. `enchase/css/index.json` is the map: the file of each component and the files it needs. |
