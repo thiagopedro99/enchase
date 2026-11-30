@@ -14,7 +14,7 @@ import type { ExemplosProps } from './types.ts'
 const Exemplos = ({ look, onLookChange }: ExemplosProps) => {
   const chosen = new URLSearchParams(useSearch()).get(exampleParameter)
   const current = examples.find(({ id }) => id === chosen) ?? examples[0]
-  const items = useMemo(() => examples.map((example) => ({ value: example.id, label: example.label, content: <Example example={example} /> })), [])
+  const items = useMemo(() => examples.map((example) => ({ value: example.id, label: example.label, content: example.id === current?.id ? <Example example={example} /> : null })), [current])
 
   return (
     <SitePage title="Exemplos">

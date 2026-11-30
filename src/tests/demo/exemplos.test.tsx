@@ -63,7 +63,9 @@ describe('Examples page', () => {
     expect(onLookChange).toHaveBeenCalledWith({ ...defaultLook, style: 'workbench' })
   })
 
-  it('never skips a heading level and has no axe violations', async () => {
+  it.each(examples.map(({ id }) => id))('never skips a heading level and has no axe violations in the %s example', async (id) => {
+    visit(`/exemplos?exemplo=${id}`)
+
     const { container } = renderPage()
 
     headingLevels().forEach((level, index, levels) => expect(level - (levels[index - 1] ?? 0)).toBeLessThanOrEqual(1))
