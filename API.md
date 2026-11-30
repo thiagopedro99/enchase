@@ -1649,16 +1649,16 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | Hook | Default | Property |
 | --- | --- | --- |
 | `--enchase-date-picker-calendar-day-background-selected` | `var(--enchase-color-primary)` | `background-color`, `border-color` |
-| `--enchase-date-picker-calendar-day-border-color-today` | `var(--enchase-color-primary)` | `border-color` |
+| `--enchase-date-picker-calendar-day-border-color-today` | `var(--enchase-color-primary)` | `border-color` (also in DateRangePickerCalendar) |
 | `--enchase-date-picker-calendar-day-color` | `var(--enchase-color-text-primary)` | `color` |
-| `--enchase-date-picker-calendar-day-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
+| `--enchase-date-picker-calendar-day-color-disabled` | `var(--enchase-color-text-disabled)` | `color` (also in DateRangePickerCalendar) |
 | `--enchase-date-picker-calendar-day-color-outside` | `var(--enchase-color-text-secondary)` | `color` |
 | `--enchase-date-picker-calendar-day-color-selected` | `var(--enchase-color-on-primary)` | `color` |
 | `--enchase-date-picker-calendar-day-font-size` | `1rem` (`--enchase-font-size-base`) | `font-size` |
 | `--enchase-date-picker-calendar-day-font-weight` | `400` (`--enchase-font-weight-regular`) | `font-weight` |
-| `--enchase-date-picker-calendar-day-inner-size` | `var(--enchase-date-picker-calendar-day-size, max(24px, var(--enchase-hit-size, 40px)))` | `inline-size`, `block-size` |
+| `--enchase-date-picker-calendar-day-inner-size` | `var(--enchase-date-picker-calendar-day-size, max(24px, var(--enchase-hit-size, 40px)))` | `inline-size`, `block-size`, `--range-day-size` (also in DateRangePickerCalendar) |
 | `--enchase-date-picker-calendar-day-radius` | `0.625rem` (`--enchase-radius-button`) | `border-radius` |
-| `--enchase-date-picker-calendar-day-size` | `max(24px, var(--enchase-hit-size, 40px))` | `inline-size`, `block-size` |
+| `--enchase-date-picker-calendar-day-size` | `max(24px, var(--enchase-hit-size, 40px))` | `inline-size`, `block-size`, `--range-day-size` (also in DateRangePickerCalendar) |
 | `--enchase-date-picker-calendar-weekday-color` | `var(--enchase-color-text-secondary)` | `color` |
 | `--enchase-date-picker-calendar-weekday-font-size` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` |
 | `--enchase-date-picker-calendar-weekday-font-weight` | `500` (`--enchase-font-weight-medium`) | `font-weight` |
@@ -1870,21 +1870,54 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 
 | Hook | Default | Property |
 | --- | --- | --- |
-| `--enchase-date-picker-control-radius` | `0.625rem` (`--enchase-radius-control`) | `border-radius`, `border-start-start-radius`, `border-start-end-radius` |
-| `--enchase-date-picker-duration` | `150ms` (`--enchase-motion-duration-fast`) | `transition` (also in CalendarGrid, CalendarHeader, DatePickerToggle) |
-| `--enchase-date-picker-ease` | `cubic-bezier(0.2, 0, 0, 1)` (`--enchase-motion-ease-out`) | `transition` (also in CalendarGrid, CalendarHeader, DatePickerToggle) |
-| `--enchase-date-picker-error-font-size` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` |
-| `--enchase-date-picker-error-font-weight` | `500` (`--enchase-font-weight-medium`) | `font-weight` |
-| `--enchase-date-picker-helper-font-size` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` |
+| `--enchase-date-picker-control-radius` | `0.625rem` (`--enchase-radius-control`) | `border-radius`, `border-start-start-radius`, `border-start-end-radius` (also in DateRangePicker) |
+| `--enchase-date-picker-duration` | `150ms` (`--enchase-motion-duration-fast`) | `transition` (also in CalendarGrid, CalendarHeader, DatePickerToggle, DateRangePicker, DateRangePickerToggle) |
+| `--enchase-date-picker-ease` | `cubic-bezier(0.2, 0, 0, 1)` (`--enchase-motion-ease-out`) | `transition` (also in CalendarGrid, CalendarHeader, DatePickerToggle, DateRangePicker, DateRangePickerToggle) |
+| `--enchase-date-picker-error-font-size` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` (also in DateRangePicker) |
+| `--enchase-date-picker-error-font-weight` | `500` (`--enchase-font-weight-medium`) | `font-weight` (also in DateRangePicker) |
+| `--enchase-date-picker-helper-font-size` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` (also in DateRangePicker) |
 
 ### DatePickerToggle
 
 | Hook | Default | Property |
 | --- | --- | --- |
-| `--enchase-date-picker-toggle-color` | `var(--enchase-color-text-secondary)` | `color` |
-| `--enchase-date-picker-toggle-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
-| `--enchase-date-picker-toggle-color-hover` | `var(--enchase-color-text-primary)` | `color` |
-| `--enchase-date-picker-toggle-radius` | `0.625rem` (`--enchase-radius-button`) | `border-radius` |
+| `--enchase-date-picker-toggle-color` | `var(--enchase-color-text-secondary)` | `color` (also in DateRangePickerToggle) |
+| `--enchase-date-picker-toggle-color-disabled` | `var(--enchase-color-text-disabled)` | `color` (also in DateRangePickerToggle) |
+| `--enchase-date-picker-toggle-color-hover` | `var(--enchase-color-text-primary)` | `color` (also in DateRangePickerToggle) |
+| `--enchase-date-picker-toggle-radius` | `0.625rem` (`--enchase-radius-button`) | `border-radius` (also in DateRangePickerToggle) |
+
+### DateRangePicker
+
+| Hook | Default | Property |
+| --- | --- | --- |
+| `--enchase-date-range-picker-control-radius` | `var(--enchase-date-picker-control-radius, var(--enchase-radius-control))` | `border-radius`, `border-start-start-radius`, `border-start-end-radius` |
+| `--enchase-date-range-picker-duration` | `var(--enchase-date-picker-duration, var(--enchase-motion-duration-fast))` | `transition` (also in DateRangePickerToggle) |
+| `--enchase-date-range-picker-ease` | `var(--enchase-date-picker-ease, var(--enchase-motion-ease-out))` | `transition` (also in DateRangePickerToggle) |
+| `--enchase-date-range-picker-error-font-size` | `var(--enchase-date-picker-error-font-size, var(--enchase-font-size-xs))` | `font-size` |
+| `--enchase-date-range-picker-error-font-weight` | `var(--enchase-date-picker-error-font-weight, var(--enchase-font-weight-medium))` | `font-weight` |
+| `--enchase-date-range-picker-helper-font-size` | `var(--enchase-date-picker-helper-font-size, var(--enchase-font-size-xs))` | `font-size` |
+| `--enchase-date-range-picker-min-width` | `calc(var(--enchase-input-min-width, 200px) * 1.5)` | `inline-size`, `min-inline-size` |
+| `--enchase-date-range-picker-separator-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-date-range-picker-separator-gap` | `0.25rem` (`--enchase-space-xs`) | `padding-inline` |
+
+### DateRangePickerCalendar
+
+| Hook | Default | Property |
+| --- | --- | --- |
+| `--enchase-date-range-picker-calendar-background-preview` | `var(--enchase-date-range-picker-calendar-background-range, var(--enchase-color-primary-container))` | `background-color` |
+| `--enchase-date-range-picker-calendar-background-range` | `var(--enchase-color-primary-container)` | `background-color` |
+| `--enchase-date-range-picker-calendar-border-color-preview` | `var(--enchase-color-primary)` | `border-color` |
+| `--enchase-date-range-picker-calendar-color-range` | `var(--enchase-color-on-primary-container)` | `color` |
+| `--enchase-date-range-picker-calendar-opacity-preview` | `0.55` | `opacity` |
+
+### DateRangePickerToggle
+
+| Hook | Default | Property |
+| --- | --- | --- |
+| `--enchase-date-range-picker-toggle-color` | `var(--enchase-date-picker-toggle-color, var(--enchase-color-text-secondary))` | `color` |
+| `--enchase-date-range-picker-toggle-color-disabled` | `var(--enchase-date-picker-toggle-color-disabled, var(--enchase-color-text-disabled))` | `color` |
+| `--enchase-date-range-picker-toggle-color-hover` | `var(--enchase-date-picker-toggle-color-hover, var(--enchase-color-text-primary))` | `color` |
+| `--enchase-date-range-picker-toggle-radius` | `var(--enchase-date-picker-toggle-radius, var(--enchase-radius-button))` | `border-radius` |
 
 ### Divider
 
@@ -2035,54 +2068,54 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | --- | --- | --- |
 | `--enchase-input-duration` | `150ms` (`--enchase-motion-duration-fast`) | `transition` |
 | `--enchase-input-ease` | `cubic-bezier(0.2, 0, 0, 1)` (`--enchase-motion-ease-out`) | `transition` |
-| `--enchase-input-error-color` | `var(--enchase-color-error)` | `color` (also in Checkbox, Combobox, DatePicker, NumberInput, Select, Switch, Textarea) |
+| `--enchase-input-error-color` | `var(--enchase-color-error)` | `color` (also in Checkbox, Combobox, DatePicker, DateRangePicker, NumberInput, Select, Switch, Textarea) |
 | `--enchase-input-error-font-size` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` |
 | `--enchase-input-error-font-weight` | `500` (`--enchase-font-weight-medium`) | `font-weight` |
-| `--enchase-input-field-background` | `transparent` | `background-color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-field-background-disabled` | `transparent` | `background-color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-field-background-filled` | `var(--enchase-color-surface-container)` | `background-color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-field-background-filled-disabled` | `color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-disabled-container, 0.12) * 100%), transparent)` | `background-color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-field-background-filled-focus` | `var(--enchase-input-field-background-filled, var(--enchase-color-surface-container))` | `background-color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-field-background-filled-hover` | `var(--enchase-color-surface-container-high)` | `background-color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-field-background-focus` | `transparent` | `background-color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-field-background-hover` | `transparent` | `background-color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-field-color` | `var(--enchase-color-text-primary)` | `color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-field-color-disabled` | `var(--enchase-color-text-disabled)` | `color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-field-background` | `transparent` | `background-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-field-background-disabled` | `transparent` | `background-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-field-background-filled` | `var(--enchase-color-surface-container)` | `background-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-field-background-filled-disabled` | `color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-disabled-container, 0.12) * 100%), transparent)` | `background-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-field-background-filled-focus` | `var(--enchase-input-field-background-filled, var(--enchase-color-surface-container))` | `background-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-field-background-filled-hover` | `var(--enchase-color-surface-container-high)` | `background-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-field-background-focus` | `transparent` | `background-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-field-background-hover` | `transparent` | `background-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-field-color` | `var(--enchase-color-text-primary)` | `color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-field-color-disabled` | `var(--enchase-color-text-disabled)` | `color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
 | `--enchase-input-field-color-placeholder` | `var(--enchase-color-text-placeholder)` | `color` (also in Combobox, DatePicker, NumberInput, Textarea) |
 | `--enchase-input-field-radius` | `0.625rem` (`--enchase-radius-control`) | `border-radius`, `border-start-start-radius`, `border-start-end-radius` |
-| `--enchase-input-font-size` | `1rem` (`--enchase-font-size-base`) | `font-size` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-gap` | `0.25rem` (`--enchase-space-xs`) | `gap`, `margin-block-end`, `column-gap` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-height` | `3.5rem` | `min-block-size`, `block-size`, `inset-block-start`, `transform` (also in Combobox, ComboboxToggle, DatePicker, NumberInput, Select) |
-| `--enchase-input-helper-color` | `var(--enchase-color-text-secondary)` | `color` (also in Checkbox, Combobox, DatePicker, NumberInput, Select, Switch, Textarea) |
+| `--enchase-input-font-size` | `1rem` (`--enchase-font-size-base`) | `font-size` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-gap` | `0.25rem` (`--enchase-space-xs`) | `gap`, `margin-block-end`, `column-gap` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-height` | `3.5rem` | `min-block-size`, `block-size`, `inset-block-start`, `transform` (also in Combobox, ComboboxToggle, DatePicker, DateRangePicker, NumberInput, Select) |
+| `--enchase-input-helper-color` | `var(--enchase-color-text-secondary)` | `color` (also in Checkbox, Combobox, DatePicker, DateRangePicker, NumberInput, Select, Switch, Textarea) |
 | `--enchase-input-helper-font-size` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` |
-| `--enchase-input-label-color` | `var(--enchase-color-text-secondary)` | `color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-label-color-disabled` | `var(--enchase-color-text-disabled)` | `color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-label-color-error` | `var(--enchase-color-error)` | `color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-label-color-error-focus` | `var(--enchase-color-error)` | `color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-label-color-focus` | `var(--enchase-color-primary)` | `color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-label-color-stacked` | `var(--enchase-color-text-primary)` | `color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-label-color-stacked-disabled` | `var(--enchase-color-text-disabled)` | `color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-label-color-stacked-error` | `var(--enchase-color-error)` | `color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-label-font-size-stacked` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-label-font-weight-stacked` | `500` (`--enchase-font-weight-medium`) | `font-weight` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-label-line-height-stacked` | `1.4` (`--enchase-line-height-snug`) | `line-height` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-label-width` | `7.5rem` | `grid-template-columns` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-min-width` | `200px` | `inline-size`, `min-inline-size` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-opacity-disabled` | `1` | `opacity` (also in Combobox, ComboboxToggle, DatePicker, DatePickerToggle, NumberInput, Select, Textarea) |
-| `--enchase-input-outline-border-color` | `var(--enchase-color-border-strong)` | `border` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-outline-border-color-disabled` | `color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-disabled-container, 0.12) * 100%), transparent)` | `border-color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-outline-border-color-error` | `var(--enchase-color-error)` | `border-color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-outline-border-color-error-focus` | `var(--enchase-color-error)` | `border-color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-outline-border-color-error-hover` | `var(--enchase-color-error)` | `border-color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-outline-border-color-focus` | `var(--enchase-color-primary)` | `border-color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-outline-border-color-hover` | `var(--enchase-color-text-primary)` | `border-color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-outline-padding-inline` | `0.5rem` (`--enchase-space-sm`) | `padding-inline` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-outline-shadow` | `none` | `box-shadow` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-outline-shadow-focus` | `none` (`--enchase-input-outline-shadow`) | `box-shadow` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-padding-inline` | `1rem` (`--enchase-space-md`) | `padding-inline-start`, `inset-inline-start`, `max-inline-size`, `padding-inline` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-required-color` | `var(--enchase-color-error)` | `color` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-required-display` | `inline` | `display` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-required-gap` | `0.25rem` | `margin-inline-start` (also in Combobox, DatePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-label-color` | `var(--enchase-color-text-secondary)` | `color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-label-color-disabled` | `var(--enchase-color-text-disabled)` | `color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-label-color-error` | `var(--enchase-color-error)` | `color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-label-color-error-focus` | `var(--enchase-color-error)` | `color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-label-color-focus` | `var(--enchase-color-primary)` | `color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-label-color-stacked` | `var(--enchase-color-text-primary)` | `color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-label-color-stacked-disabled` | `var(--enchase-color-text-disabled)` | `color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-label-color-stacked-error` | `var(--enchase-color-error)` | `color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-label-font-size-stacked` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-label-font-weight-stacked` | `500` (`--enchase-font-weight-medium`) | `font-weight` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-label-line-height-stacked` | `1.4` (`--enchase-line-height-snug`) | `line-height` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-label-width` | `7.5rem` | `grid-template-columns` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-min-width` | `200px` | `inline-size`, `min-inline-size` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-opacity-disabled` | `1` | `opacity` (also in Combobox, ComboboxToggle, DatePicker, DatePickerToggle, DateRangePicker, DateRangePickerToggle, NumberInput, Select, Textarea) |
+| `--enchase-input-outline-border-color` | `var(--enchase-color-border-strong)` | `border` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-outline-border-color-disabled` | `color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-disabled-container, 0.12) * 100%), transparent)` | `border-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-outline-border-color-error` | `var(--enchase-color-error)` | `border-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-outline-border-color-error-focus` | `var(--enchase-color-error)` | `border-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-outline-border-color-error-hover` | `var(--enchase-color-error)` | `border-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-outline-border-color-focus` | `var(--enchase-color-primary)` | `border-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-outline-border-color-hover` | `var(--enchase-color-text-primary)` | `border-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-outline-padding-inline` | `0.5rem` (`--enchase-space-sm`) | `padding-inline` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-outline-shadow` | `none` | `box-shadow` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-outline-shadow-focus` | `none` (`--enchase-input-outline-shadow`) | `box-shadow` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-padding-inline` | `1rem` (`--enchase-space-md`) | `padding-inline-start`, `inset-inline-start`, `max-inline-size`, `padding-inline` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-required-color` | `var(--enchase-color-error)` | `color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-required-display` | `inline` | `display` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-required-gap` | `0.25rem` | `margin-inline-start` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
 | `--enchase-input-toggle-color` | `var(--enchase-color-text-secondary)` | `color` |
 | `--enchase-input-toggle-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
 | `--enchase-input-toggle-color-hover` | `var(--enchase-color-text-primary)` | `color` |

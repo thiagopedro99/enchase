@@ -211,7 +211,7 @@ Each hook has an entry of its own, `enchase/headless/tabs`, `pagination`, `segme
 
 ## Experimental
 
-`enchase/experimental/<name>` also holds components that are new and not yet part of the stable API, not only the deprecated hook aliases above: their shape can still change outside semver. [VERSIONING.md](VERSIONING.md#experimental) has the rules. Today there is one, `Board`, a Kanban board:
+`enchase/experimental/<name>` also holds components that are new and not yet part of the stable API, not only the deprecated hook aliases above: their shape can still change outside semver. [VERSIONING.md](VERSIONING.md#experimental) has the rules. Today there are two, `Board`, a Kanban board, and `DateRangePicker`, which comes after it. The `Board`:
 
 ```tsx
 'use client'
@@ -244,6 +244,8 @@ export const MyBoard = () => (
 `Board` is controlled: it never reorders `items` on its own, and calls `onMove` exactly once per move, when a card is dropped in its new position, never while it is only being dragged over it. Treat that call as the moment to persist the move, even to a server, and update `items` to match; if `items` doesn't change, the card goes back to where it was. `sortable` (`true` by default) allows reordering inside a column; with `false`, a move only swaps columns, and a card always lands at the end of the target one. `readOnly` turns off the handle, the dragging and the move menu, and leaves the board a plain, readable list. A column takes a `description`, drawn under its title, and `renderEmpty` replaces the text of a column with no cards. The move menu names each column by its `label`, or by its `title` when that is text, so give a `label` to a column whose title is not plain text; with `sortable={false}` it leaves out the column the card is already in.
 
 Each card's handle is a button: Space or Enter picks it up, the arrow keys move it (Up and Down inside the column, Left and Right to the next or previous column, mirrored in `dir="rtl"`), Home and End jump to the ends of the column, Space or Enter drops it again, and Esc cancels. A per-card menu, "Move {card} to", moves it the same way with no dragging at all, which is also what WCAG 2.2's 2.5.7 (Dragging Movements) asks every drag-and-drop interface to offer.
+
+`DateRangePicker`, from `enchase/experimental/date-range-picker`, is a field for a period with a single calendar, the filter that most admin screens need. Its value is `{ start, end }`, each one a `YYYY-MM-DD` string like the one of `DatePicker`, or `null`, and the range is always in order. One rule decides it for a click and for typing alike: with no date, or with both already chosen, the date starts a range; with only the start chosen, a date on the same day or later closes it and an earlier one becomes the new start. The field is a group of two text inputs ("Start date" and "End date", or the texts of the `labels` prop) and a button that opens the calendar, which closes when the range is complete. `startName` and `endName` send the two dates in a form. Like the `Board`, its props, its CSS hooks and its keyboard behavior may still change in a minor version.
 
 ## Density
 
@@ -285,6 +287,7 @@ The Storybook has a Density item in the toolbar and a System/Density page with t
 | `enchase/experimental/<name>` | The old path of the same five hooks: a deprecated alias, removed in 1.0. Use `enchase/headless/<name>`. |
 | `enchase/experimental/board` | `Board`, new and not yet part of the stable API. See [Experimental](#experimental). |
 | `enchase/experimental/empty-state` | `EmptyState`, the "nothing here" block, new and not yet part of the stable API. See [Experimental](#experimental). |
+| `enchase/experimental/date-range-picker` | `DateRangePicker`, new and not yet part of the stable API. See [Experimental](#experimental). |
 | `enchase/styles.css` | The CSS of the components. |
 | `enchase/styles.layer.css` | The same CSS inside `@layer enchase`. |
 | `enchase/css/<name>.css` | The CSS of one component, cut from `enchase/styles.css`. `enchase/css/index.json` is the map: the file of each component and the files it needs. |

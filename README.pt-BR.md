@@ -108,6 +108,7 @@ O `GlobalStyles` é opcional. Ele acrescenta uma folha pequena, em `@layer encha
 | `enchase/experimental/<nome>` | O caminho antigo dos mesmos cinco hooks: um alias deprecado, removido na 1.0. Use `enchase/headless/<nome>`. |
 | `enchase/experimental/board` | `Board`, novo e ainda fora da API estável. Veja "Experimental". |
 | `enchase/experimental/empty-state` | `EmptyState`, o bloco de "não há nada aqui", novo e ainda fora da API estável. Veja "Experimental". |
+| `enchase/experimental/date-range-picker` | `DateRangePicker`, novo e ainda fora da API estável. Veja "Experimental". |
 | `enchase/styles.css` | CSS dos componentes. |
 | `enchase/styles.layer.css` | O mesmo CSS dentro de `@layer enchase`. |
 | `enchase/css/<nome>.css` | O CSS de um componente, cortado de `enchase/styles.css`. O `enchase/css/index.json` é o mapa: o arquivo de cada componente e os arquivos de que ele precisa. |
@@ -1035,7 +1036,7 @@ Cada hook devolve o estado e um getter por parte (`getTabProps(value, props?)`, 
 
 ## Experimental
 
-`enchase/experimental/<nome>` também guarda componentes novos, ainda fora da API estável, e não só os aliases deprecados dos hooks acima: a forma deles ainda pode mudar fora do semver. O [VERSIONING.md](VERSIONING.md), em inglês, tem as regras. Hoje tem um, o `Board`, um quadro kanban:
+`enchase/experimental/<nome>` também guarda componentes novos, ainda fora da API estável, e não só os aliases deprecados dos hooks acima: a forma deles ainda pode mudar fora do semver. O [VERSIONING.md](VERSIONING.md), em inglês, tem as regras. Hoje tem dois, o `Board`, um quadro kanban, e o `DateRangePicker`, que vem depois dele. O `Board`:
 
 ```tsx
 'use client'
@@ -1068,6 +1069,8 @@ export const MeuQuadro = () => (
 O `Board` é controlado: nunca reordena `items` por conta própria, e chama `onMove` exatamente uma vez por movimento, quando o cartão é solto na posição nova, nunca enquanto está só sendo arrastado por cima de outro lugar. Trate essa chamada como o momento de persistir o movimento, mesmo que em um servidor, e atualize `items` de acordo; se `items` não mudar, o cartão volta para onde estava. `sortable` (`true` por padrão) permite reordenar dentro de uma coluna; com `false`, um movimento só troca de coluna, e o cartão sempre cai no fim da coluna de destino. `readOnly` desliga a alça, o arrasto e o menu de mover, e deixa o quadro como uma lista só de leitura. Uma coluna aceita `description`, desenhada sob o título, e `renderEmpty` troca o texto da coluna sem cartões. O menu de mover nomeia cada coluna pelo `label`, ou pelo `title` quando ele é texto, então dê um `label` à coluna cujo título não é texto simples; com `sortable={false}`, o menu não lista a coluna em que o cartão já está.
 
 A alça de cada cartão é um botão: espaço ou Enter pega o cartão, as setas movem (para cima e para baixo dentro da coluna, para a esquerda e para a direita para a coluna anterior ou a próxima, espelhadas com `dir="rtl"`), Home e End vão para o topo ou o fim da coluna, espaço ou Enter solta de novo, e Esc cancela. Um menu por cartão, "Mover {cartão} para", move do mesmo jeito sem nenhum arrasto, que é também o que o critério 2.5.7 (Movimentos de Arrastar) da WCAG 2.2 exige de toda interface com arrastar-e-soltar.
+
+O `DateRangePicker`, de `enchase/experimental/date-range-picker`, é um campo de período com um calendário só, o filtro que a maioria das telas administrativas pede. O valor é `{ start, end }`, cada um um texto `YYYY-MM-DD`, o mesmo do `DatePicker`, ou `null`, e o intervalo está sempre em ordem. Uma regra só vale para o clique e para a digitação: sem nenhuma data, ou com as duas já escolhidas, a data começa um intervalo; com só o início escolhido, uma data igual ou posterior fecha o intervalo e uma anterior vira o novo início. Um intervalo pode atravessar dias desabilitados, que nunca são início nem fim. O campo é um grupo com dois campos de texto ("Data inicial" e "Data final" em pt-BR, ou os textos da prop `labels`) e um botão que abre o calendário, que fecha quando o intervalo se completa; o foco volta ao botão e uma região viva anuncia o período. `startName` e `endName` enviam as duas datas em um formulário, e o campo volta ao `defaultValue` quando o formulário é limpo. Como o `Board`, as props, os ganchos de CSS e o teclado dele ainda podem mudar em uma minor.
 
 ## Densidade
 
