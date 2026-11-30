@@ -75,10 +75,12 @@ describe('the typography and the shape of the components', () => {
       const based = /^var\((--enchase-[a-z0-9-]+-radius), (?:var\(--enchase-radius-[a-z0-9]+\)|0)\)$/.exec(fallback)
       const weighted = /^var\((--enchase-[a-z0-9-]+-font-weight), var\((--enchase-font-weight-[a-z0-9]+)\)\)$/.exec(fallback)
       const reused = /^var\((--enchase-date-picker-[a-z0-9-]+), var\((--enchase-(?:font-size|font-weight|radius)-[a-z0-9]+)\)\)$/.exec(fallback)
+      const mirrored = /^var\((--enchase-input-[a-z0-9-]+), var\((--enchase-(?:font-size|font-weight)-[a-z0-9]+)\)\)$/.exec(fallback)
 
       if (scale) return tokens[scale[1]] === undefined
       if (shaped) return tokens[shaped[1]] !== shaped[2]
       if (reused) return name.replace('--enchase-date-range-picker-', '--enchase-date-picker-') !== reused[1] || tokens[reused[2]] === undefined
+      if (mirrored) return name.replace('--enchase-file-upload-', '--enchase-input-') !== mirrored[1] || tokens[mirrored[2]] === undefined
       if (based) return !name.startsWith(`${based[1]}-`)
       if (weighted) return !name.startsWith(`${weighted[1]}-`) || tokens[weighted[2]] === undefined
 
