@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from '@tests/axe.ts'
 
 import { Table } from '@components/common/Table/index.tsx'
+import { en } from '@locales/en.ts'
 import { plainTables } from './defaultData.tsx'
 import { plainHtml } from './plainHtml.ts'
 
@@ -1237,14 +1238,60 @@ describe('Table expandable rows', () => {
 
     expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Detalhes', 'Pedido', 'Cliente', 'Total'])
     expect(screen.getAllByRole('button').map((button) => button.getAttribute('aria-expanded'))).toEqual(['false', 'false', 'false'])
-    expect(toggle('Mostrar detalhes de #1001')).toHaveAttribute('type', 'button')
-    expect(toggle('Mostrar detalhes de #1003')).toBeInTheDocument()
+    expect(toggle('Mostrar detalhes #1001')).toHaveAttribute('type', 'button')
+    expect(toggle('Mostrar detalhes #1003')).toBeInTheDocument()
   })
 
   it('names the buttons with the label alone when no column is a row header', () => {
     renderWithProviders(<Table columns={columns.map(({ rowHeader, ...column }) => (void rowHeader, column))} rows={orders} renderExpandedRow={detail} />)
 
-    expect(screen.getAllByRole('button', { name: 'Mostrar detalhes de' })).toHaveLength(3)
+    expect(screen.getAllByRole('button', { name: 'Mostrar detalhes' })).toHaveLength(3)
+  })
+
+  it('names the button from its own hidden text and the row header, in that order, and not from a sentence put together', () => {
+    renderWithProviders(<Table columns={columns} rows={orders} getRowKey={byId} renderExpandedRow={detail} />)
+    const button = toggle('Mostrar detalhes #1001')
+    const [own, header] = (button.getAttribute('aria-labelledby') as string).split(' ')
+
+    expect(button).not.toHaveAttribute('aria-label')
+    expect(document.getElementById(own)).toHaveTextContent('Mostrar detalhes')
+    expect(document.getElementById(header)).toBe(screen.getAllByRole('rowheader')[0])
+  })
+
+  it('names the buttons in English with and without a row header, and again after they open', async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderWithProviders(<Table columns={columns} rows={orders} getRowKey={byId} renderExpandedRow={detail} />, { locale: en })
+
+    expect(screen.getByRole('columnheader', { name: 'Details' })).toBeInTheDocument()
+
+    await user.click(toggle('Show details #1002'))
+
+    expect(toggle('Hide details #1002')).toHaveAttribute('aria-expanded', 'true')
+    expect(toggle('Show details #1001')).toBeInTheDocument()
+    unmount()
+
+    renderWithProviders(<Table columns={columns.map(({ rowHeader, ...column }) => (void rowHeader, column))} rows={orders} renderExpandedRow={detail} />, { locale: en })
+
+    expect(screen.getAllByRole('button', { name: 'Show details' })).toHaveLength(3)
+
+    await user.click(screen.getAllByRole('button', { name: 'Show details' })[0])
+
+    expect(screen.getByRole('button', { name: 'Hide details' })).toBeInTheDocument()
+  })
+
+  it('names the buttons in Portuguese after they open, with and without a row header', async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderWithProviders(<Table columns={columns} rows={orders} getRowKey={byId} renderExpandedRow={detail} />)
+
+    await user.click(toggle('Mostrar detalhes #1003'))
+
+    expect(toggle('Ocultar detalhes #1003')).toBeInTheDocument()
+    unmount()
+
+    renderWithProviders(<Table columns={columns.map(({ rowHeader, ...column }) => (void rowHeader, column))} rows={orders} renderExpandedRow={detail} />)
+    await user.click(screen.getAllByRole('button', { name: 'Mostrar detalhes' })[1])
+
+    expect(screen.getByRole('button', { name: 'Ocultar detalhes' })).toBeInTheDocument()
   })
 
   it('takes the names from the labels of the provider', () => {
@@ -1261,7 +1308,7 @@ describe('Table expandable rows', () => {
 
     expect(document.querySelector('[data-slot="table-detail"]')).toBeNull()
 
-    await user.click(toggle('Mostrar detalhes de #1002'))
+    await user.click(toggle('Mostrar detalhes #1002'))
 
     const rows = rowsOf()
     const open = rows[3]
@@ -1274,7 +1321,7 @@ describe('Table expandable rows', () => {
     expect(within(open).getByText('Detalhe de Bruno')).toBeInTheDocument()
     expect(rows[2]).toHaveAttribute('data-expanded', '')
 
-    await user.click(toggle('Ocultar detalhes de #1002'))
+    await user.click(toggle('Ocultar detalhes #1002'))
 
     expect(rowsOf()).toHaveLength(4)
     expect(document.querySelector('[data-slot="table-detail"]')).toBeNull()
@@ -1285,7 +1332,7 @@ describe('Table expandable rows', () => {
     const user = userEvent.setup()
     renderWithProviders(<Table columns={columns} rows={orders} getRowKey={byId} selectedKeys={[]} renderExpandedRow={detail} />)
 
-    await user.click(toggle('Mostrar detalhes de #1001'))
+    await user.click(toggle('Mostrar detalhes #1001'))
 
     expect(document.querySelector('[data-slot="table-detail-cell"]')).toHaveAttribute('colspan', '5')
   })
@@ -1293,7 +1340,7 @@ describe('Table expandable rows', () => {
   it('exposes aria-expanded and points aria-controls to the detail row only while it is open', async () => {
     const user = userEvent.setup()
     renderWithProviders(<Table columns={columns} rows={orders} getRowKey={byId} renderExpandedRow={detail} />)
-    const button = toggle('Mostrar detalhes de #1003')
+    const button = toggle('Mostrar detalhes #1003')
 
     expect(button).toHaveAttribute('aria-expanded', 'false')
     expect(button).not.toHaveAttribute('aria-controls')
@@ -1311,7 +1358,7 @@ describe('Table expandable rows', () => {
 
     expect(render).not.toHaveBeenCalled()
 
-    await user.click(toggle('Mostrar detalhes de #1003'))
+    await user.click(toggle('Mostrar detalhes #1003'))
 
     expect(render).toHaveBeenCalledWith(orders[2], 2)
     expect(render.mock.calls.every(([row]) => row === orders[2])).toBe(true)
@@ -1321,15 +1368,15 @@ describe('Table expandable rows', () => {
     const user = userEvent.setup()
     renderWithProviders(<Table columns={columns} rows={orders} getRowKey={byId} renderExpandedRow={detail} />)
 
-    await user.click(toggle('Mostrar detalhes de #1001'))
-    expect(toggle('Ocultar detalhes de #1001')).toHaveFocus()
+    await user.click(toggle('Mostrar detalhes #1001'))
+    expect(toggle('Ocultar detalhes #1001')).toHaveFocus()
 
     await user.keyboard('{Enter}')
-    expect(toggle('Mostrar detalhes de #1001')).toHaveFocus()
+    expect(toggle('Mostrar detalhes #1001')).toHaveFocus()
     expect(document.querySelector('[data-slot="table-detail"]')).toBeNull()
 
     await user.keyboard(' ')
-    expect(toggle('Ocultar detalhes de #1001')).toHaveFocus()
+    expect(toggle('Ocultar detalhes #1001')).toHaveFocus()
     expect(document.querySelector('[data-slot="table-detail"]')).toBeInTheDocument()
   })
 
@@ -1338,10 +1385,10 @@ describe('Table expandable rows', () => {
     renderWithProviders(<Table columns={columns} rows={orders} getRowKey={byId} renderExpandedRow={detail} />)
 
     await user.tab()
-    expect(toggle('Mostrar detalhes de #1001')).toHaveFocus()
+    expect(toggle('Mostrar detalhes #1001')).toHaveFocus()
 
     await user.tab()
-    expect(toggle('Mostrar detalhes de #1002')).toHaveFocus()
+    expect(toggle('Mostrar detalhes #1002')).toHaveFocus()
   })
 
   it('keeps the open rows by itself, starting from defaultExpandedKeys, and reports every change', async () => {
@@ -1349,13 +1396,13 @@ describe('Table expandable rows', () => {
     const onChange = vi.fn()
     renderWithProviders(<Table columns={columns} rows={orders} getRowKey={byId} defaultExpandedKeys={['#1003']} onExpandedKeysChange={onChange} renderExpandedRow={detail} />)
 
-    expect(toggle('Ocultar detalhes de #1003')).toHaveAttribute('aria-expanded', 'true')
+    expect(toggle('Ocultar detalhes #1003')).toHaveAttribute('aria-expanded', 'true')
 
-    await user.click(toggle('Mostrar detalhes de #1001'))
+    await user.click(toggle('Mostrar detalhes #1001'))
     expect(onChange).toHaveBeenLastCalledWith(['#1003', '#1001'])
     expect(document.querySelectorAll('[data-slot="table-detail"]')).toHaveLength(2)
 
-    await user.click(toggle('Ocultar detalhes de #1003'))
+    await user.click(toggle('Ocultar detalhes #1003'))
     expect(onChange).toHaveBeenLastCalledWith(['#1001'])
     expect(document.querySelectorAll('[data-slot="table-detail"]')).toHaveLength(1)
   })
@@ -1365,13 +1412,13 @@ describe('Table expandable rows', () => {
     const onChange = vi.fn()
     renderWithProviders(<Table columns={columns} rows={orders} getRowKey={byId} expandedKeys={['#1002']} onExpandedKeysChange={onChange} renderExpandedRow={detail} />)
 
-    expect(toggle('Ocultar detalhes de #1002')).toBeInTheDocument()
+    expect(toggle('Ocultar detalhes #1002')).toBeInTheDocument()
 
-    await user.click(toggle('Mostrar detalhes de #1001'))
+    await user.click(toggle('Mostrar detalhes #1001'))
 
     expect(onChange).toHaveBeenCalledWith(['#1002', '#1001'])
     expect(document.querySelectorAll('[data-slot="table-detail"]')).toHaveLength(1)
-    expect(toggle('Mostrar detalhes de #1001')).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle('Mostrar detalhes #1001')).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('follows a controlled list that changes from outside, an empty list included', () => {
@@ -1389,9 +1436,9 @@ describe('Table expandable rows', () => {
     const onChange = vi.fn()
     renderWithProviders(<Table columns={columns} rows={orders} expandedKeys={[1]} onExpandedKeysChange={onChange} renderExpandedRow={detail} />)
 
-    expect(toggle('Ocultar detalhes de #1002')).toBeInTheDocument()
+    expect(toggle('Ocultar detalhes #1002')).toBeInTheDocument()
 
-    await user.click(toggle('Mostrar detalhes de #1003'))
+    await user.click(toggle('Mostrar detalhes #1003'))
 
     expect(onChange).toHaveBeenCalledWith([1, 2])
   })
@@ -1429,7 +1476,7 @@ describe('Table expandable rows', () => {
 
     expect(document.querySelector('[data-slot="table-detail"]')?.previousElementSibling).toHaveTextContent('#1001')
     expect(document.querySelector('[data-slot="table-detail"]')?.nextElementSibling).toBeNull()
-    expect(toggle('Ocultar detalhes de #1001')).toBeInTheDocument()
+    expect(toggle('Ocultar detalhes #1001')).toBeInTheDocument()
   })
 
   it('shows the empty content across the detail column too', () => {
@@ -1483,13 +1530,13 @@ describe('Table expandable rows', () => {
 
     expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['', 'Detalhes', 'Pedido', 'Cliente', 'Total'])
     expect(first.children[0]).toContainElement(within(first).getByRole('checkbox', { name: 'Selecionar linha #1001' }))
-    expect(first.children[1]).toContainElement(within(first).getByRole('button', { name: 'Mostrar detalhes de #1001' }))
+    expect(first.children[1]).toContainElement(within(first).getByRole('button', { name: 'Mostrar detalhes #1001' }))
   })
 
   it('reads the text of a row header that is a node as the name of the button', () => {
     renderWithProviders(<Table columns={[{ key: 'id', header: 'Pedido', rowHeader: true, cell: (row) => <strong>{row.id}</strong> }, columns[1]]} rows={orders} renderExpandedRow={detail} />)
 
-    expect(toggle('Mostrar detalhes de #1002')).toBeInTheDocument()
+    expect(toggle('Mostrar detalhes #1002')).toBeInTheDocument()
   })
 
   it('does not pass its own expansion props to the page', () => {
@@ -1503,7 +1550,7 @@ describe('Table expandable rows', () => {
     const user = userEvent.setup()
     renderWithProviders(<Table columns={columns} rows={orders} getRowKey={byId} renderExpandedRow={detail} />)
 
-    await user.click(toggle('Mostrar detalhes de #1001'))
+    await user.click(toggle('Mostrar detalhes #1001'))
 
     for (const part of ['table-expand-header', 'table-expand', 'table-expand-toggle', 'table-expand-icon', 'table-detail', 'table-detail-cell', 'table-detail-content']) expect(document.querySelector(`[data-slot="${part}"]`), part).toBeInTheDocument()
   })

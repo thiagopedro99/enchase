@@ -162,14 +162,7 @@ export const Table = forwardRef(function Table<Row>(
                       {expandable && (
                         <td className={classNames(styles.cell, styles.expand)} {...slot('table', 'expand')} {...stickyProps(expandSticky)}>
                           {canExpand && (
-                            <ExpandToggle
-                              id={`${tableId}-expand-${index}`}
-                              expanded={open}
-                              controls={open ? `${tableId}-detail-${index}` : undefined}
-                              aria-label={open ? labels.collapseRow : labels.expandRow}
-                              aria-labelledby={labelColumn ? `${tableId}-expand-${index} ${rowHeaderId(index)}` : undefined}
-                              onClick={() => expansion.toggle(keys[index])}
-                            />
+                            <ExpandToggle expanded={open} label={open ? labels.collapseRow : labels.expandRow} controls={open ? `${tableId}-detail-${index}` : undefined} labelledBy={labelColumn ? rowHeaderId(index) : undefined} onClick={() => expansion.toggle(keys[index])} />
                           )}
                         </td>
                       )}

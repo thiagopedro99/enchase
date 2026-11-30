@@ -52,7 +52,7 @@ const box = () => {
   return { left: bounds.left + parseFloat(style.borderLeftWidth), right: bounds.right - parseFloat(style.borderRightWidth) }
 }
 
-const toggle = (id: string) => page.getByRole('button', { name: new RegExp(`(Mostrar|Ocultar) detalhes de ${id}`) }).element() as HTMLButtonElement
+const toggle = (id: string) => page.getByRole('button', { name: new RegExp(`(Mostrar|Ocultar) detalhes ${id}`) }).element() as HTMLButtonElement
 
 const alpha = (color: string) => (color.startsWith('rgba') ? Number(color.split(',').at(-1)?.replace(')', '')) : 1)
 
@@ -78,7 +78,7 @@ describe('Table expandable rows in a real browser', () => {
     expect(parts('table-row')[0].children[0]).toBe(parts('table-select')[0])
     expect(parts('table-row')[0].children[1]).toBe(parts('table-expand')[0])
     expect(part('table-expand-header').textContent).toBe('Detalhes')
-    expect(page.getByRole('button', { name: 'Mostrar detalhes de #4800' }).element()).toBe(parts('table-expand-toggle')[0])
+    expect(page.getByRole('button', { name: 'Mostrar detalhes #4800' }).element()).toBe(parts('table-expand-toggle')[0])
     expect(toggle('#4802').getAttribute('aria-expanded')).toBe('false')
   })
 
@@ -94,7 +94,7 @@ describe('Table expandable rows in a real browser', () => {
     expect(toggle('#4801').getAttribute('aria-controls')).toBe(open.id)
     expect(open.getAttribute('data-slot')).toBe('table-detail')
     expect(open.querySelector('td')?.getAttribute('colspan')).toBe('7')
-    expect(page.getByRole('button', { name: 'Ocultar detalhes de #4801' }).element()).toBe(toggle('#4801'))
+    expect(page.getByRole('button', { name: 'Ocultar detalhes #4801' }).element()).toBe(toggle('#4801'))
     expect(document.activeElement).toBe(toggle('#4801'))
     expect(parts('table-detail')).toHaveLength(1)
 
