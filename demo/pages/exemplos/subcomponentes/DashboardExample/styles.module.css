@@ -1,0 +1,110 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--enchase-space-lg);
+  padding: var(--enchase-space-xl) clamp(var(--enchase-space-md), 3vw, var(--enchase-space-xl));
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--enchase-space-md);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--enchase-space-xs);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--enchase-font-size-2xl);
+  font-weight: var(--enchase-font-weight-semibold);
+  color: var(--enchase-color-text-primary);
+}
+
+.lead {
+  margin: 0;
+  color: var(--enchase-color-text-secondary);
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--enchase-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--enchase-space-xs);
+}
+
+.label {
+  font-size: var(--enchase-font-size-sm);
+  color: var(--enchase-color-text-secondary);
+}
+
+.value {
+  font-size: var(--enchase-font-size-2xl);
+  font-weight: var(--enchase-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--enchase-color-text-primary);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--enchase-space-md);
+}
+
+.goals,
+.events {
+  display: flex;
+  flex-direction: column;
+  gap: var(--enchase-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--enchase-space-xs);
+}
+
+.goalLabel {
+  font-size: var(--enchase-font-size-sm);
+  color: var(--enchase-color-text-primary);
+}
+
+.event {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--enchase-space-sm);
+  font-size: var(--enchase-font-size-sm);
+  color: var(--enchase-color-text-secondary);
+}
+
+.eventText strong {
+  font-weight: var(--enchase-font-weight-semibold);
+  color: var(--enchase-color-text-primary);
+}
+
+.when {
+  font-size: var(--enchase-font-size-xs);
+  white-space: nowrap;
+}
+
+.nowrap {
+  white-space: nowrap;
+}

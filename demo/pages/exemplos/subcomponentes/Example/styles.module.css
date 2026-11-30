@@ -1,0 +1,37 @@
+.example {
+  display: flex;
+  flex-direction: column;
+  gap: var(--enchase-space-xl);
+  min-inline-size: 0;
+  padding-block-start: var(--enchase-space-xl);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--enchase-space-sm);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--enchase-font-size-2xl);
+  font-weight: var(--enchase-font-weight-semibold);
+  letter-spacing: var(--enchase-letter-spacing-tight);
+  color: var(--enchase-color-text-primary);
+}
+
+.summary {
+  margin: 0;
+  max-inline-size: 44rem;
+  line-height: var(--enchase-line-height-relaxed);
+  color: var(--enchase-color-text-secondary);
+}
+
+.components {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--enchase-space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

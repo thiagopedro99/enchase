@@ -1,0 +1,161 @@
+import { Badge, Button, Card, Input, Menu, Pagination, Select, Table, useToast } from 'enchase'
+import { ChevronDownIcon } from 'enchase/icons'
+import { useMemo, useState } from 'react'
+
+import { orders, pageSize, statusOptions } from './defaultData.ts'
+import styles from './styles.module.css'
+
+import type { BadgeProps, TableColumn, TableSort } from 'enchase'
+import type { Order, Status } from './defaultData.ts'
+
+const statusVariants: Record<Status, NonNullable<BadgeProps['variant']>> = {
+  Pago: 'success',
+  Pendente: 'warning',
+  Recusado: 'error',
+  Reembolsado: 'neutral'
+}
+
+const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+
+const day = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', timeZone: 'UTC' })
+
+const compare = (a: Order, b: Order, key: string) => {
+  if (key === 'total') return a.total - b.total
+  if (key === 'date') return a.date.localeCompare(b.date)
+
+  return a.id - b.id
+}
+
+const OrdersExample = () => {
+  const toast = useToast()
+  const [search, setSearch] = useState('')
+  const [status, setStatus] = useState('')
+  const [sort, setSort] = useState<TableSort>({ key: 'date', direction: 'descending' })
+  const [selected, setSelected] = useState<(string | number)[]>([])
+  const [page, setPage] = useState(1)
+
+  const found = useMemo(() => {
+    const term = search.trim().toLowerCase()
+    const direction = sort.direction === 'ascending' ? 1 : -1
+
+    return orders
+      .filter((order) => !status || order.status === status)
+      .filter((order) => !term || `${order.id} ${order.customer} ${order.email}`.toLowerCase().includes(term))
+      .sort((a, b) => compare(a, b, sort.key) * direction)
+  }, [search, status, sort])
+
+  const pageCount = Math.max(1, Math.ceil(found.length / pageSize))
+  const current = Math.min(page, pageCount)
+  const rows = found.slice((current - 1) * pageSize, current * pageSize)
+  const filtered = search !== '' || status !== ''
+
+  const filter = (change: () => void) => {
+    change()
+    setPage(1)
+    setSelected([])
+  }
+
+  const clear = () =>
+    filter(() => {
+      setSearch('')
+      setStatus('')
+    })
+
+  const columns: TableColumn<Order>[] = [
+    { key: 'id', header: 'Pedido', rowHeader: true, sortable: true, cell: ({ id }) => `#${id}` },
+    {
+      key: 'customer',
+      header: 'Cliente',
+      cell: ({ customer, email }) => (
+        <span className={styles.customer}>
+          <span className={styles.name}>{customer}</span>
+          <span className={styles.email}>{email}</span>
+        </span>
+      )
+    },
+    { key: 'status', header: 'Situação', cell: (order) => <Badge variant={statusVariants[order.status]}>{order.status}</Badge> },
+    { key: 'date', header: 'Data', sortable: true, cell: ({ date }) => <span className={styles.nowrap}>{day.format(new Date(date))}</span> },
+    { key: 'total', header: 'Total', align: 'end', sortable: true, cell: ({ total }) => <span className={styles.nowrap}>{money.format(total)}</span> },
+    {
+      key: 'actions',
+      header: 'Ações',
+      align: 'end',
+      cell: ({ id }) => (
+        <Menu
+          ariaLabel={`Ações do pedido #${id}`}
+          placement="bottom-end"
+          items={[
+            { id: 'ver', label: 'Ver detalhes', onSelect: () => toast.info(`Aqui abriria o pedido #${id}.`) },
+            { id: 'nota', label: 'Baixar nota fiscal', onSelect: () => toast.info(`Aqui baixaria a nota do pedido #${id}.`) },
+            { id: 'sep', separator: true },
+            { id: 'reembolsar', label: 'Reembolsar', onSelect: () => toast.warning(`Reembolso do pedido #${id}: este exemplo não envia nada.`) }
+          ]}
+        >
+          <Button variant="ghost" size="sm" className={styles.nowrap} aria-label={`Ações do pedido #${id}`}>
+            Ações
+            <ChevronDownIcon size={16} />
+          </Button>
+        </Menu>
+      )
+    }
+  ]
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.heading}>
+        <h2 className={styles.title}>Pedidos</h2>
+        <p className={styles.lead}>Busque, filtre, ordene pelas colunas e selecione linhas para agir em várias de uma vez.</p>
+      </div>
+
+      <div className={styles.toolbar}>
+        <Input type="search" label="Buscar" placeholder="Número, cliente ou e-mail" wrapperClassName={styles.search} fullWidth value={search} onChange={({ target }) => filter(() => setSearch(target.value))} />
+        <Select label="Situação" options={statusOptions} wrapperClassName={styles.status} fullWidth value={status} onChange={({ target }) => filter(() => setStatus(target.value))} />
+        {filtered && (
+          <Button variant="ghost" onClick={clear}>
+            Limpar filtros
+          </Button>
+        )}
+      </div>
+
+      <div className={styles.summary} role="status">
+        {selected.length > 0 ? (
+          <>
+            <span>{selected.length === 1 ? '1 pedido selecionado' : `${selected.length} pedidos selecionados`}</span>
+            <Button variant="outline" size="sm" onClick={() => toast.success(`${selected.length} pedido(s) exportado(s). Este exemplo não gera arquivo.`)}>
+              Exportar seleção
+            </Button>
+          </>
+        ) : (
+          <span>{found.length === 1 ? '1 pedido' : `${found.length} pedidos`}</span>
+        )}
+      </div>
+
+      <Card padding="0">
+        <Table
+          ariaLabel="Pedidos"
+          className={styles.table}
+          columns={columns}
+          rows={rows}
+          getRowKey={({ id }) => id}
+          sort={sort}
+          onSortChange={setSort}
+          selectedKeys={selected}
+          onSelectedKeysChange={setSelected}
+          empty={
+            <span className={styles.empty}>
+              <span className={styles.emptyTitle}>Nenhum pedido com esses filtros</span>
+              <span>Mude a busca ou a situação para ver outros pedidos.</span>
+              <Button variant="outline" size="sm" onClick={clear}>
+                Limpar filtros
+              </Button>
+            </span>
+          }
+        />
+      </Card>
+
+      {pageCount > 1 && <Pagination ariaLabel="Páginas de pedidos" className={styles.pagination} pageCount={pageCount} page={current} onPageChange={setPage} />}
+    </div>
+  )
+}
+
+export default OrdersExample

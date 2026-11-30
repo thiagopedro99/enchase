@@ -1,0 +1,10 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--enchase-space-xl);
+  padding-block: var(--enchase-space-xl) clamp(3rem, 2rem + 4vw, 6rem);
+}
+
+.picker {
+  max-inline-size: 40rem;
+}

@@ -16,11 +16,13 @@ export const docsUrl = import.meta.env.DEV ? 'http://localhost:6006' : '/docs/'
 
 export const routes = {
   home: '/',
+  examples: '/exemplos',
   news: '/novidades',
   suggestions: '/sugestoes'
 }
 
 export const pageLinks: SidebarItem[] = [
+  { id: 'exemplos', label: 'Exemplos', href: routes.examples },
   { id: 'novidades', label: 'Novidades', href: routes.news },
   { id: 'sugestoes', label: 'Sugestões', href: routes.suggestions },
   { id: 'docs', label: 'Documentação', href: docsUrl, native: true }
@@ -40,6 +42,7 @@ export const footerProps: FooterProps = {
     { label: 'Documentação', href: docsUrl },
     { label: 'GitHub', href: repositoryUrl },
     { label: 'npm', href: packageUrl },
+    { label: 'Exemplos', href: routes.examples },
     { label: 'Novidades', href: routes.news },
     { label: 'Sugestões', href: routes.suggestions }
   ]

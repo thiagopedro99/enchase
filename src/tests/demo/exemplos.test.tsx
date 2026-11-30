@@ -1,0 +1,261 @@
+import { renderWithProviders } from '@tests/renderWithProviders.tsx'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { axe } from '@tests/axe.ts'
+
+import { defaultLook } from '@demo/pages/landing/defaultData.ts'
+import { examples } from '@demo/pages/exemplos/defaultData.ts'
+import Exemplos from '@demo/pages/exemplos/index.tsx'
+
+const visit = (address: string) => window.history.replaceState(null, '', address)
+
+const renderPage = (onLookChange = vi.fn()) => ({ ...renderWithProviders(<Exemplos look={defaultLook} onLookChange={onLookChange} />, { route: '/exemplos', toasts: true }), onLookChange })
+
+const screenOf = (title: string) => screen.getByRole('group', { name: `Tela de exemplo: ${title}` })
+
+const headingLevels = () => screen.getAllByRole('heading').map((heading) => Number(heading.tagName.slice(1)))
+
+afterEach(() => visit('/'))
+
+describe('Examples page', () => {
+  it('opens on the login screen, with one tab for each example', () => {
+    renderPage()
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Telas prontas para copiar')
+    expect(within(screen.getByRole('tablist', { name: 'Telas de exemplo' })).getAllByRole('tab').map((tab) => tab.textContent)).toEqual(examples.map(({ label }) => label))
+    expect(screen.getByRole('tab', { name: 'Login' })).toHaveAttribute('aria-selected', 'true')
+    expect(within(screenOf('Login')).getByRole('heading', { name: 'Entrar na sua conta' })).toBeVisible()
+  })
+
+  it('opens the example that the address names, and falls back to the first one for an unknown name', () => {
+    visit('/exemplos?exemplo=tabela')
+
+    const { unmount } = renderPage()
+
+    expect(screen.getByRole('tab', { name: 'Tabela com filtros' })).toHaveAttribute('aria-selected', 'true')
+
+    unmount()
+    visit('/exemplos?exemplo=nada')
+    renderPage()
+
+    expect(screen.getByRole('tab', { name: 'Login' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('writes the chosen example in the address', async () => {
+    const user = userEvent.setup()
+
+    visit('/exemplos')
+    renderPage()
+
+    await user.click(screen.getByRole('tab', { name: 'Painel' }))
+
+    expect(window.location.search).toBe('?exemplo=painel')
+    expect(screen.getByRole('tab', { name: 'Painel' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('asks for the style that the visitor picks and keeps the rest of the look', async () => {
+    const user = userEvent.setup()
+    const { onLookChange } = renderPage()
+
+    await user.click(within(screen.getByRole('radiogroup', { name: 'Estilo das telas' })).getByRole('radio', { name: 'Workbench' }))
+
+    expect(onLookChange).toHaveBeenCalledWith({ ...defaultLook, style: 'workbench' })
+  })
+
+  it('never skips a heading level and has no axe violations', async () => {
+    const { container } = renderPage()
+
+    headingLevels().forEach((level, index, levels) => expect(level - (levels[index - 1] ?? 0)).toBeLessThanOrEqual(1))
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})
+
+const textOf = (code: unknown) => (typeof code === 'string' ? code : '')
+
+describe('Source of an example', () => {
+  it('shows the file that is running and switches between the files of the example', async () => {
+    const user = userEvent.setup()
+
+    visit('/exemplos?exemplo=painel')
+    renderPage()
+
+    const panel = screen.getByRole('tabpanel', { name: 'Painel' })
+    const files = within(panel).getByRole('radiogroup', { name: 'Arquivos de Painel' })
+
+    expect(within(files).getAllByRole('radio').map((file) => file.textContent)).toEqual(['index.tsx', 'defaultData.ts', 'styles.module.css'])
+    expect(within(panel).getByLabelText('index.tsx')).toHaveTextContent("from 'enchase'")
+
+    await user.click(within(files).getByRole('radio', { name: 'defaultData.ts' }))
+
+    expect(within(panel).getByLabelText('defaultData.ts')).toHaveTextContent('export const periods')
+  })
+
+  it('gives every example files that only import the library, React and their own folder, so that they can be copied as they are', () => {
+    examples.forEach(({ id, files }) => {
+      const sources = files.flatMap(({ code }) => [...textOf(code).matchAll(/from '([^']+)'/g)].map((match) => match[1] ?? ''))
+
+      expect(
+        sources.filter((source) => !['enchase', 'enchase/icons', 'react'].includes(source) && !source.startsWith('./')),
+        id
+      ).toEqual([])
+      expect(textOf(files.find(({ name }) => name === 'index.tsx')?.code)).toContain("from 'enchase'")
+    })
+  })
+
+  it('writes no comment in the code that it shows', () => {
+    examples.forEach(({ id, files }) => files.forEach(({ name, code }) => expect(/(^|\s)\/\/|\/\*/.test(textOf(code)), `${id}/${name}`).toBe(false)))
+  })
+})
+
+describe('Login example', () => {
+  it('says what is wrong with each field when the form is sent empty, and sends nothing', async () => {
+    const user = userEvent.setup()
+
+    renderPage()
+
+    const login = screenOf('Login')
+
+    await user.click(within(login).getByRole('button', { name: 'Entrar' }))
+
+    expect(within(login).getByRole('textbox', { name: /E-mail/ })).toHaveAccessibleDescription(/Informe um e-mail válido/)
+    expect(within(login).getByLabelText(/^Senha/)).toHaveAccessibleDescription(/pelo menos 8 caracteres/)
+    expect(within(login).queryByRole('button', { name: 'Entrando…' })).not.toBeInTheDocument()
+  })
+
+  it('shows the button as busy while it waits and tells the result in a toast', async () => {
+    const user = userEvent.setup()
+
+    renderPage()
+
+    const login = screenOf('Login')
+
+    await user.type(within(login).getByRole('textbox', { name: /E-mail/ }), 'marina@atlas.app')
+    await user.type(within(login).getByLabelText(/^Senha/), 'uma-senha-longa')
+    await user.click(within(login).getByRole('button', { name: 'Entrar' }))
+
+    expect(within(login).getByRole('button', { name: 'Entrando…' })).toHaveAttribute('aria-busy', 'true')
+    expect(await screen.findByText('Tudo certo. Este exemplo não envia nada.', undefined, { timeout: 3000 })).toBeInTheDocument()
+    expect(within(login).getByRole('button', { name: 'Entrar' })).not.toHaveAttribute('aria-busy')
+  })
+})
+
+describe('Dashboard example', () => {
+  it('changes the numbers with the period', async () => {
+    const user = userEvent.setup()
+
+    visit('/exemplos?exemplo=painel')
+    renderPage()
+
+    const dashboard = screenOf('Painel')
+
+    expect(within(dashboard).getByText('R$ 76.930')).toBeInTheDocument()
+
+    await user.click(within(dashboard).getByRole('radio', { name: '7 dias' }))
+
+    expect(within(dashboard).getByText('R$ 18.420')).toBeInTheDocument()
+    expect(within(dashboard).getByRole('progressbar', { name: 'Receita do trimestre' })).toHaveAttribute('aria-valuenow', '62')
+  })
+})
+
+describe('Orders example', () => {
+  const open = () => {
+    visit('/exemplos?exemplo=tabela')
+    renderPage()
+
+    return screenOf('Tabela com filtros')
+  }
+
+  const firstOrder = (orders: HTMLElement) => within(within(orders).getAllByRole('row')[1] as HTMLElement).getByRole('rowheader').textContent
+
+  it('lists the newest orders first, six to a page', () => {
+    const orders = open()
+
+    expect(within(orders).getAllByRole('row')).toHaveLength(7)
+    expect(firstOrder(orders)).toBe('#4821')
+    expect(within(orders).getByRole('status')).toHaveTextContent('14 pedidos')
+  })
+
+  it('filters by the search and by the status, and goes back to the first page', async () => {
+    const user = userEvent.setup()
+    const orders = open()
+
+    await user.click(within(within(orders).getByRole('navigation', { name: 'Páginas de pedidos' })).getByRole('button', { name: /2/ }))
+    await user.type(within(orders).getByRole('searchbox', { name: 'Buscar' }), 'aurora')
+
+    expect(within(orders).getByRole('status')).toHaveTextContent('1 pedido')
+    expect(firstOrder(orders)).toBe('#4816')
+
+    await user.selectOptions(within(orders).getByRole('combobox', { name: 'Situação' }), 'Recusado')
+
+    expect(within(orders).getByText('Nenhum pedido com esses filtros')).toBeInTheDocument()
+    expect(within(orders).getByRole('status')).toHaveTextContent('0 pedidos')
+  })
+
+  it('clears the filters from the empty table', async () => {
+    const user = userEvent.setup()
+    const orders = open()
+
+    await user.type(within(orders).getByRole('searchbox', { name: 'Buscar' }), 'zzz')
+    await user.click(within(within(orders).getByRole('table')).getByRole('button', { name: 'Limpar filtros' }))
+
+    expect(within(orders).getByRole('searchbox', { name: 'Buscar' })).toHaveValue('')
+    expect(within(orders).getByRole('status')).toHaveTextContent('14 pedidos')
+  })
+
+  it('sorts by the total when its header is pressed', async () => {
+    const user = userEvent.setup()
+    const orders = open()
+
+    await user.click(within(orders).getByRole('button', { name: /Total/ }))
+
+    expect(within(orders).getByRole('columnheader', { name: /Total/ })).toHaveAttribute('aria-sort', 'ascending')
+    expect(within(within(orders).getAllByRole('row')[1] as HTMLElement).getByText(/R\$\s390,00/)).toBeInTheDocument()
+  })
+
+  it('counts the selected rows and offers the action for them', async () => {
+    const user = userEvent.setup()
+    const orders = open()
+    const boxes = within(orders).getAllByRole('checkbox')
+
+    await user.click(boxes[1] as HTMLElement)
+    await user.click(boxes[2] as HTMLElement)
+
+    expect(within(orders).getByRole('status')).toHaveTextContent('2 pedidos selecionados')
+    expect(within(orders).getByRole('button', { name: 'Exportar seleção' })).toBeInTheDocument()
+  })
+})
+
+describe('Settings example', () => {
+  const open = () => {
+    visit('/exemplos?exemplo=configuracoes')
+    renderPage()
+
+    return screenOf('Configurações')
+  }
+
+  it('asks for the name before saving the profile', async () => {
+    const user = userEvent.setup()
+    const settings = open()
+
+    await user.clear(within(settings).getByRole('textbox', { name: /Nome/ }))
+    await user.click(within(settings).getByRole('button', { name: 'Salvar perfil' }))
+
+    expect(within(settings).getByRole('textbox', { name: /Nome/ })).toHaveAccessibleDescription(/Informe como o time deve chamar você/)
+  })
+
+  it('confirms before the action that cannot be undone, and keeps the account when the visitor gives up', async () => {
+    const user = userEvent.setup()
+    const settings = open()
+
+    await user.click(within(settings).getByRole('tab', { name: 'Segurança' }))
+    await user.click(within(settings).getByRole('button', { name: 'Excluir conta' }))
+
+    const dialog = await screen.findByRole('alertdialog', { name: 'Excluir a conta?' })
+
+    await user.click(within(dialog).getByRole('button', { name: 'Manter conta' }))
+
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(screen.queryByText('Conta de demonstração: nada foi excluído.')).not.toBeInTheDocument()
+  })
+})

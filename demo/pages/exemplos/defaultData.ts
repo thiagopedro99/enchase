@@ -1,0 +1,77 @@
+import dashboardStyles from './subcomponentes/DashboardExample/styles.module.css?raw'
+import settingsStyles from './subcomponentes/SettingsExample/styles.module.css?raw'
+import dashboardData from './subcomponentes/DashboardExample/defaultData.ts?raw'
+import settingsData from './subcomponentes/SettingsExample/defaultData.ts?raw'
+import ordersStyles from './subcomponentes/OrdersExample/styles.module.css?raw'
+import loginStyles from './subcomponentes/LoginExample/styles.module.css?raw'
+import ordersData from './subcomponentes/OrdersExample/defaultData.ts?raw'
+import dashboardSource from './subcomponentes/DashboardExample/index.tsx?raw'
+import settingsSource from './subcomponentes/SettingsExample/index.tsx?raw'
+import DashboardExample from './subcomponentes/DashboardExample/index.tsx'
+import SettingsExample from './subcomponentes/SettingsExample/index.tsx'
+import ordersSource from './subcomponentes/OrdersExample/index.tsx?raw'
+import loginSource from './subcomponentes/LoginExample/index.tsx?raw'
+import OrdersExample from './subcomponentes/OrdersExample/index.tsx'
+import LoginExample from './subcomponentes/LoginExample/index.tsx'
+
+import type { Example } from './types.ts'
+
+export const exampleParameter = 'exemplo'
+
+export const examples: Example[] = [
+  {
+    id: 'login',
+    label: 'Login',
+    title: 'Login',
+    summary: 'Um formulário de entrada com validação ao enviar, o botão em carregamento enquanto a resposta não chega e um aviso no fim. Nada é enviado.',
+    address: 'atlas.app/entrar',
+    components: ['Card', 'Input', 'Checkbox', 'Link', 'Button', 'Divider', 'useToast'],
+    Screen: LoginExample,
+    files: [
+      { name: 'index.tsx', language: 'tsx', code: loginSource },
+      { name: 'styles.module.css', language: 'css', code: loginStyles }
+    ]
+  },
+  {
+    id: 'painel',
+    label: 'Painel',
+    title: 'Painel',
+    summary: 'Uma visão geral com números do período, metas em barras de progresso, a atividade do time e os últimos pedidos. Trocar o período troca os dados.',
+    address: 'atlas.app/visao-geral',
+    components: ['SegmentedControl', 'Card', 'Badge', 'Progress', 'Avatar', 'Table'],
+    Screen: DashboardExample,
+    files: [
+      { name: 'index.tsx', language: 'tsx', code: dashboardSource },
+      { name: 'defaultData.ts', language: 'tsx', code: dashboardData },
+      { name: 'styles.module.css', language: 'css', code: dashboardStyles }
+    ]
+  },
+  {
+    id: 'tabela',
+    label: 'Tabela com filtros',
+    title: 'Tabela com filtros',
+    summary: 'Uma lista de pedidos com busca, filtro por situação, ordenação pelas colunas, seleção de linhas, ações por linha, paginação e o estado de nenhum resultado.',
+    address: 'atlas.app/pedidos',
+    components: ['Input', 'Select', 'Table', 'Badge', 'Menu', 'Pagination', 'Button', 'useToast'],
+    Screen: OrdersExample,
+    files: [
+      { name: 'index.tsx', language: 'tsx', code: ordersSource },
+      { name: 'defaultData.ts', language: 'tsx', code: ordersData },
+      { name: 'styles.module.css', language: 'css', code: ordersStyles }
+    ]
+  },
+  {
+    id: 'configuracoes',
+    label: 'Configurações',
+    title: 'Configurações',
+    summary: 'Três abas de formulário: perfil com validação e botão em carregamento, avisos com chaves e grupos de opção, e segurança com uma confirmação antes da ação que não tem volta.',
+    address: 'atlas.app/configuracoes',
+    components: ['Tabs', 'Input', 'Select', 'Textarea', 'Switch', 'RadioGroup', 'CheckboxGroup', 'Alert', 'ConfirmModal', 'Avatar'],
+    Screen: SettingsExample,
+    files: [
+      { name: 'index.tsx', language: 'tsx', code: settingsSource },
+      { name: 'defaultData.ts', language: 'tsx', code: settingsData },
+      { name: 'styles.module.css', language: 'css', code: settingsStyles }
+    ]
+  }
+]
