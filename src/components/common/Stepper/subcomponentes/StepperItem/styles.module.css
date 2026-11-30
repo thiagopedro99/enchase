@@ -149,6 +149,7 @@ button.item:active:not(:disabled)::after {
     color: HighlightText;
     background-color: Highlight;
     border-color: Highlight;
+    border-width: calc(var(--enchase-border-width, 1px) * 2);
   }
 
   .step[data-state='complete'] .marker,
@@ -158,7 +159,7 @@ button.item:active:not(:disabled)::after {
 
   .step[data-error] .marker {
     border-color: Mark;
-    border-width: var(--enchase-border-width-strong, 2px);
+    border-width: calc(var(--enchase-border-width, 1px) * 2);
   }
 
   .step[data-disabled] .marker {

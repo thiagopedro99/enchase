@@ -30,8 +30,8 @@ export const StepperItem = ({ view, labels, last }: StepperItemProps) => {
               </span>
             </>
           )}
+          <VisuallyHidden>, {statuses.join(', ')}</VisuallyHidden>
         </span>
-        <VisuallyHidden>, {statuses.join(', ')}</VisuallyHidden>
         {filled(step.description) && (
           <>
             {' '}

@@ -98,7 +98,7 @@ describe('Stepper', () => {
 
       expect(markers.map((marker) => marker.textContent)).toEqual(['1', '2', '3', '4'])
       expect(markers.every((marker) => marker.getAttribute('aria-hidden') === 'true')).toBe(true)
-      expect(slotsOf(container, 'stepper-label').map((label) => label.textContent)).toEqual(['Conta', 'Perfil', 'Pagamento', 'Revisão'])
+      expect(slotsOf(container, 'stepper-label').map((label) => label.textContent)).toEqual(['Conta, atual', 'Perfil, a fazer', 'Pagamento, a fazer', 'Revisão, a fazer'])
       expect(slotOf(container, 'stepper-description')).toHaveTextContent('E-mail e senha')
     })
 
@@ -230,12 +230,13 @@ describe('Stepper', () => {
       expect(third).toHaveTextContent('Pagamento, to do')
     })
 
-    it('keeps the state in a visually hidden element, not in the label', () => {
+    it('keeps the state in a visually hidden element at the end of the label', () => {
       const { container } = renderWithProviders(<Stepper steps={steps} defaultValue="profile" />)
       const hidden = [...container.querySelectorAll('[data-slot="visually-hidden"]')]
 
       expect(hidden.map((node) => node.textContent)).toEqual([', concluída', ', atual', ', a fazer', ', a fazer'])
-      expect(slotsOf(container, 'stepper-label')[0]).toHaveTextContent(/^Conta$/)
+      expect(hidden.every((node) => node.parentElement?.getAttribute('data-slot') === 'stepper-label')).toBe(true)
+      expect(slotsOf(container, 'stepper-label')[0]).toHaveTextContent(/^Conta, concluída$/)
     })
 
     it('marks an error in any position, with the text and the attribute, keeping the position state', () => {
