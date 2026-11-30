@@ -222,3 +222,82 @@
 :where(.cell[data-align='end']) .placeholder {
   justify-content: flex-end;
 }
+
+.container[data-sticky-columns] {
+  isolation: isolate;
+  scroll-padding-inline: var(--table-sticky-start-size, 0px) var(--table-sticky-end-size, 0px);
+}
+
+.container[data-sticky-columns] :is(.header, .cell, .rowHeader)[data-sticky] {
+  position: sticky;
+  z-index: 1;
+  background-color: var(--enchase-table-cell-background-sticky, var(--enchase-color-background));
+}
+
+.container[data-sticky-columns] :is(.header, .cell, .rowHeader)[data-sticky='start'] {
+  inset-inline-start: var(--table-sticky-offset, 0px);
+}
+
+.container[data-sticky-columns] :is(.header, .cell, .rowHeader)[data-sticky='end'] {
+  inset-inline-end: var(--table-sticky-offset, 0px);
+}
+
+.container[data-sticky-columns][data-sticky-header] .header {
+  z-index: 2;
+}
+
+.container[data-sticky-columns] .header[data-sticky] {
+  z-index: 3;
+  background-image: linear-gradient(var(--enchase-table-header-background, var(--enchase-color-surface-container-low)), var(--enchase-table-header-background, var(--enchase-color-surface-container-low)));
+}
+
+.container[data-sticky-columns][data-sticky-header] .header[data-sticky] {
+  background-image: linear-gradient(
+    var(--enchase-table-header-background-sticky, var(--enchase-table-header-background, var(--enchase-color-surface-container-low))),
+    var(--enchase-table-header-background-sticky, var(--enchase-table-header-background, var(--enchase-color-surface-container-low)))
+  );
+}
+
+:where(.container[data-sticky-columns][data-striped]) .row:nth-child(even) > [data-sticky] {
+  background-image: linear-gradient(var(--enchase-table-row-background-striped, var(--enchase-color-surface-container-low)), var(--enchase-table-row-background-striped, var(--enchase-color-surface-container-low)));
+}
+
+:where(.container[data-sticky-columns]) .row[data-selected] > [data-sticky] {
+  background-image: linear-gradient(var(--enchase-table-row-background-selected, var(--enchase-color-surface-container-high)), var(--enchase-table-row-background-selected, var(--enchase-color-surface-container-high)));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where(.container[data-sticky-columns]) .row:not([data-placeholder]):hover > [data-sticky] {
+    background-image: linear-gradient(color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-row-hover, 0.06) * 100%), transparent), color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-row-hover, 0.06) * 100%), transparent));
+  }
+
+  :where(.container[data-sticky-columns]) .row[data-selected]:not([data-placeholder]):hover > [data-sticky] {
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-row-hover, 0.06) * 100%), transparent), color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-row-hover, 0.06) * 100%), transparent)),
+      linear-gradient(var(--enchase-table-row-background-selected-hover, var(--enchase-table-row-background-selected, var(--enchase-color-surface-container-high))), var(--enchase-table-row-background-selected-hover, var(--enchase-table-row-background-selected, var(--enchase-color-surface-container-high))));
+  }
+}
+
+.container[data-sticky-columns] [data-sticky-edge]::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inline-size: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.container[data-sticky-columns] [data-sticky='start'][data-sticky-edge]::after {
+  inset-inline-end: 0;
+  border-inline-end: var(--enchase-table-cell-border-width-sticky, var(--enchase-border-width, 1px)) solid var(--enchase-table-cell-border-color-sticky, var(--enchase-color-border-strong));
+}
+
+.container[data-sticky-columns] [data-sticky='end'][data-sticky-edge]::after {
+  inset-inline-start: 0;
+  border-inline-start: var(--enchase-table-cell-border-width-sticky, var(--enchase-border-width, 1px)) solid var(--enchase-table-cell-border-color-sticky, var(--enchase-color-border-strong));
+}
+
+.container[data-scrolled-start] [data-sticky='start'][data-sticky-edge]::after,
+.container[data-scrolled-end] [data-sticky='end'][data-sticky-edge]::after {
+  opacity: 1;
+}

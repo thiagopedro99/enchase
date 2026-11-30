@@ -3,6 +3,8 @@ import { forwardRef, useId, useMemo, useRef } from 'react'
 import { defaultBordered, defaultLoadingRows, defaultSize, defaultStickyHeader, defaultStriped } from './defaultData.ts'
 import { SortIndicator } from './subcomponentes/SortIndicator/index.tsx'
 import { rowKeysOf, rowSelection } from './rowSelection.ts'
+import { stickyLayout, stickyProps } from './stickyColumns.ts'
+import { useTableLayout } from './useTableLayout.ts'
 import { VisuallyHidden } from '../VisuallyHidden/index.tsx'
 import { Checkbox } from '../Checkbox/index.tsx'
 import { Skeleton } from '../Skeleton/index.tsx'
@@ -27,6 +29,7 @@ export const Table = forwardRef(function Table<Row>(
   ref: ForwardedRef<HTMLDivElement>
 ) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const tableRef = useRef<HTMLTableElement>(null)
   const overflowing = useOverflow(containerRef)
   const { labels } = useUIConfig()
   const tableId = useId()
@@ -37,6 +40,9 @@ export const Table = forwardRef(function Table<Row>(
   const selection = selectedKeys === undefined ? undefined : rowSelection(keys, selectedKeys)
   const labelColumn = selection ? columns.find((column) => column.rowHeader) : undefined
   const rowHeaderId = (index: number) => `${tableId}-row-${index}`
+  const sticky = stickyLayout(columns, selection ? 1 : 0)
+
+  useTableLayout(containerRef, tableRef, sticky.any, columns.map((column) => column.sticky ?? '-').join(''))
 
   const root = mergeProps(
     {
@@ -47,6 +53,7 @@ export const Table = forwardRef(function Table<Row>(
       'data-bordered': bordered ? '' : undefined,
       'data-sticky-header': stickyHeader ? '' : undefined,
       'data-loading': busy ? '' : undefined,
+      'data-sticky-columns': sticky.any ? '' : undefined,
       tabIndex: overflowing ? 0 : undefined,
       role: overflowing && name ? 'region' : undefined,
       'aria-label': overflowing && name ? name : undefined
@@ -54,22 +61,22 @@ export const Table = forwardRef(function Table<Row>(
     props
   )
 
-  const cell = (column: TableColumn<Row>, content: ReactNode, index: number) =>
+  const cell = (column: TableColumn<Row>, content: ReactNode, index: number, position: number) =>
     column.rowHeader ? (
-      <th key={column.key} id={column === labelColumn ? rowHeaderId(index) : undefined} scope="row" className={styles.rowHeader} data-align={column.align} {...slot('table', 'row-header')}>
+      <th key={column.key} id={column === labelColumn ? rowHeaderId(index) : undefined} scope="row" className={styles.rowHeader} data-align={column.align} {...slot('table', 'row-header')} {...stickyProps(sticky.column(position))}>
         {content}
       </th>
     ) : (
-      <td key={column.key} className={styles.cell} data-align={column.align} {...slot('table', 'cell')}>
+      <td key={column.key} className={styles.cell} data-align={column.align} {...slot('table', 'cell')} {...stickyProps(sticky.column(position))}>
         {content}
       </td>
     )
 
-  const header = (column: TableColumn<Row>) => {
+  const header = (column: TableColumn<Row>, position: number) => {
     const direction = sort && sort.key === column.key ? sort.direction : undefined
 
     return (
-      <th key={column.key} scope="col" className={styles.header} data-align={column.align} data-sortable={column.sortable ? '' : undefined} aria-sort={direction} style={column.width ? { inlineSize: column.width } : undefined} {...slot('table', 'header')}>
+      <th key={column.key} scope="col" className={styles.header} data-align={column.align} data-sortable={column.sortable ? '' : undefined} aria-sort={direction} {...stickyProps(sticky.column(position), column.width ? { inlineSize: column.width } : undefined)} {...slot('table', 'header')}>
         {column.sortable ? (
           <button type="button" className={styles.sort} onClick={() => onSortChange?.({ key: column.key, direction: direction === 'ascending' ? 'descending' : 'ascending' })} {...slot('table', 'sort')}>
             <span className={styles.label} {...slot('table', 'sort-label')}>
@@ -88,7 +95,7 @@ export const Table = forwardRef(function Table<Row>(
     <div {...root} ref={mergedRef}>
       {loading !== undefined && <VisuallyHidden role="status">{busy ? labels.loading : null}</VisuallyHidden>}
 
-      <table className={styles.table} aria-label={ariaLabel} aria-busy={busy || undefined} {...slot('table', 'element')}>
+      <table ref={tableRef} className={styles.table} aria-label={ariaLabel} aria-busy={busy || undefined} {...slot('table', 'element')}>
         {caption && (
           <caption className={styles.caption} {...slot('table', 'caption')}>
             {caption}
@@ -98,7 +105,7 @@ export const Table = forwardRef(function Table<Row>(
         <thead {...slot('table', 'head')}>
           <tr>
             {selection && (
-              <th scope="col" className={classNames(styles.header, styles.select)} {...slot('table', 'select-header')}>
+              <th scope="col" className={classNames(styles.header, styles.select)} {...slot('table', 'select-header')} {...stickyProps(sticky.leading(0))}>
                 <Checkbox aria-label={labels.selectAllRows} checked={selection.all} indeterminate={selection.some} disabled={busy || rows.length === 0} onChange={() => onSelectedKeysChange?.(selection.withAllToggled())} />
               </th>
             )}
@@ -110,9 +117,9 @@ export const Table = forwardRef(function Table<Row>(
           {busy
             ? Array.from({ length: rows.length > 0 ? rows.length : defaultLoadingRows }, (_, index) => (
                 <tr key={`placeholder-${index}`} className={styles.row} data-placeholder="" aria-hidden="true" {...slot('table', 'row')}>
-                  {selection && <td className={classNames(styles.cell, styles.select)} {...slot('table', 'select')} />}
-                  {columns.map((column) => (
-                    <td key={column.key} className={styles.cell} data-align={column.align} {...slot('table', 'cell')}>
+                  {selection && <td className={classNames(styles.cell, styles.select)} {...slot('table', 'select')} {...stickyProps(sticky.leading(0))} />}
+                  {columns.map((column, position) => (
+                    <td key={column.key} className={styles.cell} data-align={column.align} {...slot('table', 'cell')} {...stickyProps(sticky.column(position))}>
                       <div className={styles.placeholder} {...slot('table', 'placeholder')}>
                         <Skeleton width="70%" />
                       </div>
@@ -123,7 +130,7 @@ export const Table = forwardRef(function Table<Row>(
             : rows.map((row, index) => (
                 <tr key={keys[index]} className={styles.row} data-selected={selection?.isSelected(keys[index]) ? '' : undefined} {...slot('table', 'row')}>
                   {selection && (
-                    <td className={classNames(styles.cell, styles.select)} {...slot('table', 'select')}>
+                    <td className={classNames(styles.cell, styles.select)} {...slot('table', 'select')} {...stickyProps(sticky.leading(0))}>
                       <Checkbox
                         id={`${tableId}-select-${index}`}
                         aria-label={labels.selectRow}
@@ -133,7 +140,7 @@ export const Table = forwardRef(function Table<Row>(
                       />
                     </td>
                   )}
-                  {columns.map((column) => cell(column, column.cell ? column.cell(row, index) : textOf(row, column), index))}
+                  {columns.map((column, position) => cell(column, column.cell ? column.cell(row, index) : textOf(row, column), index, position))}
                 </tr>
               ))}
 

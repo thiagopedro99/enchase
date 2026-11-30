@@ -1,13 +1,15 @@
 import { renderWithProviders } from '@tests/renderWithProviders.tsx'
 import userEvent from '@testing-library/user-event'
 import { createRef, useState } from 'react'
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from '@tests/axe.ts'
 
 import { Table } from '@components/common/Table/index.tsx'
+import { plainTables } from './defaultData.tsx'
+import { plainHtml } from './plainHtml.ts'
 
-import type { ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import type { TableColumn, TableSort } from '@components/common/Table/types.ts'
 
 type Order = { id: string; customer: string; total: number; note?: string | null; paid: boolean }
@@ -904,6 +906,317 @@ describe('Table row selection', () => {
         <Table caption="Parcial" columns={columns} rows={orders} getRowKey={byId} selectedKeys={['#1001']} />
         <Table caption="Completa" columns={columns.map((column) => ({ ...column, sortable: true }))} rows={orders} getRowKey={byId} selectedKeys={['#1001', '#1002', '#1003']} sort={{ key: 'id', direction: 'descending' }} stickyHeader striped size="sm" />
         <Table caption="Carregando" columns={columns} rows={orders} getRowKey={byId} selectedKeys={[]} loading />
+      </>
+    )
+
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})
+
+const byId = (row: Order) => row.id
+
+describe('Table without the new props', () => {
+  const normalized = (html: string) => html.replace(/_r_[0-9a-z]+_/g, '_r_x_')
+
+  it.each(Object.keys(plainTables) as (keyof typeof plainTables)[])('renders the same HTML as before for %s', (name) => {
+    const { container } = renderWithProviders(plainTables[name])
+
+    expect(normalized((container.querySelector('[data-slot="table"]') as HTMLElement).outerHTML)).toBe(plainHtml[name])
+  })
+
+  it('leaves no trace of sticky columns or detail rows on any part', () => {
+    const { container } = renderWithProviders(<Table caption="Pedidos" columns={columns} rows={orders} selectedKeys={[]} striped />)
+
+    expect(container.querySelector('[data-sticky], [data-sticky-edge], [data-sticky-columns], [data-expandable], [data-expanded], [data-stripe], [data-slot^="table-expand"], [data-slot^="table-detail"]')).toBeNull()
+    expect(container.querySelector('[style]:not([data-slot="checkbox"])')).toBeNull()
+  })
+})
+
+describe('Table sticky columns', () => {
+  const sizes: Record<string, number> = { Pedido: 100, Cliente: 150, Total: 80 }
+  const fixed: TableColumn<Order>[] = [
+    { key: 'id', header: 'Pedido', rowHeader: true, sticky: 'start' },
+    { key: 'customer', header: 'Cliente', sticky: 'start' },
+    { key: 'note', header: 'Nota' },
+    { key: 'total', header: 'Total', align: 'end', sticky: 'end' }
+  ]
+  const root = (container: HTMLElement) => container.querySelector('[data-slot="table"]') as HTMLElement
+  const headerCells = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>('thead th')]
+  const bodyCells = (container: HTMLElement, row = 0) => [...(container.querySelectorAll('tbody tr')[row].children as HTMLCollectionOf<HTMLElement>)]
+  const stickyOf = (cells: HTMLElement[]) => cells.map((cell) => cell.getAttribute('data-sticky'))
+  const measured = () =>
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return { width: sizes[this.textContent ?? ''] ?? 0, height: 0, top: 0, left: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON: () => ({}) }
+    })
+
+  it('marks the cells of the fixed columns with their side, in the header and in the rows, and the root', () => {
+    const { container } = renderWithProviders(<Table columns={fixed} rows={orders} />)
+
+    expect(root(container)).toHaveAttribute('data-sticky-columns', '')
+    expect(stickyOf(headerCells(container))).toEqual(['start', 'start', null, 'end'])
+    expect(stickyOf(bodyCells(container, 1))).toEqual(['start', 'start', null, 'end'])
+  })
+
+  it('marks the last cell of each group as its edge, for the divider', () => {
+    const { container } = renderWithProviders(<Table columns={fixed} rows={orders} />)
+
+    expect(headerCells(container).map((cell) => cell.hasAttribute('data-sticky-edge'))).toEqual([false, true, false, true])
+    expect(bodyCells(container, 2).map((cell) => cell.hasAttribute('data-sticky-edge'))).toEqual([false, true, false, true])
+  })
+
+  it('points each fixed cell to the variable of its position in its group, and leaves the others without a style', () => {
+    const { container } = renderWithProviders(<Table columns={[...fixed.slice(0, 3), { key: 'paid', header: 'Pago', sticky: 'end' }, fixed[3]]} rows={orders} />)
+
+    expect(headerCells(container).map((cell) => cell.style.getPropertyValue('--table-sticky-offset'))).toEqual(['var(--table-sticky-start-0)', 'var(--table-sticky-start-1)', '', 'var(--table-sticky-end-1)', 'var(--table-sticky-end-0)'])
+    expect(headerCells(container)[2]).not.toHaveAttribute('style')
+  })
+
+  it('keeps the width of a column next to the variable of the offset', () => {
+    const { container } = renderWithProviders(
+      <Table
+        columns={[
+          { key: 'id', header: 'Pedido', sticky: 'start', width: '8rem' },
+          { key: 'customer', header: 'Cliente' }
+        ]}
+        rows={orders}
+      />
+    )
+    const [first, second] = headerCells(container)
+
+    expect(first.style.inlineSize).toBe('8rem')
+    expect(first.style.getPropertyValue('--table-sticky-offset')).toBe('var(--table-sticky-start-0)')
+    expect(second).not.toHaveAttribute('style')
+  })
+
+  it('fixes only the run of start columns from the first and the run of end columns from the last', () => {
+    const stray: TableColumn<Order>[] = [
+      { key: 'id', header: 'A' },
+      { key: 'customer', header: 'B', sticky: 'start' },
+      { key: 'note', header: 'C', sticky: 'end' },
+      { key: 'paid', header: 'D' },
+      { key: 'total', header: 'E', sticky: 'end' }
+    ]
+    const { container } = renderWithProviders(<Table columns={stray} rows={orders} />)
+
+    expect(stickyOf(headerCells(container))).toEqual([null, null, null, null, 'end'])
+  })
+
+  it('does not fix a column that is marked end but has a loose column after it', () => {
+    const { container } = renderWithProviders(
+      <Table
+        columns={[
+          { key: 'id', header: 'A', sticky: 'end' },
+          { key: 'customer', header: 'B' }
+        ]}
+        rows={orders}
+      />
+    )
+
+    expect(root(container)).not.toHaveAttribute('data-sticky-columns')
+    expect(stickyOf(headerCells(container))).toEqual([null, null])
+  })
+
+  it('fixes every column when all of them are start columns', () => {
+    const { container } = renderWithProviders(<Table columns={columns.map((column) => ({ ...column, sticky: 'start' as const }))} rows={orders} />)
+
+    expect(stickyOf(headerCells(container))).toEqual(['start', 'start', 'start'])
+  })
+
+  it('moves the selection column into the start group when a start column is fixed', () => {
+    const { container } = renderWithProviders(<Table columns={fixed} rows={orders} selectedKeys={[]} />)
+    const cells = headerCells(container)
+
+    expect(stickyOf(cells)).toEqual(['start', 'start', 'start', null, 'end'])
+    expect(cells.map((cell) => cell.style.getPropertyValue('--table-sticky-offset'))).toEqual(['var(--table-sticky-start-0)', 'var(--table-sticky-start-1)', 'var(--table-sticky-start-2)', '', 'var(--table-sticky-end-0)'])
+    expect(cells.map((cell) => cell.hasAttribute('data-sticky-edge'))).toEqual([false, false, true, false, true])
+    expect(stickyOf(bodyCells(container, 0))).toEqual(['start', 'start', 'start', null, 'end'])
+  })
+
+  it('leaves the selection column loose when the first column is not fixed, even with an end column fixed', () => {
+    const { container } = renderWithProviders(<Table columns={fixed.slice(2)} rows={orders} selectedKeys={[]} />)
+
+    expect(stickyOf(headerCells(container))).toEqual([null, null, 'end'])
+  })
+
+  it('fixes the cells of the placeholder rows like the others while it loads', () => {
+    const { container } = renderWithProviders(<Table columns={fixed} rows={orders} selectedKeys={[]} loading />)
+
+    expect(stickyOf(bodyCells(container, 0))).toEqual(['start', 'start', 'start', null, 'end'])
+  })
+
+  it('writes the measured offsets of each group and its size as variables on the root', () => {
+    measured()
+    const { container } = renderWithProviders(<Table columns={fixed} rows={orders} />)
+    const style = root(container).style
+
+    expect([0, 1].map((index) => style.getPropertyValue(`--table-sticky-start-${index}`))).toEqual(['0px', '100px'])
+    expect(style.getPropertyValue('--table-sticky-end-0')).toBe('0px')
+    expect(style.getPropertyValue('--table-sticky-start-size')).toBe('250px')
+    expect(style.getPropertyValue('--table-sticky-end-size')).toBe('80px')
+  })
+
+  it('offsets two end columns from the last one', () => {
+    sizes.Nota = 60
+    measured()
+    const two: TableColumn<Order>[] = [fixed[0], { key: 'note', header: 'Nota', sticky: 'end' }, fixed[3]]
+    const { container } = renderWithProviders(<Table columns={two} rows={orders} />)
+    const style = root(container).style
+
+    expect(['--table-sticky-end-0', '--table-sticky-end-1', '--table-sticky-end-size'].map((name) => style.getPropertyValue(name))).toEqual(['0px', '80px', '140px'])
+    expect(['--table-sticky-start-0', '--table-sticky-start-size'].map((name) => style.getPropertyValue(name))).toEqual(['0px', '100px'])
+    delete sizes.Nota
+  })
+
+  it('removes the variables and the scroll marks when the columns stop being fixed', () => {
+    measured()
+    const { container, rerender } = renderWithProviders(<Table columns={fixed} rows={orders} />)
+
+    expect(root(container).style.getPropertyValue('--table-sticky-start-size')).toBe('250px')
+
+    rerender(<Table columns={fixed.map((column) => ({ ...column, sticky: undefined }))} rows={orders} />)
+
+    expect(root(container)).not.toHaveAttribute('data-sticky-columns')
+    expect(root(container).getAttribute('style')).toBeNull()
+  })
+
+  it('marks the root as scrolled at the start and at the end from the scroll position, and unmarks it when it returns', () => {
+    const { container } = renderWithProviders(<Table columns={fixed} rows={orders} />)
+    const element = root(container)
+    const scroll = (left: number) => {
+      element.scrollLeft = left
+      fireEvent.scroll(element)
+    }
+
+    vi.spyOn(element, 'scrollWidth', 'get').mockReturnValue(900)
+    vi.spyOn(element, 'clientWidth', 'get').mockReturnValue(300)
+
+    scroll(0)
+    expect(element).not.toHaveAttribute('data-scrolled-start')
+    expect(element).toHaveAttribute('data-scrolled-end')
+
+    scroll(200)
+    expect(element).toHaveAttribute('data-scrolled-start')
+    expect(element).toHaveAttribute('data-scrolled-end')
+
+    scroll(600)
+    expect(element).toHaveAttribute('data-scrolled-start')
+    expect(element).not.toHaveAttribute('data-scrolled-end')
+
+    scroll(0)
+    expect(element).not.toHaveAttribute('data-scrolled-start')
+  })
+
+  it('reads a negative scroll position, as right-to-left text has, as a distance from the start', () => {
+    const { container } = renderWithProviders(<Table columns={fixed} rows={orders} />)
+    const element = root(container)
+
+    vi.spyOn(element, 'scrollWidth', 'get').mockReturnValue(900)
+    vi.spyOn(element, 'clientWidth', 'get').mockReturnValue(300)
+    element.scrollLeft = -250
+    fireEvent.scroll(element)
+
+    expect(element).toHaveAttribute('data-scrolled-start')
+    expect(element).toHaveAttribute('data-scrolled-end')
+  })
+
+  it('listens to the scroll without blocking it', () => {
+    const add = vi.spyOn(HTMLElement.prototype, 'addEventListener')
+
+    renderWithProviders(<Table columns={fixed} rows={orders} />)
+
+    expect(add).toHaveBeenCalledWith('scroll', expect.any(Function), { passive: true })
+  })
+
+  it('creates no observer of its own without fixed columns, and one with them', () => {
+    let created = 0
+
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor() {
+          created += 1
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      }
+    )
+
+    const count = (ui: ReactElement) => {
+      created = 0
+      renderWithProviders(ui).unmount()
+
+      return created
+    }
+    const plain = count(<Table columns={columns} rows={orders} selectedKeys={[]} striped />)
+
+    expect(count(<Table columns={fixed} rows={orders} />)).toBe(plain + 1)
+    expect(count(<Table columns={columns.map((column) => ({ ...column, sticky: undefined }))} rows={orders} />)).toBe(plain)
+    vi.unstubAllGlobals()
+  })
+
+  it('observes the root, the table and the fixed header cells, and stops when it unmounts', () => {
+    const disconnect = vi.fn()
+    const observed: Element[] = []
+
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe(element: Element) {
+          observed.push(element)
+        }
+        unobserve() {}
+        disconnect() {
+          disconnect()
+        }
+      }
+    )
+    const { container, unmount } = renderWithProviders(<Table columns={fixed} rows={orders} />)
+
+    expect(observed).toContain(root(container))
+    expect(observed).toContain(container.querySelector('table'))
+    expect(observed.filter((element) => element.hasAttribute('data-sticky'))).toHaveLength(3)
+
+    unmount()
+
+    expect(disconnect).toHaveBeenCalled()
+    vi.unstubAllGlobals()
+  })
+
+  it('brings a control that gets the keyboard focus into view with the scroll padding in mind, unless it is in a fixed cell', async () => {
+    const user = userEvent.setup()
+    const reveal = vi.fn()
+    const withButtons: TableColumn<Order>[] = [
+      { key: 'id', header: 'Pedido', sticky: 'start', cell: () => <button type="button">Fixo</button> },
+      { key: 'note', header: 'Nota', cell: () => <button type="button">Solto</button> }
+    ]
+
+    window.HTMLElement.prototype.scrollIntoView = reveal
+    renderWithProviders(<Table columns={withButtons} rows={orders.slice(0, 1)} />)
+
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Fixo' })).toHaveFocus()
+    expect(reveal).not.toHaveBeenCalled()
+
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Solto' })).toHaveFocus()
+    expect(reveal).toHaveBeenCalledTimes(1)
+    expect(reveal).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' })
+    Reflect.deleteProperty(window.HTMLElement.prototype, 'scrollIntoView')
+  })
+
+  it('does not pass the sticky mark of a column to the page as an attribute', () => {
+    const { container } = renderWithProviders(<Table columns={fixed} rows={orders} />)
+
+    expect(container.querySelector('[sticky]')).toBeNull()
+  })
+
+  it('has no axe violations with fixed columns, selection and a sticky header', async () => {
+    const { container } = renderWithProviders(
+      <>
+        <Table caption="Fixa" columns={fixed} rows={orders} getRowKey={byId} striped />
+        <Table caption="Completa" columns={fixed} rows={orders} getRowKey={byId} selectedKeys={['#1001']} stickyHeader striped />
+        <Table caption="Carregando" columns={fixed} rows={orders} selectedKeys={[]} loading />
       </>
     )
 

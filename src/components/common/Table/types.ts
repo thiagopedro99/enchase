@@ -17,6 +17,7 @@ export interface TableColumn<Row> {
   width?: string | undefined
   rowHeader?: boolean | undefined
   sortable?: boolean | undefined
+  sticky?: 'start' | 'end' | undefined
 }
 
 export interface TableProps<Row> extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
