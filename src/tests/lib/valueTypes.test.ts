@@ -1,0 +1,50 @@
+import { describe, expect, expectTypeOf, it } from 'vitest'
+
+import type { AccordionIconPosition, AccordionItem, AccordionProps, AccordionVariant, AlertProps, AlertVariant, AvatarProps, AvatarSize, BadgeProps, BadgeSize, BadgeVariant, BreadcrumbItem, BreadcrumbsProps, ButtonProps, ButtonSize, ButtonVariant, CardProps, CardVariant, DividerOrientation, DividerProps, DividerTextAlign, DrawerProps, DrawerSide, DrawerSize, FlexAlign, FlexDirection, FlexJustify, FlexProps, FooterLink, FooterProps, LayoutNavigation, LayoutProps, LoadingProps, LoadingSize, ModalProps, ModalRole, ModalSize, ProgressProps, ProgressSize, ProgressVariant, RadioGroupOption, RadioGroupProps, SegmentedControlProps, SegmentedControlSize, SidebarProps, SidebarSlot, SidebarVariant, SkeletonProps, SkeletonVariant, TableProps, TableRowKey, TableSort, TableSortDirection, TabsItem, TabsProps, TabsVariant, TagProps, TagSize, TextareaProps, TextareaResize, ToastPosition, ToastProviderProps, TooltipPlacement, TooltipProps } from 'enchase'
+
+type Prop<Props, Key extends keyof Props> = NonNullable<Props[Key]>
+
+describe('the value types of the public entry', () => {
+  it('names the type of every prop that takes a named value', () => {
+    expectTypeOf<AccordionVariant>().toEqualTypeOf<Prop<AccordionProps, 'variant'>>()
+    expectTypeOf<AccordionIconPosition>().toEqualTypeOf<Prop<AccordionProps, 'iconPosition'>>()
+    expectTypeOf<AccordionItem>().toEqualTypeOf<Prop<AccordionProps, 'items'>[number]>()
+    expectTypeOf<AlertVariant>().toEqualTypeOf<Prop<AlertProps, 'variant'>>()
+    expectTypeOf<AvatarSize>().toEqualTypeOf<Prop<AvatarProps, 'size'>>()
+    expectTypeOf<BadgeVariant>().toEqualTypeOf<Prop<BadgeProps, 'variant'>>()
+    expectTypeOf<BadgeSize>().toEqualTypeOf<Prop<BadgeProps, 'size'>>()
+    expectTypeOf<BreadcrumbItem>().toEqualTypeOf<Prop<BreadcrumbsProps, 'items'>[number]>()
+    expectTypeOf<ButtonVariant>().toEqualTypeOf<Prop<ButtonProps, 'variant'>>()
+    expectTypeOf<ButtonSize>().toEqualTypeOf<Prop<ButtonProps, 'size'>>()
+    expectTypeOf<CardVariant>().toEqualTypeOf<Prop<CardProps, 'variant'>>()
+    expectTypeOf<DividerOrientation>().toEqualTypeOf<Prop<DividerProps, 'orientation'>>()
+    expectTypeOf<DividerTextAlign>().toEqualTypeOf<Prop<DividerProps, 'textAlign'>>()
+    expectTypeOf<DrawerSide>().toEqualTypeOf<Prop<DrawerProps, 'side'>>()
+    expectTypeOf<DrawerSize>().toEqualTypeOf<Prop<DrawerProps, 'size'>>()
+    expectTypeOf<FlexDirection>().toEqualTypeOf<Prop<FlexProps, 'direction'>>()
+    expectTypeOf<FlexAlign>().toEqualTypeOf<Prop<FlexProps, 'align'>>()
+    expectTypeOf<FlexJustify>().toEqualTypeOf<Prop<FlexProps, 'justify'>>()
+    expectTypeOf<FooterLink>().toEqualTypeOf<Prop<FooterProps, 'links'>[number]>()
+    expectTypeOf<LayoutNavigation>().toEqualTypeOf<Prop<LayoutProps, 'navigation'>>()
+    expectTypeOf<LoadingSize>().toEqualTypeOf<Prop<LoadingProps, 'size'>>()
+    expectTypeOf<ModalSize>().toEqualTypeOf<Prop<ModalProps, 'size'>>()
+    expectTypeOf<ModalRole>().toEqualTypeOf<Prop<ModalProps, 'role'>>()
+    expectTypeOf<ProgressVariant>().toEqualTypeOf<Prop<ProgressProps, 'variant'>>()
+    expectTypeOf<ProgressSize>().toEqualTypeOf<Prop<ProgressProps, 'size'>>()
+    expectTypeOf<RadioGroupOption>().toEqualTypeOf<Prop<RadioGroupProps, 'options'>[number]>()
+    expectTypeOf<SegmentedControlSize>().toEqualTypeOf<Prop<SegmentedControlProps, 'size'>>()
+    expectTypeOf<SidebarVariant>().toEqualTypeOf<Prop<SidebarProps, 'variant'>>()
+    expectTypeOf<SidebarSlot | undefined>().toEqualTypeOf<SidebarProps['header']>()
+    expectTypeOf<SkeletonVariant>().toEqualTypeOf<Prop<SkeletonProps, 'variant'>>()
+    expectTypeOf<TableRowKey>().toEqualTypeOf<Prop<TableProps<unknown>, 'selectedKeys'>[number]>()
+    expectTypeOf<TableSortDirection>().toEqualTypeOf<TableSort['direction']>()
+    expectTypeOf<TabsVariant>().toEqualTypeOf<Prop<TabsProps, 'variant'>>()
+    expectTypeOf<TabsItem>().toEqualTypeOf<Prop<TabsProps, 'items'>[number]>()
+    expectTypeOf<TagSize>().toEqualTypeOf<Prop<TagProps, 'size'>>()
+    expectTypeOf<TextareaResize>().toEqualTypeOf<Prop<TextareaProps, 'resize'>>()
+    expectTypeOf<ToastPosition>().toEqualTypeOf<Prop<ToastProviderProps, 'position'>>()
+    expectTypeOf<TooltipPlacement>().toEqualTypeOf<Prop<TooltipProps, 'placement'>>()
+
+    expect(true).toBe(true)
+  })
+})
