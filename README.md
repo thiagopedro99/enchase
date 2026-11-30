@@ -256,6 +256,14 @@ import { Button } from 'enchase'
 <EmptyState title="No orders match these filters" description="Change the search or the status to see other orders." actions={<Button variant="outline">Clear filters</Button>} />
 ```
 
+`FileUpload`, from `enchase/experimental/file-upload`, is a field to choose files: a drop area over a native file input, and the list of what was chosen. It sends nothing over the network, so the upload is yours: read the files from `onValueChange`, or from the form when the field has a `name`. Its value is an array of `File`, controlled with `value` or not with `defaultValue`. `accept` (the format of the native attribute), `maxSize` (in bytes, for each file) and `maxFiles` apply to the dialog and to the files that are dropped alike, and `onReject` receives each refused file with the reason `type`, `size` or `count`. Without `multiple`, choosing again replaces the file. The input is the real control, so it stays in the tab order and takes its name from the `label`, and a live region says what came in and what was refused, in English or pt-BR as the `locale` of the provider says (`labels` replaces any text). Like the others, its props, its CSS hooks and its `data-slot` names may still change in a minor version.
+
+```tsx
+import { FileUpload } from 'enchase/experimental/file-upload'
+
+<FileUpload label="Attachments" name="attachments" accept="image/*,.pdf" maxSize={2_000_000} multiple onReject={showRefusals} />
+```
+
 ## Density
 
 `data-density="compact"` on `<html>` tightens the whole kit: shorter controls and bars, 32 px targets and a tighter space scale. It is plain CSS, with no prop and no API of its own.
@@ -297,6 +305,7 @@ The Storybook has a Density item in the toolbar and a System/Density page with t
 | `enchase/experimental/board` | `Board`, new and not yet part of the stable API. See [Experimental](#experimental). |
 | `enchase/experimental/empty-state` | `EmptyState`, the "nothing here" block, new and not yet part of the stable API. See [Experimental](#experimental). |
 | `enchase/experimental/date-range-picker` | `DateRangePicker`, new and not yet part of the stable API. See [Experimental](#experimental). |
+| `enchase/experimental/file-upload` | `FileUpload`, the field to choose files, new and not yet part of the stable API. See [Experimental](#experimental). |
 | `enchase/styles.css` | The CSS of the components. |
 | `enchase/styles.layer.css` | The same CSS inside `@layer enchase`. |
 | `enchase/css/<name>.css` | The CSS of one component, cut from `enchase/styles.css`. `enchase/css/index.json` is the map: the file of each component and the files it needs. |

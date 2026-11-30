@@ -2014,6 +2014,62 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-empty-state-title-font-weight` | `600` (`--enchase-font-weight-semibold`) | `font-weight` |
 | `--enchase-empty-state-title-line-height` | `1.4` (`--enchase-line-height-snug`) | `line-height` |
 
+### FileUpload
+
+| Hook | Default | Property |
+| --- | --- | --- |
+| `--enchase-file-upload-dropzone-background` | `transparent` (`--enchase-input-field-background`) | `background-color` |
+| `--enchase-file-upload-dropzone-background-disabled` | `transparent` (`--enchase-input-field-background-disabled`) | `background-color` |
+| `--enchase-file-upload-dropzone-background-dragging` | `var(--enchase-color-primary-container)` | `background-color` |
+| `--enchase-file-upload-dropzone-background-hover` | `color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-hover, 0.08) * 100%), transparent)` | `background-color` |
+| `--enchase-file-upload-dropzone-border-color` | `var(--enchase-input-outline-border-color, var(--enchase-color-border-strong))` | `border` |
+| `--enchase-file-upload-dropzone-border-color-disabled` | `var(--enchase-input-outline-border-color-disabled, color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-disabled-container, 0.12) * 100%), transparent))` | `border-color` |
+| `--enchase-file-upload-dropzone-border-color-dragging` | `var(--enchase-color-primary)` | `border-color` |
+| `--enchase-file-upload-dropzone-border-color-error` | `var(--enchase-input-outline-border-color-error, var(--enchase-color-error))` | `border-color` |
+| `--enchase-file-upload-dropzone-border-color-error-hover` | `var(--enchase-input-outline-border-color-error-hover, var(--enchase-color-error))` | `border-color` |
+| `--enchase-file-upload-dropzone-border-color-hover` | `var(--enchase-input-outline-border-color-hover, var(--enchase-color-text-primary))` | `border-color` |
+| `--enchase-file-upload-dropzone-gap` | `0.25rem` (`--enchase-space-xs`) | `gap` |
+| `--enchase-file-upload-dropzone-min-height` | `calc(var(--enchase-input-height, 3.5rem) * 2)` | `min-block-size` |
+| `--enchase-file-upload-dropzone-padding-block` | `1rem` (`--enchase-space-md`) | `padding-block` |
+| `--enchase-file-upload-dropzone-padding-inline` | `1rem` (`--enchase-space-md`) | `padding-inline` |
+| `--enchase-file-upload-dropzone-radius` | `0.625rem` (`--enchase-radius-control`) | `border-radius` |
+| `--enchase-file-upload-duration` | `150ms` (`--enchase-motion-duration-fast`) | `transition` (also in FileUploadList) |
+| `--enchase-file-upload-ease` | `cubic-bezier(0.2, 0, 0, 1)` (`--enchase-motion-ease-out`) | `transition` (also in FileUploadList) |
+| `--enchase-file-upload-error-font-size` | `var(--enchase-input-error-font-size, var(--enchase-font-size-xs))` | `font-size` |
+| `--enchase-file-upload-error-font-weight` | `var(--enchase-input-error-font-weight, var(--enchase-font-weight-medium))` | `font-weight` |
+| `--enchase-file-upload-helper-font-size` | `var(--enchase-input-helper-font-size, var(--enchase-font-size-xs))` | `font-size` |
+| `--enchase-file-upload-icon-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-file-upload-icon-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
+| `--enchase-file-upload-icon-color-dragging` | `var(--enchase-color-on-primary-container)` | `color` |
+| `--enchase-file-upload-min-width` | `calc(var(--enchase-input-min-width, 200px) * 1.5)` | `inline-size`, `min-inline-size` |
+| `--enchase-file-upload-prompt-color` | `var(--enchase-color-text-primary)` | `color` |
+| `--enchase-file-upload-prompt-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
+| `--enchase-file-upload-prompt-color-dragging` | `var(--enchase-color-on-primary-container)` | `color` |
+| `--enchase-file-upload-prompt-font-size` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` |
+| `--enchase-file-upload-prompt-font-weight` | `500` (`--enchase-font-weight-medium`) | `font-weight` |
+| `--enchase-file-upload-prompt-line-height` | `1.4` (`--enchase-line-height-snug`) | `line-height` |
+
+### FileUploadList
+
+| Hook | Default | Property |
+| --- | --- | --- |
+| `--enchase-file-upload-item-border-color` | `var(--enchase-color-border)` | `border` |
+| `--enchase-file-upload-item-gap` | `0.5rem` (`--enchase-space-sm`) | `gap` |
+| `--enchase-file-upload-item-name-color` | `var(--enchase-color-text-primary)` | `color` |
+| `--enchase-file-upload-item-name-font-size` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` |
+| `--enchase-file-upload-item-name-line-height` | `1.4` (`--enchase-line-height-snug`) | `line-height` |
+| `--enchase-file-upload-item-padding-block` | `0.25rem` (`--enchase-space-xs`) | `padding-block` |
+| `--enchase-file-upload-item-padding-inline` | `1rem` (`--enchase-space-md`) | `padding-inline` |
+| `--enchase-file-upload-item-padding-inline-end` | `0.25rem` (`--enchase-space-xs`) | `padding-inline-end` |
+| `--enchase-file-upload-item-radius` | `0.625rem` (`--enchase-radius-control`) | `border-radius` |
+| `--enchase-file-upload-item-remove-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-file-upload-item-remove-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
+| `--enchase-file-upload-item-remove-color-hover` | `var(--enchase-color-text-primary)` | `color` |
+| `--enchase-file-upload-item-remove-radius` | `0.625rem` (`--enchase-radius-button`) | `border-radius` |
+| `--enchase-file-upload-item-size-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-file-upload-item-size-font-size` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` |
+| `--enchase-file-upload-list-gap` | `0.25rem` (`--enchase-space-xs`) | `gap` |
+
 ### Flex
 
 | Hook | Default | Property |
@@ -2068,11 +2124,11 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | --- | --- | --- |
 | `--enchase-input-duration` | `150ms` (`--enchase-motion-duration-fast`) | `transition` |
 | `--enchase-input-ease` | `cubic-bezier(0.2, 0, 0, 1)` (`--enchase-motion-ease-out`) | `transition` |
-| `--enchase-input-error-color` | `var(--enchase-color-error)` | `color` (also in Checkbox, Combobox, DatePicker, DateRangePicker, NumberInput, Select, Switch, Textarea) |
-| `--enchase-input-error-font-size` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` |
-| `--enchase-input-error-font-weight` | `500` (`--enchase-font-weight-medium`) | `font-weight` |
-| `--enchase-input-field-background` | `transparent` | `background-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-field-background-disabled` | `transparent` | `background-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-error-color` | `var(--enchase-color-error)` | `color` (also in Checkbox, Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Switch, Textarea) |
+| `--enchase-input-error-font-size` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` (also in FileUpload) |
+| `--enchase-input-error-font-weight` | `500` (`--enchase-font-weight-medium`) | `font-weight` (also in FileUpload) |
+| `--enchase-input-field-background` | `transparent` | `background-color` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
+| `--enchase-input-field-background-disabled` | `transparent` | `background-color` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
 | `--enchase-input-field-background-filled` | `var(--enchase-color-surface-container)` | `background-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
 | `--enchase-input-field-background-filled-disabled` | `color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-disabled-container, 0.12) * 100%), transparent)` | `background-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
 | `--enchase-input-field-background-filled-focus` | `var(--enchase-input-field-background-filled, var(--enchase-color-surface-container))` | `background-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
@@ -2084,38 +2140,38 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-input-field-color-placeholder` | `var(--enchase-color-text-placeholder)` | `color` (also in Combobox, DatePicker, NumberInput, Textarea) |
 | `--enchase-input-field-radius` | `0.625rem` (`--enchase-radius-control`) | `border-radius`, `border-start-start-radius`, `border-start-end-radius` |
 | `--enchase-input-font-size` | `1rem` (`--enchase-font-size-base`) | `font-size` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-gap` | `0.25rem` (`--enchase-space-xs`) | `gap`, `margin-block-end`, `column-gap` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-height` | `3.5rem` | `min-block-size`, `block-size`, `inset-block-start`, `transform` (also in Combobox, ComboboxToggle, DatePicker, DateRangePicker, NumberInput, Select) |
-| `--enchase-input-helper-color` | `var(--enchase-color-text-secondary)` | `color` (also in Checkbox, Combobox, DatePicker, DateRangePicker, NumberInput, Select, Switch, Textarea) |
-| `--enchase-input-helper-font-size` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` |
+| `--enchase-input-gap` | `0.25rem` (`--enchase-space-xs`) | `gap`, `margin-block-end`, `column-gap` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
+| `--enchase-input-height` | `3.5rem` | `min-block-size`, `block-size`, `inset-block-start`, `transform` (also in Combobox, ComboboxToggle, DatePicker, DateRangePicker, FileUpload, NumberInput, Select) |
+| `--enchase-input-helper-color` | `var(--enchase-color-text-secondary)` | `color` (also in Checkbox, Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Switch, Textarea) |
+| `--enchase-input-helper-font-size` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` (also in FileUpload) |
 | `--enchase-input-label-color` | `var(--enchase-color-text-secondary)` | `color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
 | `--enchase-input-label-color-disabled` | `var(--enchase-color-text-disabled)` | `color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
 | `--enchase-input-label-color-error` | `var(--enchase-color-error)` | `color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
 | `--enchase-input-label-color-error-focus` | `var(--enchase-color-error)` | `color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
 | `--enchase-input-label-color-focus` | `var(--enchase-color-primary)` | `color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-label-color-stacked` | `var(--enchase-color-text-primary)` | `color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-label-color-stacked-disabled` | `var(--enchase-color-text-disabled)` | `color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-label-color-stacked-error` | `var(--enchase-color-error)` | `color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-label-font-size-stacked` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-label-font-weight-stacked` | `500` (`--enchase-font-weight-medium`) | `font-weight` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-label-line-height-stacked` | `1.4` (`--enchase-line-height-snug`) | `line-height` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-label-color-stacked` | `var(--enchase-color-text-primary)` | `color` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
+| `--enchase-input-label-color-stacked-disabled` | `var(--enchase-color-text-disabled)` | `color` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
+| `--enchase-input-label-color-stacked-error` | `var(--enchase-color-error)` | `color` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
+| `--enchase-input-label-font-size-stacked` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
+| `--enchase-input-label-font-weight-stacked` | `500` (`--enchase-font-weight-medium`) | `font-weight` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
+| `--enchase-input-label-line-height-stacked` | `1.4` (`--enchase-line-height-snug`) | `line-height` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
 | `--enchase-input-label-width` | `7.5rem` | `grid-template-columns` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-min-width` | `200px` | `inline-size`, `min-inline-size` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-opacity-disabled` | `1` | `opacity` (also in Combobox, ComboboxToggle, DatePicker, DatePickerToggle, DateRangePicker, DateRangePickerToggle, NumberInput, Select, Textarea) |
-| `--enchase-input-outline-border-color` | `var(--enchase-color-border-strong)` | `border` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-outline-border-color-disabled` | `color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-disabled-container, 0.12) * 100%), transparent)` | `border-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-outline-border-color-error` | `var(--enchase-color-error)` | `border-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-min-width` | `200px` | `inline-size`, `min-inline-size` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
+| `--enchase-input-opacity-disabled` | `1` | `opacity` (also in Combobox, ComboboxToggle, DatePicker, DatePickerToggle, DateRangePicker, DateRangePickerToggle, FileUpload, FileUploadList, NumberInput, Select, Textarea) |
+| `--enchase-input-outline-border-color` | `var(--enchase-color-border-strong)` | `border` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
+| `--enchase-input-outline-border-color-disabled` | `color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-disabled-container, 0.12) * 100%), transparent)` | `border-color` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
+| `--enchase-input-outline-border-color-error` | `var(--enchase-color-error)` | `border-color` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
 | `--enchase-input-outline-border-color-error-focus` | `var(--enchase-color-error)` | `border-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-outline-border-color-error-hover` | `var(--enchase-color-error)` | `border-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-outline-border-color-error-hover` | `var(--enchase-color-error)` | `border-color` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
 | `--enchase-input-outline-border-color-focus` | `var(--enchase-color-primary)` | `border-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-outline-border-color-hover` | `var(--enchase-color-text-primary)` | `border-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-outline-border-color-hover` | `var(--enchase-color-text-primary)` | `border-color` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
 | `--enchase-input-outline-padding-inline` | `0.5rem` (`--enchase-space-sm`) | `padding-inline` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
 | `--enchase-input-outline-shadow` | `none` | `box-shadow` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
 | `--enchase-input-outline-shadow-focus` | `none` (`--enchase-input-outline-shadow`) | `box-shadow` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
 | `--enchase-input-padding-inline` | `1rem` (`--enchase-space-md`) | `padding-inline-start`, `inset-inline-start`, `max-inline-size`, `padding-inline` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-required-color` | `var(--enchase-color-error)` | `color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-required-display` | `inline` | `display` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
-| `--enchase-input-required-gap` | `0.25rem` | `margin-inline-start` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
+| `--enchase-input-required-color` | `var(--enchase-color-error)` | `color` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
+| `--enchase-input-required-display` | `inline` | `display` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
+| `--enchase-input-required-gap` | `0.25rem` | `margin-inline-start` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
 | `--enchase-input-toggle-color` | `var(--enchase-color-text-secondary)` | `color` |
 | `--enchase-input-toggle-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
 | `--enchase-input-toggle-color-hover` | `var(--enchase-color-text-primary)` | `color` |

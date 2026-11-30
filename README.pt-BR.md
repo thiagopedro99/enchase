@@ -109,6 +109,7 @@ O `GlobalStyles` é opcional. Ele acrescenta uma folha pequena, em `@layer encha
 | `enchase/experimental/board` | `Board`, novo e ainda fora da API estável. Veja "Experimental". |
 | `enchase/experimental/empty-state` | `EmptyState`, o bloco de "não há nada aqui", novo e ainda fora da API estável. Veja "Experimental". |
 | `enchase/experimental/date-range-picker` | `DateRangePicker`, novo e ainda fora da API estável. Veja "Experimental". |
+| `enchase/experimental/file-upload` | `FileUpload`, o campo para escolher arquivos, novo e ainda fora da API estável. Veja "Experimental". |
 | `enchase/styles.css` | CSS dos componentes. |
 | `enchase/styles.layer.css` | O mesmo CSS dentro de `@layer enchase`. |
 | `enchase/css/<nome>.css` | O CSS de um componente, cortado de `enchase/styles.css`. O `enchase/css/index.json` é o mapa: o arquivo de cada componente e os arquivos de que ele precisa. |
@@ -1079,6 +1080,14 @@ import { EmptyState } from 'enchase/experimental/empty-state'
 import { Button } from 'enchase'
 
 <EmptyState title="Nenhum pedido com esses filtros" description="Mude a busca ou a situação para ver outros pedidos." actions={<Button variant="outline">Limpar filtros</Button>} />
+```
+
+O `FileUpload`, de `enchase/experimental/file-upload`, é um campo para escolher arquivos: uma área de soltar sobre um campo de arquivo nativo, e a lista do que foi escolhido. Ele não envia nada pela rede, então o envio é do app: leia os arquivos em `onValueChange`, ou no formulário quando o campo tem `name`. O valor é uma lista de `File`, controlada com `value` ou não com `defaultValue`. `accept` (o formato do atributo nativo), `maxSize` (em bytes, por arquivo) e `maxFiles` valem tanto para o diálogo quanto para os arquivos soltos, e `onReject` recebe cada arquivo recusado com o motivo `type`, `size` ou `count`. Sem `multiple`, escolher de novo troca o arquivo. O input é o controle de verdade, então fica na ordem do Tab e leva o nome do `label`, e uma região viva diz o que entrou e o que foi recusado, em inglês ou pt-BR conforme o `locale` do provider (`labels` troca qualquer texto). Como os outros, as props, os ganchos de CSS e os nomes de `data-slot` ainda podem mudar numa versão menor.
+
+```tsx
+import { FileUpload } from 'enchase/experimental/file-upload'
+
+<FileUpload label="Anexos" name="anexos" accept="image/*,.pdf" maxSize={2_000_000} multiple onReject={mostrarRecusas} />
 ```
 
 ## Densidade
