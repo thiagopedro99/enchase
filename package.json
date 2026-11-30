@@ -144,6 +144,7 @@
       "types": "./dist-lib/types/lib/experimental/file-upload.d.ts",
       "import": "./dist-lib/experimental/file-upload.js",
       "default": "./dist-lib/experimental/file-upload.js"
+    },
     "./experimental/stepper": {
       "types": "./dist-lib/types/lib/experimental/stepper.d.ts",
       "import": "./dist-lib/experimental/stepper.js",
