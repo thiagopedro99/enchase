@@ -267,7 +267,7 @@ button.item:active:not(:disabled)::after {
 }
 
 :where(.connector) {
-  background-color: var(--enchase-stepper-connector-background, var(--enchase-color-border));
+  background-color: var(--enchase-stepper-connector-background, var(--enchase-color-border-strong));
 }
 
 .step[data-state='complete'] .connector {
