@@ -17,17 +17,20 @@
 
 :where(.card[data-variant='default']) {
   background-color: var(--enchase-card-background-default, var(--enchase-color-surface-container));
+  --enchase-table-cell-background-sticky: var(--enchase-card-background-default, var(--enchase-color-surface-container));
   border: var(--enchase-card-border-width-default, 0) solid var(--enchase-card-border-color-default, transparent);
   box-shadow: var(--enchase-card-shadow-default, none);
 }
 
 :where(.card[data-variant='elevated']) {
   background-color: var(--enchase-card-background-elevated, var(--enchase-color-surface-container-low));
+  --enchase-table-cell-background-sticky: var(--enchase-card-background-elevated, var(--enchase-color-surface-container-low));
   box-shadow: var(--enchase-card-shadow-elevated, var(--enchase-shadow-sm));
 }
 
 :where(.card[data-variant='outlined']) {
   background-color: var(--enchase-card-background-outlined, var(--enchase-color-surface));
+  --enchase-table-cell-background-sticky: var(--enchase-card-background-outlined, var(--enchase-color-surface));
   border: var(--enchase-border-width, 1px) solid var(--enchase-card-border-color-outlined, var(--enchase-color-border));
   box-shadow: var(--enchase-card-shadow-outlined, none);
 }
