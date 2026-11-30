@@ -45,6 +45,7 @@ const budgets = [
   { label: 'ColorModeProvider with material2', source: "export { ColorModeProvider } from 'enchase'\nexport { material2 } from 'enchase/styles/material2'\n", maxBytes: 75776, styles: ['material2'], density: true },
   { label: 'Board', source: "export { Board } from 'enchase/experimental/board'\n", maxBytes: 59392 },
   { label: 'EmptyState', source: "export { EmptyState } from 'enchase/experimental/empty-state'\n", maxBytes: 2560 }
+  { label: 'DateRangePicker', source: "export { DateRangePicker } from 'enchase/experimental/date-range-picker'\n", maxBytes: 53248 }
 ]
 
 const hookNames = `import { readFileSync } from 'node:fs'
