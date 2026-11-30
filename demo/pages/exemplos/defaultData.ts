@@ -1,3 +1,7 @@
+import signupStyles from './subcomponentes/SignupExample/styles.module.css?raw'
+import signupData from './subcomponentes/SignupExample/defaultData.ts?raw'
+import signupSource from './subcomponentes/SignupExample/index.tsx?raw'
+import SignupExample from './subcomponentes/SignupExample/index.tsx'
 import dashboardStyles from './subcomponentes/DashboardExample/styles.module.css?raw'
 import settingsStyles from './subcomponentes/SettingsExample/styles.module.css?raw'
 import dashboardData from './subcomponentes/DashboardExample/defaultData.ts?raw'
@@ -72,6 +76,20 @@ export const examples: Example[] = [
       { name: 'index.tsx', language: 'tsx', code: settingsSource },
       { name: 'defaultData.ts', language: 'tsx', code: settingsData },
       { name: 'styles.module.css', language: 'css', code: settingsStyles }
+    ]
+  },
+  {
+    id: 'cadastro',
+    label: 'Cadastro em etapas',
+    title: 'Cadastro em etapas',
+    summary: 'Um cadastro em três etapas: cada uma valida antes de avançar, o indicador deixa voltar às etapas já feitas, e os documentos entram por arrastar e soltar, com limite de tipo e de tamanho.',
+    address: 'atlas.app/cadastro',
+    components: ['Stepper', 'FileUpload', 'Input', 'Select', 'Alert', 'Button', 'Card', 'useToast'],
+    Screen: SignupExample,
+    files: [
+      { name: 'index.tsx', language: 'tsx', code: signupSource },
+      { name: 'defaultData.ts', language: 'tsx', code: signupData },
+      { name: 'styles.module.css', language: 'css', code: signupStyles }
     ]
   }
 ]

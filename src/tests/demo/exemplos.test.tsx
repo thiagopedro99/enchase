@@ -96,7 +96,7 @@ describe('Source of an example', () => {
       const sources = files.flatMap(({ code }) => [...textOf(code).matchAll(/from '([^']+)'/g)].map((match) => match[1] ?? ''))
 
       expect(
-        sources.filter((source) => !['enchase', 'enchase/icons', 'enchase/experimental/empty-state', 'enchase/experimental/date-range-picker', 'react'].includes(source) && !source.startsWith('./')),
+        sources.filter((source) => !['enchase', 'enchase/icons', 'enchase/experimental/empty-state', 'enchase/experimental/date-range-picker', 'enchase/experimental/file-upload', 'enchase/experimental/stepper', 'react'].includes(source) && !source.startsWith('./')),
         id
       ).toEqual([])
       expect(textOf(files.find(({ name }) => name === 'index.tsx')?.code)).toContain("from 'enchase'")
@@ -280,3 +280,55 @@ describe('Settings example', () => {
     expect(screen.queryByText('Conta de demonstração: nada foi excluído.')).not.toBeInTheDocument()
   })
 })
+
+describe('Signup example', () => {
+  const open = () => {
+    visit('/exemplos?exemplo=cadastro')
+    renderPage()
+
+    return screenOf('Cadastro em etapas')
+  }
+
+  const current = (signup: HTMLElement) => within(signup).getByRole('navigation', { name: 'Etapas do cadastro' }).querySelector('[aria-current="step"]')
+
+  it('checks each step before the next one, and takes the documents', async () => {
+    const user = userEvent.setup()
+    const signup = open()
+
+    await user.click(within(signup).getByRole('button', { name: 'Continuar' }))
+
+    expect(within(signup).getByRole('textbox', { name: /Nome da empresa/ })).toHaveAccessibleDescription(/Informe o nome da empresa/)
+    expect(current(signup)).toHaveTextContent('Empresa')
+
+    await user.type(within(signup).getByRole('textbox', { name: /Nome da empresa/ }), 'Orla Café')
+    await user.type(within(signup).getByRole('textbox', { name: /E-mail de contato/ }), 'financeiro@orlacafe.com')
+    await user.click(within(signup).getByRole('button', { name: 'Continuar' }))
+
+    expect(current(signup)).toHaveTextContent('Documentos')
+
+    await user.click(within(signup).getByRole('button', { name: 'Continuar' }))
+
+    expect(within(signup).getByText('Envie pelo menos um documento.')).toBeInTheDocument()
+
+    await user.upload(within(signup).getByLabelText(/Documentos da empresa/), new File(['contrato'], 'contrato.pdf', { type: 'application/pdf' }))
+    await user.click(within(signup).getByRole('button', { name: 'Continuar' }))
+
+    expect(current(signup)).toHaveTextContent('Revisão')
+    expect(within(signup).getByText('contrato.pdf')).toBeInTheDocument()
+    expect(within(signup).getByRole('button', { name: 'Concluir cadastro' })).toBeInTheDocument()
+  })
+
+  it('goes back to a finished step from the indicator and keeps what was typed', async () => {
+    const user = userEvent.setup()
+    const signup = open()
+
+    await user.type(within(signup).getByRole('textbox', { name: /Nome da empresa/ }), 'Orla Café')
+    await user.type(within(signup).getByRole('textbox', { name: /E-mail de contato/ }), 'financeiro@orlacafe.com')
+    await user.click(within(signup).getByRole('button', { name: 'Continuar' }))
+    await user.click(within(signup).getByRole('button', { name: /Empresa/ }))
+
+    expect(current(signup)).toHaveTextContent('Empresa')
+    expect(within(signup).getByRole('textbox', { name: /Nome da empresa/ })).toHaveValue('Orla Café')
+  })
+})
+

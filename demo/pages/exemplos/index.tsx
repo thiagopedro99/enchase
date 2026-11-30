@@ -23,7 +23,7 @@ const Exemplos = ({ look, onLookChange }: ExemplosProps) => {
           id="exemplos-title"
           eyebrow="Exemplos"
           title="Telas prontas para copiar"
-          lead="Quatro telas comuns de produto, montadas só com componentes da Enchase. Troque o estilo e veja a mesma tela em cada um: o código não muda."
+          lead="Cinco telas comuns de produto, montadas só com componentes da Enchase. Troque o estilo e veja a mesma tela em cada um: o código não muda."
         />
 
         <Container maxWidth="xl" className={styles.body}>
