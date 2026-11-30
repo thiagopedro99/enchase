@@ -18,7 +18,7 @@ const fromNode = (node: ReactNode, key: string): Line[] => {
   if (typeof node === 'string') return fromText(node)
   if (typeof node === 'number') return fromText(String(node))
   if (Array.isArray(node)) return node.reduce<Line[]>((lines, child, index) => append(lines, fromNode(child, `${key}-${index}`)), [[]])
-  if (!isValidElement<{ children?: ReactNode }>(node)) return [[]]
+  if (!isValidElement<{ children?: ReactNode | undefined }>(node)) return [[]]
   if (node.type === Fragment) return fromNode(node.props.children, key)
   if (typeof node.type !== 'string') return [[cloneElement(node, { key })]]
 
