@@ -22,6 +22,7 @@ import { Combobox } from '@components/common/Combobox/index.tsx'
 import { DatePicker } from '@components/common/DatePicker/index.tsx'
 import { DateRangePicker } from '@components/common/DateRangePicker/index.tsx'
 import { FileUpload } from '@components/common/FileUpload/index.tsx'
+import { Stepper } from '@components/common/Stepper/index.tsx'
 import { Skeleton } from '@components/common/Skeleton/index.tsx'
 import { Slider } from '@components/common/Slider/index.tsx'
 import { Textarea } from '@components/common/Textarea/index.tsx'
@@ -86,6 +87,8 @@ export const hydrationCases: HydrationCase[] = [
   { name: 'DateRangePicker that starts open', element: <DateRangePicker label="Trip" defaultOpen defaultValue={{ start: '2026-10-12', end: null }} error="Choose the end" /> },
   { name: 'FileUpload', element: <FileUpload label="Attachments" name="attachments" accept="image/*,.pdf" multiple required helperText="Images or PDF" /> },
   { name: 'FileUpload with a file, disabled and with an error', element: <FileUpload label="Attachments" disabled defaultValue={[new File(['abc'], 'notes.txt', { type: 'text/plain' })]} error="Choose a file" /> },
+  { name: 'Stepper', element: <Stepper ariaLabel="Checkout" defaultValue="shipping" steps={[{ value: 'cart', label: 'Cart', description: 'Review the items' }, { value: 'shipping', label: 'Shipping', optional: true }, { value: 'payment', label: 'Payment', error: true }, { value: 'done', label: 'Done', disabled: true }]} /> },
+  { name: 'Stepper that is interactive, not linear and vertical', element: <Stepper orientation="vertical" size="sm" linear={false} value="payment" onValueChange={noop} steps={[{ value: 'cart', label: 'Cart' }, { value: 'shipping', label: 'Shipping' }, { value: 'payment', label: 'Payment' }, { value: 'done', label: 'Done' }]} /> },
   {
     name: 'Fields with the label at the start of the control, the variants and the required mark',
     element: (
