@@ -284,6 +284,25 @@ describe('DateRangePicker label, required and error', () => {
     expect(screen.getByRole('group')).toHaveAttribute('data-invalid')
   })
 
+  it('says that the group is disabled only when it is disabled, and not for read-only, required or an error', () => {
+    const states = [
+      { props: { disabled: true }, disabled: true },
+      { props: { readOnly: true }, disabled: false },
+      { props: { required: true }, disabled: false },
+      { props: { error: 'Errado' }, disabled: false },
+      { props: {}, disabled: false }
+    ]
+
+    for (const { props, disabled } of states) {
+      const { unmount } = renderWithProviders(<DateRangePicker label="Período" {...props} />)
+
+      if (disabled) expect(screen.getByRole('group')).toHaveAttribute('aria-disabled', 'true')
+      else expect(screen.getByRole('group')).not.toHaveAttribute('aria-disabled')
+
+      unmount()
+    }
+  })
+
   it('draws the label in the placement that was asked for', () => {
     const { unmount } = renderWithProviders(<DateRangePicker label="Período" labelPlacement="floating" />)
 

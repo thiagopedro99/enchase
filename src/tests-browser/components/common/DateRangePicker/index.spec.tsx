@@ -9,6 +9,7 @@ import { ptBR } from '@locales/ptBR.ts'
 import { contrastRatio } from '@styles/theme/contrast.ts'
 import { parseComputedColor } from '../../../support/color.ts'
 import { unlessWebkit } from '../../../support/browserSkips.ts'
+import { accessibilityViolations } from '../../../support/axe.ts'
 import { renderInBrowser } from '../../../support/harness.tsx'
 import { onRoot, part, parts, style } from '../../../support/hookProbes.ts'
 import { setForcedColors } from '../../../support/media.ts'
@@ -241,6 +242,34 @@ describe('the field of the DateRangePicker in a real browser', () => {
     expect(toggle()).toBeDisabled()
     expect(getComputedStyle(toggle()).cursor).toBe('not-allowed')
     expect(getComputedStyle(first()).cursor).toBe('not-allowed')
+  })
+
+  it.each(['floating', 'stacked', 'start'] as const)('passes the contrast checks of axe, label included, when it is disabled in the light theme with the label %s', async (labelPlacement) => {
+    document.body.style.backgroundColor = 'var(--enchase-color-background)'
+    document.body.style.color = 'var(--enchase-color-text-primary)'
+    renderInBrowser(stage(<DateRangePicker label="Período" disabled defaultValue={october} labelPlacement={labelPlacement} />), 'never', 'light')
+    await waitForSettled(() => document.body)
+
+    expect(await accessibilityViolations(document.body)).toEqual([])
+    expect(part('date-range-picker')).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('keeps the label of a field that is read-only, required or with an error under the contrast checks of axe', async () => {
+    document.body.style.backgroundColor = 'var(--enchase-color-background)'
+    document.body.style.color = 'var(--enchase-color-text-primary)'
+    renderInBrowser(
+      <div style={{ display: 'grid', gap: 24, padding: 24, width: 400 }}>
+        <DateRangePicker label="Somente leitura" readOnly defaultValue={october} labelPlacement="stacked" />
+        <DateRangePicker label="Obrigatório" required labelPlacement="stacked" />
+        <DateRangePicker label="Com erro" error="Errado" labelPlacement="stacked" />
+      </div>,
+      'never',
+      'light'
+    )
+    await waitForSettled(() => document.body)
+
+    expect(document.querySelector('[aria-disabled]')).toBeNull()
+    expect(await accessibilityViolations(document.body)).toEqual([])
   })
 
   it('paints the fill behind the text, so that a filled variant does not cover the dates', () => {

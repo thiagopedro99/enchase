@@ -84,6 +84,7 @@ export const DateRangePicker = ({
       ...slot('date-range-picker'),
       className: styles.wrapper,
       role: 'group',
+      'aria-disabled': disabled ? true : undefined,
       'aria-labelledby': hasLabel ? labelId : undefined,
       'aria-label': hasLabel ? undefined : ariaLabel,
       'data-full-width': fullWidth ? '' : undefined,
