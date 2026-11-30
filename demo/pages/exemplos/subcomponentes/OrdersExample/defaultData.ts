@@ -1,3 +1,5 @@
+import type { TimelineItem } from 'enchase/experimental/timeline'
+
 export type Status = 'Pago' | 'Pendente' | 'Recusado' | 'Reembolsado'
 
 export interface Order {
@@ -35,3 +37,24 @@ export const orders: Order[] = [
   { id: 4809, customer: 'Granja Bela Vista', email: 'financeiro@granjabv.com', status: 'Pago', date: '2026-11-20', total: 1290 },
   { id: 4808, customer: 'Coletivo Norte', email: 'oi@coletivonorte.org', status: 'Reembolsado', date: '2026-11-19', total: 390 }
 ]
+
+const day = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'long', timeZone: 'UTC' })
+
+const outcomes: Record<Status, TimelineItem[]> = {
+  Pago: [
+    { value: 'pago', title: 'Pagamento aprovado', description: 'Cartão de crédito, em uma parcela.', tone: 'success' },
+    { value: 'nota', title: 'Nota fiscal emitida', description: 'Enviada para o e-mail do cliente.', tone: 'success', current: true }
+  ],
+  Pendente: [{ value: 'pendente', title: 'Aguardando o pagamento', description: 'O boleto vence em três dias.', tone: 'warning', current: true }],
+  Recusado: [{ value: 'recusado', title: 'Pagamento recusado', description: 'O banco emissor não autorizou a cobrança.', tone: 'error', current: true }],
+  Reembolsado: [
+    { value: 'pago', title: 'Pagamento aprovado', description: 'Cartão de crédito, em uma parcela.', tone: 'success' },
+    { value: 'reembolso', title: 'Reembolso concluído', description: 'O valor volta na próxima fatura do cliente.', current: true }
+  ]
+}
+
+export const historyOf = ({ date, status }: Order): TimelineItem[] => {
+  const time = day.format(new Date(date))
+
+  return [{ value: 'criado', title: 'Pedido criado', time }, ...outcomes[status].map((item) => ({ ...item, time }))]
+}

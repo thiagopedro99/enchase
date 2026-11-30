@@ -54,9 +54,9 @@ export const examples: Example[] = [
     id: 'tabela',
     label: 'Tabela com filtros',
     title: 'Tabela com filtros',
-    summary: 'Uma lista de pedidos com busca, filtro por situação e por período, ordenação pelas colunas, seleção de linhas, ações por linha, paginação e o estado de nenhum resultado.',
+    summary: 'Uma lista de pedidos com busca, filtro por situação e por período, ordenação pelas colunas, seleção de linhas, a linha que abre com o histórico do pedido, ações por linha, paginação e o estado de nenhum resultado. Na tela estreita, a coluna do pedido fica fixa enquanto o resto rola.',
     address: 'atlas.app/pedidos',
-    components: ['Input', 'Select', 'DateRangePicker', 'Table', 'Badge', 'Menu', 'Pagination', 'EmptyState', 'Button', 'useToast'],
+    components: ['Input', 'Select', 'DateRangePicker', 'Table', 'Timeline', 'Badge', 'Menu', 'Pagination', 'EmptyState', 'Button', 'useToast'],
     Screen: OrdersExample,
     files: [
       { name: 'index.tsx', language: 'tsx', code: ordersSource },

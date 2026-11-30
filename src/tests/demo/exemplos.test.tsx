@@ -98,7 +98,7 @@ describe('Source of an example', () => {
       const sources = files.flatMap(({ code }) => [...textOf(code).matchAll(/from '([^']+)'/g)].map((match) => match[1] ?? ''))
 
       expect(
-        sources.filter((source) => !['enchase', 'enchase/icons', 'enchase/experimental/empty-state', 'enchase/experimental/date-range-picker', 'enchase/experimental/file-upload', 'enchase/experimental/stepper', 'react'].includes(source) && !source.startsWith('./')),
+        sources.filter((source) => !['enchase', 'enchase/icons', 'enchase/experimental/empty-state', 'enchase/experimental/date-range-picker', 'enchase/experimental/file-upload', 'enchase/experimental/stepper', 'enchase/experimental/timeline', 'react'].includes(source) && !source.startsWith('./')),
         id
       ).toEqual([])
       expect(textOf(files.find(({ name }) => name === 'index.tsx')?.code)).toContain("from 'enchase'")
@@ -181,6 +181,22 @@ describe('Orders example', () => {
     expect(within(orders).getAllByRole('row')).toHaveLength(7)
     expect(firstOrder(orders)).toBe('#4821')
     expect(summary(orders)).toHaveTextContent('14 pedidos')
+  })
+
+  it('opens a row on the history of its order, named after the order, and closes it again', async () => {
+    const user = userEvent.setup()
+    const orders = open()
+
+    await user.click(within(orders).getByRole('button', { name: 'Mostrar detalhes #4817' }))
+
+    const history = within(orders).getByRole('list', { name: 'Histórico do pedido #4817' })
+
+    expect(within(history).getAllByRole('listitem').map((item) => item.querySelector('[data-slot="timeline-title"]')?.textContent)).toEqual(['Pedido criado', 'Pagamento recusado'])
+    expect(within(orders).getAllByRole('row')).toHaveLength(8)
+
+    await user.click(within(orders).getByRole('button', { name: 'Ocultar detalhes #4817' }))
+
+    expect(within(orders).queryByRole('list', { name: 'Histórico do pedido #4817' })).not.toBeInTheDocument()
   })
 
   it('filters by the search and by the status, and goes back to the first page', async () => {

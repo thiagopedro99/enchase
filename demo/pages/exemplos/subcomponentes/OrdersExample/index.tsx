@@ -1,10 +1,11 @@
 import { Badge, Button, Card, Input, Menu, Pagination, Select, Table, useToast } from 'enchase'
 import { DateRangePicker } from 'enchase/experimental/date-range-picker'
 import { EmptyState } from 'enchase/experimental/empty-state'
+import { Timeline } from 'enchase/experimental/timeline'
 import { ChevronDownIcon } from 'enchase/icons'
 import { useMemo, useState } from 'react'
 
-import { orders, pageSize, statusOptions } from './defaultData.ts'
+import { historyOf, orders, pageSize, statusOptions } from './defaultData.ts'
 import styles from './styles.module.css'
 
 import type { BadgeVariant, TableColumn, TableRowKey, TableSort } from 'enchase'
@@ -72,7 +73,7 @@ const OrdersExample = () => {
     })
 
   const columns: TableColumn<Order>[] = [
-    { key: 'id', header: 'Pedido', rowHeader: true, sortable: true, cell: ({ id }) => `#${id}` },
+    { key: 'id', header: 'Pedido', rowHeader: true, sortable: true, sticky: 'start', cell: ({ id }) => `#${id}` },
     {
       key: 'customer',
       header: 'Cliente',
@@ -95,7 +96,6 @@ const OrdersExample = () => {
           ariaLabel={`Ações do pedido #${id}`}
           placement="bottom-end"
           items={[
-            { id: 'ver', label: 'Ver detalhes', onSelect: () => toast.info(`Aqui abriria o pedido #${id}.`) },
             { id: 'nota', label: 'Baixar nota fiscal', onSelect: () => toast.info(`Aqui baixaria a nota do pedido #${id}.`) },
             { id: 'sep', separator: true },
             { id: 'reembolsar', label: 'Reembolsar', onSelect: () => toast.warning(`Reembolso do pedido #${id}: este exemplo não envia nada.`) }
@@ -114,7 +114,7 @@ const OrdersExample = () => {
     <div className={styles.page}>
       <div className={styles.heading}>
         <h2 className={styles.title}>Pedidos</h2>
-        <p className={styles.lead}>Busque, filtre, ordene pelas colunas e selecione linhas para agir em várias de uma vez.</p>
+        <p className={styles.lead}>Busque, filtre, ordene pelas colunas, abra uma linha para ver o histórico do pedido e selecione várias para agir de uma vez.</p>
       </div>
 
       <div className={styles.toolbar}>
@@ -152,6 +152,7 @@ const OrdersExample = () => {
           onSortChange={setSort}
           selectedKeys={selected}
           onSelectedKeysChange={setSelected}
+          renderExpandedRow={(order) => <Timeline ariaLabel={`Histórico do pedido #${order.id}`} size="sm" items={historyOf(order)} />}
           empty={
             <EmptyState
               size="sm"
