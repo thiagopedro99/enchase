@@ -306,7 +306,7 @@ const meta = {
       control: false
     },
     renderExpandedRow: {
-      description: 'Turns the rows into rows that expand: it returns the content of the detail row of a row, which opens right under it. Passing it adds a column after the selection one, with a button per row that reads `aria-expanded` and points to the detail row with `aria-controls`, and a header whose name is hidden from the eye. The detail is one `<tr>` with one `<td>` that spans every column, and it only exists in the DOM while it is open. It takes the width of the visible window of the table, not the scrollable width, so it stays in view when the table scrolls sideways. The detail row has no box and does not count in the selection, in the stripes or in the sort: it follows its row. The name of each button reads the row header, as the selection boxes do.',
+      description: 'Turns the rows into rows that expand: it returns the content of the detail row of a row, which opens right under it. Passing it adds a column after the selection one, with a button per row that reads `aria-expanded` and points to the detail row with `aria-controls`, and a header whose name is hidden from the eye. The detail is one `<tr>` with one `<td>` that spans every column, and it only exists in the DOM while it is open. It takes the width of the visible window of the table, not the scrollable width, so it stays in view when the table scrolls sideways. The detail row has no box and does not count in the selection, in the stripes or in the sort: it follows its row. The name of each button is its own hidden text ("Show details" or "Hide details") followed by the row header, joined by `aria-labelledby`, as in "Show details #1042"; without a row header column the name is the text alone.',
       control: false
     },
     expandedKeys: {
@@ -442,7 +442,7 @@ export const StickyColumns: Story = {
     controls: { disable: true },
     docs: {
       description: {
-        story: '`sticky: "start"` or `"end"` on a column keeps it against that edge while the table scrolls sideways, here the order and the customer at the start and the total at the end. The values are logical, so they mirror in right-to-left text. Only the columns of the run that begins at the first column (`start`) and of the run that ends at the last one (`end`) are fixed; a marked column anywhere else scrolls with the others. A line appears on the inner edge of each group only while there is content scrolled under it. The offsets are measured, so the columns can have any width. The box here is 36 rem wide and the table is held at 56 rem with `--enchase-table-element-min-width`, so scroll it sideways.'
+        story: '`sticky: "start"` or `"end"` on a column keeps it against that edge while the table scrolls sideways, here the order and the customer at the start and the total at the end. The values are logical, so they mirror in right-to-left text. Only the columns of the run that begins at the first column (`start`) and of the run that ends at the last one (`end`) are fixed; a marked column anywhere else scrolls with the others. A line appears on the inner edge of each group only while there is content scrolled under it. The fixed cells are painted with `--enchase-table-cell-background-sticky`, the page background by default, and inside a `Card` the Card sets it to its own background; on any other surface, such as the panel of a Modal, set the hook there. The offsets are measured, so the columns can have any width. The box here is 36 rem wide and the table is held at 56 rem with `--enchase-table-element-min-width`, so scroll it sideways.'
       }
     }
   },
@@ -482,7 +482,7 @@ export const ExpandableRows: Story = {
     controls: { disable: true },
     docs: {
       description: {
-        story: 'With `renderExpandedRow` every row gets a button in a new column. It opens a detail row right under the row, a single cell that spans every column, and it keeps the focus on the button. The name of the button says which row it opens. `isRowExpandable` leaves out the rows without detail: here the pending orders have no button. Without `expandedKeys` the table keeps the open rows itself, starting from `defaultExpandedKeys`.'
+        story: 'With `renderExpandedRow` every row gets a button in a new column. It opens a detail row right under the row, a single cell that spans every column, and it keeps the focus on the button. The name of the button says which row it opens, by reading the row header. `isRowExpandable` leaves out the rows without detail: here the pending orders have no button. Without `expandedKeys` the table keeps the open rows itself, starting from `defaultExpandedKeys`.'
       }
     }
   },
