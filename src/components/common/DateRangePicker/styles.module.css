@@ -1,0 +1,417 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:where(.wrapper) {
+  gap: var(--enchase-input-gap, var(--enchase-space-xs));
+  inline-size: auto;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+:where(.wrapper[data-full-width]) {
+  inline-size: 100%;
+}
+
+:where(.wrapper)::before {
+  content: '';
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--enchase-date-range-picker-min-width, calc(var(--enchase-input-min-width, 200px) * 1.5));
+  max-inline-size: 100%;
+  block-size: 0;
+  margin-block-end: calc(var(--enchase-input-gap, var(--enchase-space-xs)) * -1);
+  pointer-events: none;
+}
+
+.field {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  isolation: isolate;
+}
+
+:where(.field) {
+  min-inline-size: min(var(--enchase-date-range-picker-min-width, calc(var(--enchase-input-min-width, 200px) * 1.5)), 100%);
+  block-size: var(--enchase-input-height, 3.5rem);
+  border-radius: var(--enchase-date-range-picker-control-radius, var(--enchase-date-picker-control-radius, var(--enchase-radius-control)));
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--enchase-date-range-picker-control-radius, var(--enchase-date-picker-control-radius, var(--enchase-radius-control)));
+  background-color: var(--enchase-input-field-background, transparent);
+  pointer-events: none;
+}
+
+.anchor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.input {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  inline-size: 0;
+  min-inline-size: 0;
+  margin: 0;
+  font-family: inherit;
+  color: var(--enchase-input-field-color, var(--enchase-color-text-primary));
+  background-color: transparent;
+  border: none;
+}
+
+:where(.input) {
+  padding-block: 0;
+  padding-inline: 0;
+  font-size: var(--enchase-input-font-size, var(--enchase-font-size-base));
+}
+
+.input:focus {
+  outline: none;
+}
+
+.input[data-edge='start'] {
+  padding-inline-start: var(--enchase-input-padding-inline, var(--enchase-space-md));
+}
+
+.input[data-edge='end'] {
+  padding-inline-end: calc(var(--enchase-space-sm) * 2 + max(24px, var(--enchase-hit-size, 40px)));
+}
+
+.input:disabled {
+  color: var(--enchase-input-field-color-disabled, var(--enchase-color-text-disabled));
+  opacity: var(--enchase-input-opacity-disabled, 1);
+  cursor: not-allowed;
+}
+
+.separator {
+  flex: none;
+  align-self: center;
+  box-sizing: border-box;
+  margin: 0;
+  color: var(--enchase-date-range-picker-separator-color, var(--enchase-color-text-secondary));
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity var(--enchase-date-range-picker-duration, var(--enchase-date-picker-duration, var(--enchase-motion-duration-fast))) var(--enchase-date-range-picker-ease, var(--enchase-date-picker-ease, var(--enchase-motion-ease-out)));
+}
+
+:where(.separator) {
+  padding-inline: var(--enchase-date-range-picker-separator-gap, var(--enchase-space-xs));
+  font-size: var(--enchase-input-font-size, var(--enchase-font-size-base));
+}
+
+.field[data-has-label]:not([data-filled]) .separator {
+  opacity: 0;
+}
+
+.field[data-has-label]:not([data-filled]):focus-within .separator {
+  opacity: 1;
+}
+
+.input:disabled ~ .separator {
+  color: var(--enchase-input-field-color-disabled, var(--enchase-color-text-disabled));
+  opacity: var(--enchase-input-opacity-disabled, 1);
+}
+
+.label {
+  position: absolute;
+  inset-inline-start: var(--enchase-input-padding-inline, var(--enchase-space-md));
+  inset-block-start: 50%;
+  max-inline-size: calc(100% - var(--enchase-input-padding-inline, var(--enchase-space-md)) * 2);
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--enchase-font-size-base);
+  font-weight: var(--enchase-font-weight-regular);
+  color: var(--enchase-input-label-color, var(--enchase-color-text-secondary));
+  transform: translateY(-50%);
+  transform-origin: left top;
+  pointer-events: none;
+  transition:
+    transform var(--enchase-date-range-picker-duration, var(--enchase-date-picker-duration, var(--enchase-motion-duration-fast))) var(--enchase-date-range-picker-ease, var(--enchase-date-picker-ease, var(--enchase-motion-ease-out))),
+    color var(--enchase-date-range-picker-duration, var(--enchase-date-picker-duration, var(--enchase-motion-duration-fast))) var(--enchase-date-range-picker-ease, var(--enchase-date-picker-ease, var(--enchase-motion-ease-out)));
+}
+
+[dir='rtl'] .label {
+  transform-origin: right top;
+}
+
+.input:focus ~ .label,
+.field[data-filled] .label {
+  transform: translateY(calc(-50% - var(--enchase-input-height, 3.5rem) / 2)) scale(0.75);
+}
+
+.label[data-has-error] {
+  color: var(--enchase-input-label-color-error, var(--enchase-color-error));
+}
+
+.input:focus ~ .label {
+  color: var(--enchase-input-label-color-focus, var(--enchase-color-primary));
+}
+
+.input:focus ~ .label[data-has-error] {
+  color: var(--enchase-input-label-color-error-focus, var(--enchase-color-error));
+}
+
+.input:disabled ~ .label {
+  color: var(--enchase-input-label-color-disabled, var(--enchase-color-text-disabled));
+  opacity: var(--enchase-input-opacity-disabled, 1);
+}
+
+.outline {
+  position: absolute;
+  inset-block: -5px 0;
+  inset-inline: 0;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: var(--enchase-input-outline-padding-inline, var(--enchase-space-sm));
+  font: inherit;
+  text-align: start;
+  pointer-events: none;
+  border: var(--enchase-border-width, 1px) solid var(--enchase-input-outline-border-color, var(--enchase-color-border-strong));
+  border-radius: var(--enchase-date-range-picker-control-radius, var(--enchase-date-picker-control-radius, var(--enchase-radius-control)));
+  box-shadow: var(--enchase-input-outline-shadow, none);
+  transition: border-color var(--enchase-date-range-picker-duration, var(--enchase-date-picker-duration, var(--enchase-motion-duration-fast))) var(--enchase-date-range-picker-ease, var(--enchase-date-picker-ease, var(--enchase-motion-ease-out)));
+}
+
+.outline[data-has-error] {
+  border-color: var(--enchase-input-outline-border-color-error, var(--enchase-color-error));
+}
+
+.outline legend {
+  display: block;
+  inline-size: auto;
+  max-inline-size: 0.01px;
+  block-size: 11px;
+  padding: 0;
+  font-size: var(--enchase-font-size-xs);
+  visibility: hidden;
+  white-space: nowrap;
+  transition: max-inline-size var(--enchase-date-range-picker-duration, var(--enchase-date-picker-duration, var(--enchase-motion-duration-fast))) var(--enchase-date-range-picker-ease, var(--enchase-date-picker-ease, var(--enchase-motion-ease-out)));
+}
+
+.outline legend > span {
+  display: inline-block;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  visibility: visible;
+}
+
+.outline[data-has-label] legend > span {
+  padding-block: 0;
+  padding-inline: var(--enchase-space-sm);
+}
+
+.input:focus ~ .outline legend,
+.field[data-filled] .outline legend {
+  max-inline-size: 100%;
+}
+
+.field:focus-within .fill {
+  background-color: var(--enchase-input-field-background-focus, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wrapper:not([data-disabled]) .field:hover:not(:focus-within) .fill {
+    background-color: var(--enchase-input-field-background-hover, transparent);
+  }
+
+  .wrapper:not([data-disabled]) .field:hover:not(:focus-within) .outline {
+    border-color: var(--enchase-input-outline-border-color-hover, var(--enchase-color-text-primary));
+  }
+
+  .wrapper:not([data-disabled]) .field:hover:not(:focus-within) .outline[data-has-error] {
+    border-color: var(--enchase-input-outline-border-color-error-hover, var(--enchase-color-error));
+  }
+}
+
+.input:focus ~ .outline {
+  border-width: var(--enchase-border-width-strong, 2px);
+  border-color: var(--enchase-input-outline-border-color-focus, var(--enchase-color-primary));
+  box-shadow: var(--enchase-input-outline-shadow-focus, var(--enchase-input-outline-shadow, none));
+}
+
+.input:focus ~ .outline[data-has-error] {
+  border-color: var(--enchase-input-outline-border-color-error-focus, var(--enchase-color-error));
+}
+
+@media (forced-colors: active) {
+  .input:focus ~ .outline {
+    border-width: max(var(--enchase-border-width-strong, 2px), 2px);
+  }
+}
+
+.input:disabled ~ .fill {
+  background-color: var(--enchase-input-field-background-disabled, transparent);
+}
+
+.input:disabled ~ .outline {
+  border-color: var(--enchase-input-outline-border-color-disabled, color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-disabled-container, 0.12) * 100%), transparent));
+  opacity: var(--enchase-input-opacity-disabled, 1);
+}
+
+.error {
+  font-size: var(--enchase-date-range-picker-error-font-size, var(--enchase-date-picker-error-font-size, var(--enchase-font-size-xs)));
+  color: var(--enchase-input-error-color, var(--enchase-color-error));
+  font-weight: var(--enchase-date-range-picker-error-font-weight, var(--enchase-date-picker-error-font-weight, var(--enchase-font-weight-medium)));
+}
+
+.helper {
+  font-size: var(--enchase-date-range-picker-helper-font-size, var(--enchase-date-picker-helper-font-size, var(--enchase-font-size-xs)));
+  color: var(--enchase-input-helper-color, var(--enchase-color-text-secondary));
+}
+
+.required {
+  display: var(--enchase-input-required-display, inline);
+  margin-inline-start: var(--enchase-input-required-gap, 0.25rem);
+  color: var(--enchase-input-required-color, var(--enchase-color-error));
+}
+
+.required::after {
+  content: '*';
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .label {
+    transition-property: color;
+  }
+}
+
+@media (pointer: coarse) {
+  :where(.input) {
+    font-size: max(16px, var(--enchase-input-font-size, var(--enchase-font-size-base)));
+  }
+
+  :where(.separator) {
+    font-size: max(16px, var(--enchase-input-font-size, var(--enchase-font-size-base)));
+  }
+}
+
+.wrapper[data-label-placement='stacked'] > .label,
+.wrapper[data-label-placement='start'] > .label {
+  position: static;
+  inset: auto;
+  max-inline-size: 100%;
+  overflow: visible;
+  white-space: normal;
+  font-size: var(--enchase-input-label-font-size-stacked, var(--enchase-font-size-sm));
+  font-weight: var(--enchase-input-label-font-weight-stacked, var(--enchase-font-weight-medium));
+  line-height: var(--enchase-input-label-line-height-stacked, var(--enchase-line-height-snug, 1.4));
+  color: var(--enchase-input-label-color-stacked, var(--enchase-color-text-primary));
+  transform: none;
+  pointer-events: auto;
+}
+
+.wrapper[data-label-placement='stacked'] > .label[data-has-error],
+.wrapper[data-label-placement='start'] > .label[data-has-error] {
+  color: var(--enchase-input-label-color-stacked-error, var(--enchase-color-error));
+}
+
+.wrapper[data-label-placement='stacked'][data-disabled] > .label,
+.wrapper[data-label-placement='start'][data-disabled] > .label {
+  color: var(--enchase-input-label-color-stacked-disabled, var(--enchase-color-text-disabled));
+  opacity: var(--enchase-input-opacity-disabled, 1);
+}
+
+.wrapper[data-label-placement='start'] {
+  display: grid;
+  grid-template-columns: var(--enchase-input-label-width, 7.5rem) minmax(0, 1fr);
+  column-gap: calc(var(--enchase-input-gap, var(--enchase-space-xs)) * 2);
+  align-items: start;
+}
+
+.wrapper[data-label-placement='start']::before {
+  grid-area: 1 / 2;
+  margin-block-end: 0;
+}
+
+.wrapper[data-label-placement='start'] > .label {
+  grid-area: 1 / 1;
+  align-self: center;
+  text-align: end;
+}
+
+.wrapper[data-label-placement='start'] > .field {
+  grid-area: 1 / 2;
+  align-self: center;
+}
+
+.wrapper[data-label-placement='start'] > .error,
+.wrapper[data-label-placement='start'] > .helper {
+  grid-area: 2 / 2;
+}
+
+.wrapper[data-variant='filled'] .outline,
+.wrapper[data-variant='underlined'] .outline {
+  border-width: 0;
+  border-block-end-width: var(--enchase-border-width, 1px);
+  border-radius: 0;
+}
+
+.wrapper[data-variant='borderless'] .outline {
+  border-width: 0;
+}
+
+.wrapper[data-variant='filled'] .fill {
+  background-color: var(--enchase-input-field-background-filled, var(--enchase-color-surface-container));
+  border-start-start-radius: var(--enchase-date-range-picker-control-radius, var(--enchase-date-picker-control-radius, var(--enchase-radius-control)));
+  border-start-end-radius: var(--enchase-date-range-picker-control-radius, var(--enchase-date-picker-control-radius, var(--enchase-radius-control)));
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  transition: background-color var(--enchase-date-range-picker-duration, var(--enchase-date-picker-duration, var(--enchase-motion-duration-fast))) var(--enchase-date-range-picker-ease, var(--enchase-date-picker-ease, var(--enchase-motion-ease-out)));
+}
+
+.wrapper[data-variant='filled'] .field:focus-within .fill {
+  background-color: var(--enchase-input-field-background-filled-focus, var(--enchase-input-field-background-filled, var(--enchase-color-surface-container)));
+}
+
+.wrapper[data-variant='filled'] .input:disabled ~ .fill {
+  background-color: var(--enchase-input-field-background-filled-disabled, color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-disabled-container, 0.12) * 100%), transparent));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wrapper[data-variant='filled']:not([data-disabled]) .field:hover:not(:focus-within) .fill {
+    background-color: var(--enchase-input-field-background-filled-hover, var(--enchase-color-surface-container-high));
+  }
+}
+
+.wrapper[data-variant='filled'] .input:focus ~ .outline,
+.wrapper[data-variant='underlined'] .input:focus ~ .outline {
+  border-width: 0;
+  border-block-end-width: var(--enchase-border-width-strong, 2px);
+}
+
+.wrapper[data-variant='borderless'] .input:focus ~ .outline {
+  border-width: 0;
+}
+
+.wrapper[data-variant='borderless'] .input:focus {
+  outline: var(--enchase-focus-width, 2px) solid var(--enchase-focus-color, var(--enchase-color-primary));
+  outline-offset: var(--enchase-focus-offset, 2px);
+  scroll-margin: calc(var(--enchase-focus-width, 2px) + var(--enchase-focus-offset, 2px));
+}
+
+@media (forced-colors: active) {
+  .wrapper[data-variant='filled'] .input:focus ~ .outline,
+  .wrapper[data-variant='underlined'] .input:focus ~ .outline {
+    border-width: max(var(--enchase-border-width-strong, 2px), 2px);
+    border-block-start-width: 0;
+    border-inline-width: 0;
+  }
+}

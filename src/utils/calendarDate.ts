@@ -1,5 +1,7 @@
 export type CalendarDate = { year: number; month: number; day: number }
 
+export type DateRange = { start: string | null; end: string | null }
+
 const firstYear = 1
 
 const lastYear = 9999

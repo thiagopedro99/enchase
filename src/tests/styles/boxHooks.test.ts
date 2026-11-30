@@ -11,6 +11,7 @@ const notch = ['max-inline-size: 0.01px', 'block-size: 11px', 'padding-inline: v
 
 const fixed: Record<string, string[]> = {
   'common/DatePicker/styles.module.css': ['padding-inline-end: calc(var(--enchase-space-sm) * 2 + max(24px, var(--enchase-hit-size, 40px)))', ...notch],
+  'common/DateRangePicker/styles.module.css': ['padding-inline-end: calc(var(--enchase-space-sm) * 2 + max(24px, var(--enchase-hit-size, 40px)))', ...notch],
   'common/Combobox/styles.module.css': ['padding-inline-end: calc(max(24px, var(--enchase-hit-size, 40px)) + var(--enchase-space-sm) * 2)', ...notch],
   'common/Alert/styles.module.css': ['padding-block: calc((var(--alert-row-size) - 1.5em) / 2)'],
   'common/Input/styles.module.css': ['padding-inline-end: calc(var(--enchase-space-sm) * 2 + max(24px, var(--enchase-hit-size, 40px)))', ...notch],

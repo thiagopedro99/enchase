@@ -16,6 +16,8 @@ const prefixes: Record<string, string> = {
   'common/DatePicker/subcomponentes/Calendar/subcomponentes/CalendarGrid/styles.module.css': 'date-picker',
   'common/DatePicker/subcomponentes/Calendar/subcomponentes/CalendarHeader/styles.module.css': 'date-picker',
   'common/DatePicker/styles.module.css': 'date-picker',
+  'common/DateRangePicker/styles.module.css': 'date-range-picker',
+  'common/DateRangePicker/subcomponentes/DateRangePickerToggle/styles.module.css': 'date-range-picker',
   'common/DatePicker/subcomponentes/DatePickerToggle/styles.module.css': 'date-picker',
   'common/Drawer/styles.module.css': 'drawer',
   'common/Icon/swap.module.css': 'icon-swap',

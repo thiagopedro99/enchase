@@ -10,6 +10,7 @@ const fixed: Record<string, string[]> = {
   'common/Input/styles.module.css': ['font-size: var(--enchase-font-size-base)', 'font-weight: var(--enchase-font-weight-regular)', 'font-size: var(--enchase-font-size-xs)'],
   'common/Combobox/styles.module.css': ['font-size: var(--enchase-font-size-base)', 'font-weight: var(--enchase-font-weight-regular)', 'font-size: var(--enchase-font-size-xs)'],
   'common/DatePicker/styles.module.css': ['font-size: var(--enchase-font-size-base)', 'font-weight: var(--enchase-font-weight-regular)', 'font-size: var(--enchase-font-size-xs)'],
+  'common/DateRangePicker/styles.module.css': ['font-size: var(--enchase-font-size-base)', 'font-weight: var(--enchase-font-weight-regular)', 'font-size: var(--enchase-font-size-xs)'],
   'common/NumberInput/styles.module.css': ['font-size: var(--enchase-font-size-base)', 'font-weight: var(--enchase-font-weight-regular)', 'font-size: var(--enchase-font-size-xs)'],
   'common/Select/styles.module.css': ['font-size: var(--enchase-font-size-base)', 'font-weight: var(--enchase-font-weight-regular)', 'font-size: var(--enchase-font-size-xs)'],
   'common/Textarea/styles.module.css': ['font-size: var(--enchase-font-size-base)', 'font-weight: var(--enchase-font-weight-regular)', 'line-height: 1.5', 'font-size: var(--enchase-font-size-xs)']
@@ -73,9 +74,11 @@ describe('the typography and the shape of the components', () => {
       const shaped = /^var\((--enchase-(?:line-height|letter-spacing)-[a-z]+), ([^)]+)\)$/.exec(fallback)
       const based = /^var\((--enchase-[a-z0-9-]+-radius), (?:var\(--enchase-radius-[a-z0-9]+\)|0)\)$/.exec(fallback)
       const weighted = /^var\((--enchase-[a-z0-9-]+-font-weight), var\((--enchase-font-weight-[a-z0-9]+)\)\)$/.exec(fallback)
+      const reused = /^var\((--enchase-date-picker-[a-z0-9-]+), var\((--enchase-(?:font-size|font-weight|radius)-[a-z0-9]+)\)\)$/.exec(fallback)
 
       if (scale) return tokens[scale[1]] === undefined
       if (shaped) return tokens[shaped[1]] !== shaped[2]
+      if (reused) return name.replace('--enchase-date-range-picker-', '--enchase-date-picker-') !== reused[1] || tokens[reused[2]] === undefined
       if (based) return !name.startsWith(`${based[1]}-`)
       if (weighted) return !name.startsWith(`${weighted[1]}-`) || tokens[weighted[2]] === undefined
 
@@ -101,9 +104,9 @@ describe('the typography and the shape of the components', () => {
   })
 
   it('shares one hook between the field and its outline, so the border and the input keep the same corners', () => {
-    for (const name of ['Input', 'NumberInput', 'Select', 'Textarea', 'Combobox', 'DatePicker']) {
+    for (const name of ['Input', 'NumberInput', 'Select', 'Textarea', 'Combobox', 'DatePicker', 'DateRangePicker']) {
       const css = files.find(([file]) => file.startsWith(`common/${name}/`))?.[1] ?? ''
-      const radii = hookUses(css).filter((use) => /-(?:field|control)-radius$/.test(use.name))
+      const radii = hookUses(css).filter((use) => /-(?:field|control)-radius$/.test(use.name) && (name === 'DatePicker' || !use.name.startsWith('--enchase-date-picker-')))
 
       expect(radii.length, name).toBeGreaterThanOrEqual(2)
       expect(new Set(radii.map((use) => use.name)).size, name).toBe(1)
