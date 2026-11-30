@@ -39,10 +39,7 @@ export const useFileUpload = ({ value, defaultValue, onValueChange, accept, mult
   const rootRef = useRef<HTMLDivElement>(null)
   const depth = useRef(0)
   const focusPlan = useRef<FocusPlan | null>(null)
-  const filesRef = useRef(files)
   const restoreRef = useRef<() => void>(() => undefined)
-
-  filesRef.current = files
 
   const syncInput = (list: File[]) => {
     const input = inputRef.current
@@ -107,7 +104,7 @@ export const useFileUpload = ({ value, defaultValue, onValueChange, accept, mult
   restoreRef.current = () => {
     setFiles(defaultValue)
     setAnnouncement('')
-    setTimeout(() => syncInput(filesRef.current), 0)
+    refresh()
   }
 
   useEffect(() => {
@@ -115,7 +112,11 @@ export const useFileUpload = ({ value, defaultValue, onValueChange, accept, mult
 
     if (!(owner instanceof HTMLFormElement)) return undefined
 
-    const restore = () => restoreRef.current()
+    const restore = (event: Event) => {
+      setTimeout(() => {
+        if (!event.defaultPrevented) restoreRef.current()
+      }, 0)
+    }
 
     owner.addEventListener('reset', restore)
 
