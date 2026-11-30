@@ -120,7 +120,7 @@ const LanguagesDemo = () => {
           <FileUpload label="Files" multiple accept="image/*" defaultValue={[sampleFile('photo.png', 84_000, 'image/png')]} fullWidth />
         </UIProvider>
       </div>
-      <div style={noteStyle}>The language of the provider decides the texts of the field and how the sizes are written. Only English and pt-BR have texts of their own: for another language, give the `labels` prop, as the CustomLabels story does. With `dir: "rtl"` the field mirrors.</div>
+      <div style={noteStyle}>The language of the provider decides the texts of the field and how the sizes are written. Only English and pt-BR have texts of their own: for another language, give the labels prop, as the CustomLabels story does. With the direction set to rtl, as in ar, the field mirrors.</div>
     </div>
   )
 }

@@ -704,6 +704,7 @@ describe('the layout of the FileUpload in a real browser', () => {
     expect(rect(part('file-upload-item-size')).left).toBeLessThan(rect(part('file-upload-item-name')).left)
     expect(Math.abs(rect(part('file-upload-label')).right - wrapper.right)).toBeLessThanOrEqual(1)
     expect(getComputedStyle(part('file-upload-item-name')).direction).toBe('rtl')
+    expect(getComputedStyle(part('file-upload-item-size')).unicodeBidi).toBe('plaintext')
   })
 
   const forced = unlessWebkit('forcedColors') ? it : it.skip
