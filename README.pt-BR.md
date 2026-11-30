@@ -112,6 +112,7 @@ O `GlobalStyles` é opcional. Ele acrescenta uma folha pequena, em `@layer encha
 | `enchase/experimental/file-upload` | `FileUpload`, o campo para escolher arquivos, novo e ainda fora da API estável. Veja "Experimental". |
 | `enchase/experimental/stepper` | `Stepper`, o indicador de um processo em etapas, novo e ainda fora da API estável. Veja "Experimental". |
 | `enchase/experimental/timeline` | `Timeline`, a lista vertical de acontecimentos em ordem, nova e ainda fora da API estável. Veja "Experimental". |
+| `enchase/experimental/code-block` | `CodeBlock`, um bloco de código com barra, botão de copiar e rolagem, novo e ainda fora da API estável. Veja "Experimental". |
 | `enchase/styles.css` | CSS dos componentes. |
 | `enchase/styles.layer.css` | O mesmo CSS dentro de `@layer enchase`. |
 | `enchase/css/<nome>.css` | O CSS de um componente, cortado de `enchase/styles.css`. O `enchase/css/index.json` é o mapa: o arquivo de cada componente e os arquivos de que ele precisa. |
@@ -1126,6 +1127,22 @@ const items: TimelineItem[] = [
 ]
 
 export const HistoricoDoPedido = () => <Timeline ariaLabel="Histórico do pedido" layout="split" items={items} />
+```
+
+O `CodeBlock`, de `enchase/experimental/code-block`, é um bloco de código com barra, botão de copiar e rolagem. Ele não traz realçador de sintaxe: `code` é o texto que o botão copia e, sem `children`, o texto que aparece, e `children` é a mesma listagem já realçada por você, no lugar do texto puro. Spans com `data-token` igual a `keyword`, `string`, `comment`, `number`, `function`, `variable` ou `punctuation` pegam a cor dos ganchos `--enchase-code-block-token-<tipo>-color`, cujos padrões passam 4,5:1 sobre o bloco nos cinco estilos, claro e escuro. A barra tem o `label` (como o nome do arquivo), a `language` e o botão, e `showLineNumbers` acrescenta números que não entram na seleção, na cópia nem na leitura. É um `<figure>`; o `<pre>` é a região que rola e só recebe o foco do teclado enquanto rola, e `wrap` quebra as linhas longas em vez disso. O código corre sempre da esquerda para a direita, mesmo numa página com `dir="rtl"`, e a barra espelha. O botão copia com `navigator.clipboard`, diz "Código copiado" numa região viva e, se o navegador recusa, diz isso e não lança nada. Os textos saem em inglês e em português do `locale` do provider, e `labels` troca qualquer um. Como as outras, as props, os ganchos de CSS e os nomes de `data-slot` ainda podem mudar numa minor.
+
+```tsx
+import { CodeBlock } from 'enchase/experimental/code-block'
+
+const code = "const total = items.reduce((soma, item) => soma + item.preco, 0)"
+
+export const Total = () => (
+  <CodeBlock code={code} label="total.ts" language="TypeScript" showLineNumbers>
+    <span data-token="keyword">const</span> total <span data-token="punctuation">=</span> items.<span data-token="function">reduce</span>
+    <span data-token="punctuation">((</span>soma, item<span data-token="punctuation">)</span> <span data-token="keyword">=&gt;</span> soma <span data-token="punctuation">+</span> item.preco<span data-token="punctuation">,</span> <span data-token="number">0</span>
+    <span data-token="punctuation">)</span>
+  </CodeBlock>
+)
 ```
 
 ## Densidade

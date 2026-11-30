@@ -300,6 +300,22 @@ const items: TimelineItem[] = [
 export const OrderHistory = () => <Timeline ariaLabel="Order history" layout="split" items={items} />
 ```
 
+`CodeBlock`, from `enchase/experimental/code-block`, is a block of code with a bar, a copy button and scroll. It brings no syntax highlighter: `code` is the text that the button copies and, without `children`, the text that is shown, and `children` is the same listing already highlighted by you, in place of the plain text. Spans with `data-token` set to `keyword`, `string`, `comment`, `number`, `function`, `variable` or `punctuation` take their color from the hooks `--enchase-code-block-token-<kind>-color`, whose defaults pass 4.5:1 on the block in the five styles, light and dark. The bar has the `label` (such as a file name), the `language` and the button, and `showLineNumbers` adds numbers that are not selected, not copied and not read. It is a `<figure>`; the `<pre>` is the region that scrolls and takes the keyboard focus only while it scrolls, and `wrap` breaks the long lines instead. The code always runs from the left to the right, even in a page with `dir="rtl"`, while the bar mirrors. The button copies with `navigator.clipboard`, says "Code copied" in a live region and, if the browser refuses, says so and throws nothing. The texts come in English and Portuguese from the `locale` of the provider, and `labels` replaces them. Like the others, its props, its CSS hooks and its `data-slot` names may still change in a minor version.
+
+```tsx
+import { CodeBlock } from 'enchase/experimental/code-block'
+
+const code = "const total = items.reduce((sum, item) => sum + item.price, 0)"
+
+export const Total = () => (
+  <CodeBlock code={code} label="total.ts" language="TypeScript" showLineNumbers>
+    <span data-token="keyword">const</span> total <span data-token="punctuation">=</span> items.<span data-token="function">reduce</span>
+    <span data-token="punctuation">((</span>sum, item<span data-token="punctuation">)</span> <span data-token="keyword">=&gt;</span> sum <span data-token="punctuation">+</span> item.price<span data-token="punctuation">,</span> <span data-token="number">0</span>
+    <span data-token="punctuation">)</span>
+  </CodeBlock>
+)
+```
+
 ## Density
 
 `data-density="compact"` on `<html>` tightens the whole kit: shorter controls and bars, 32 px targets and a tighter space scale. It is plain CSS, with no prop and no API of its own.
@@ -344,6 +360,7 @@ The Storybook has a Density item in the toolbar and a System/Density page with t
 | `enchase/experimental/file-upload` | `FileUpload`, the field to choose files, new and not yet part of the stable API. See [Experimental](#experimental). |
 | `enchase/experimental/stepper` | `Stepper`, the indicator of a process in steps, new and not yet part of the stable API. See [Experimental](#experimental). |
 | `enchase/experimental/timeline` | `Timeline`, the vertical list of events in order, new and not yet part of the stable API. See [Experimental](#experimental). |
+| `enchase/experimental/code-block` | `CodeBlock`, a block of code with a bar, a copy button and scroll, new and not yet part of the stable API. See [Experimental](#experimental). |
 | `enchase/styles.css` | The CSS of the components. |
 | `enchase/styles.layer.css` | The same CSS inside `@layer enchase`. |
 | `enchase/css/<name>.css` | The CSS of one component, cut from `enchase/styles.css`. `enchase/css/index.json` is the map: the file of each component and the files it needs. |

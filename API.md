@@ -1768,6 +1768,55 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-checkbox-group-options-column-gap-horizontal` | `1.5rem` (`--enchase-space-lg`) | `column-gap` |
 | `--enchase-checkbox-group-options-gap` | `0.25rem` (`--enchase-space-xs`) | `gap` |
 
+### CodeBlock
+
+| Hook | Default | Property |
+| --- | --- | --- |
+| `--enchase-code-block-background` | `var(--enchase-color-surface-container-low)` | `background-color` |
+| `--enchase-code-block-border-color` | `var(--enchase-color-border)` | `border` |
+| `--enchase-code-block-line-number-margin-inline-end` | `1rem` (`--enchase-space-md`) | `--code-block-gutter`, `margin-inline-end` (also in CodeLines) |
+| `--enchase-code-block-max-height` | `none` | `max-block-size` |
+| `--enchase-code-block-pre-color` | `var(--enchase-color-text-primary)` | `color` |
+| `--enchase-code-block-pre-font-family` | `ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace` (`--enchase-font-mono`) | `font-family` |
+| `--enchase-code-block-pre-font-size` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` |
+| `--enchase-code-block-pre-line-height` | `1.6` (`--enchase-line-height-relaxed`) | `line-height` |
+| `--enchase-code-block-pre-padding-block` | `1rem` (`--enchase-space-md`) | `padding-block` |
+| `--enchase-code-block-pre-padding-inline` | `1rem` (`--enchase-space-md`) | `padding-inline` |
+| `--enchase-code-block-radius` | `0.75rem` (`--enchase-radius-lg`) | `border-radius` |
+| `--enchase-code-block-token-comment-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-code-block-token-function-color` | `var(--enchase-color-info)` | `color` |
+| `--enchase-code-block-token-keyword-color` | `var(--enchase-color-primary)` | `color` |
+| `--enchase-code-block-token-number-color` | `var(--enchase-color-warning)` | `color` |
+| `--enchase-code-block-token-punctuation-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-code-block-token-string-color` | `var(--enchase-color-success)` | `color` |
+| `--enchase-code-block-token-variable-color` | `var(--enchase-color-error)` | `color` |
+
+### CodeBlockHeader
+
+| Hook | Default | Property |
+| --- | --- | --- |
+| `--enchase-code-block-header-background` | `var(--enchase-color-surface-container)` | `background-color` |
+| `--enchase-code-block-header-border-color` | `var(--enchase-color-border)` | `border-block-end` |
+| `--enchase-code-block-header-gap` | `0.5rem` (`--enchase-space-sm`) | `gap` |
+| `--enchase-code-block-header-min-height` | `calc(max(24px, var(--enchase-hit-size, 40px)) + var(--enchase-space-xs) * 2 + var(--enchase-border-width, 1px))` | `min-block-size` |
+| `--enchase-code-block-header-padding-block` | `0.25rem` (`--enchase-space-xs`) | `padding-block` |
+| `--enchase-code-block-header-padding-inline` | `1rem` (`--enchase-space-md`) | `padding-inline` |
+| `--enchase-code-block-header-padding-inline-end` | `0.25rem` (`--enchase-space-xs`) | `padding-inline-end` |
+| `--enchase-code-block-label-color` | `var(--enchase-color-text-primary)` | `color` |
+| `--enchase-code-block-label-font-size` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` |
+| `--enchase-code-block-label-font-weight` | `500` (`--enchase-font-weight-medium`) | `font-weight` |
+| `--enchase-code-block-label-line-height` | `1.4` (`--enchase-line-height-snug`) | `line-height` |
+| `--enchase-code-block-language-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-code-block-language-font-family` | `ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace` (`--enchase-font-mono`) | `font-family` |
+| `--enchase-code-block-language-font-size` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` |
+| `--enchase-code-block-language-line-height` | `1.4` (`--enchase-line-height-snug`) | `line-height` |
+
+### CodeLines
+
+| Hook | Default | Property |
+| --- | --- | --- |
+| `--enchase-code-block-line-number-color` | `var(--enchase-color-text-secondary)` | `color` |
+
 ### Column
 
 | Hook | Default | Property |
@@ -1865,6 +1914,18 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | --- | --- | --- |
 | `--enchase-container-max` | `100%` | `max-inline-size` |
 | `--enchase-container-padding` | `1rem` (`--enchase-space-md`) | `padding-inline` |
+
+### CopyButton
+
+| Hook | Default | Property |
+| --- | --- | --- |
+| `--enchase-code-block-copy-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-code-block-copy-color-copied` | `var(--enchase-color-success)` | `color` |
+| `--enchase-code-block-copy-color-failed` | `var(--enchase-color-error)` | `color` |
+| `--enchase-code-block-copy-color-hover` | `var(--enchase-color-text-primary)` | `color` |
+| `--enchase-code-block-copy-radius` | `0.625rem` (`--enchase-radius-button`) | `border-radius` |
+| `--enchase-code-block-duration` | `150ms` (`--enchase-motion-duration-fast`) | `transition` |
+| `--enchase-code-block-ease` | `cubic-bezier(0.2, 0, 0, 1)` (`--enchase-motion-ease-out`) | `transition` |
 
 ### DatePicker
 
