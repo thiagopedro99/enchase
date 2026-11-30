@@ -175,6 +175,48 @@ describe('Stepper horizontal in a real browser', () => {
     expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth + 1)
   })
 
+  it('keeps every word whole at the exact width of the steps, with the room shared by the steps', () => {
+    const steps: StepperStep[] = [
+      { value: 'a', label: 'Upload the file' },
+      { value: 'b', label: 'Map the columns' },
+      { value: 'c', label: 'Fix the errors' },
+      { value: 'd', label: 'Confirm the import' },
+      { value: 'e', label: 'Done' }
+    ]
+
+    renderInBrowser(
+      <Box width={5 * 10 * rem()}>
+        <Stepper steps={steps} defaultValue="c" />
+      </Box>
+    )
+
+    for (const label of parts('stepper-label')) expect(label.scrollWidth, label.textContent ?? '').toBeLessThanOrEqual(label.clientWidth + 1)
+
+    noSidewaysScroll()
+  })
+
+  it('keeps long words whole at the exact width of the steps, in both sizes', () => {
+    const steps: StepperStep[] = [
+      { value: 'a', label: 'Informações pessoais', description: 'Nome e documento' },
+      { value: 'b', label: 'Endereço' },
+      { value: 'c', label: 'Pagamento', optional: true },
+      { value: 'd', label: 'Confirmação' }
+    ]
+
+    renderInBrowser(
+      <Box width={4 * 10 * rem()}>
+        <Stepper ariaLabel="Medium" steps={steps} defaultValue="b" />
+        <Stepper ariaLabel="Small" steps={steps} defaultValue="b" size="sm" />
+      </Box>
+    )
+
+    for (const label of parts('stepper-label')) expect(label.scrollWidth, label.textContent ?? '').toBeLessThanOrEqual(label.clientWidth + 1)
+
+    for (const description of parts('stepper-description')) expect(description.scrollWidth).toBeLessThanOrEqual(description.clientWidth + 1)
+
+    noSidewaysScroll()
+  })
+
   it('keeps a word that does not fit inside its box instead of sending the page sideways', () => {
     renderInBrowser(
       <Box width={430}>
@@ -205,6 +247,18 @@ describe('Stepper in a narrow container in a real browser', () => {
 
     for (const marker of parts('stepper-marker')) expect(rect(marker).width).toBeCloseTo(2 * rem(), 0)
 
+    noSidewaysScroll()
+  })
+
+  it.each(['sm', 'md'] as const)('keeps the longest word whole in the current label at 320 px, in the %s size', (size) => {
+    renderInBrowser(
+      <Box width={320}>
+        <Stepper steps={five} defaultValue="confirmation" size={size} />
+      </Box>
+    )
+    const label = part('stepper-label', 4)
+
+    expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth + 1)
     noSidewaysScroll()
   })
 
@@ -263,7 +317,7 @@ describe('Stepper in a narrow container in a real browser', () => {
   })
 
   it('switches at the width of the steps: collapsed just under it, expanded just over it', () => {
-    const step = 9 * rem()
+    const step = 10 * rem()
 
     renderInBrowser(
       <>
@@ -285,7 +339,7 @@ describe('Stepper in a narrow container in a real browser', () => {
 
   it('expands, and does not show the summary, at exactly the width of the steps', () => {
     renderInBrowser(
-      <Box width={4 * 9 * rem()}>
+      <Box width={4 * 10 * rem()}>
         <Stepper steps={four} defaultValue="profile" />
       </Box>
     )
@@ -310,7 +364,7 @@ describe('Stepper in a narrow container in a real browser', () => {
 
   it('follows the width of the container and not the one of the window, and comes back when it widens', async () => {
     const Resizable = () => {
-      const [width, setWidth] = useState(900)
+      const [width, setWidth] = useState(1000)
 
       return (
         <>
@@ -320,7 +374,7 @@ describe('Stepper in a narrow container in a real browser', () => {
           <Box width={width}>
             <Stepper steps={five} defaultValue="address" />
           </Box>
-          <button type="button" onClick={() => setWidth(900)}>
+          <button type="button" onClick={() => setWidth(1000)}>
             Wide
           </button>
         </>
@@ -649,7 +703,7 @@ describe('Stepper colors in a real browser', () => {
   it.each(builtInStyleEntries.flatMap(([name, style]) => (['light', 'dark'] as const).map((mode) => [name, mode, style] as const)))('keeps the text of every state at 4.5:1 on the %s style in the %s theme', async (_name, mode, style) => {
     paintBody()
     renderInBrowser(
-      <Box width={900}>
+      <Box width={1200}>
         <Stepper steps={allStates} defaultValue="d" />
       </Box>,
       'never',
@@ -685,7 +739,7 @@ describe('Stepper colors in a real browser', () => {
 
     renderInBrowser(
       <main>
-        <Box width={900}>
+        <Box width={1200}>
           <Stepper ariaLabel="Wide, interactive" steps={allStates} defaultValue="d" {...props} />
           <Stepper ariaLabel="Wide, small" steps={allStates} defaultValue="b" size="sm" />
         </Box>

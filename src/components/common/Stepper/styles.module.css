@@ -1,10 +1,11 @@
 .stepper {
-  --stepper-room: calc(100cqw - var(--stepper-count, 4) * var(--enchase-stepper-step-min-width, 9rem) + 0.1px);
+  --stepper-room: calc(100cqw - var(--stepper-count, 4) * var(--enchase-stepper-step-min-width, 10rem) + 0.1px);
   --stepper-text-size: clamp(1px, calc(var(--stepper-room) * 9999), 100cqw);
   --stepper-item-gap: clamp(0px, calc(var(--stepper-room) * 9999), var(--enchase-stepper-trigger-gap, var(--enchase-space-sm)));
   --stepper-text-clip: clamp(0px, calc(var(--stepper-room) * -9999), 100vmax);
   --stepper-summary-size: clamp(0px, calc(var(--stepper-room) * -9999), 100rem);
   --stepper-summary-gap: clamp(0px, calc(var(--stepper-room) * -9999), var(--enchase-stepper-summary-margin-block-start, var(--enchase-space-sm)));
+  --stepper-connector-min: clamp(0px, calc(var(--stepper-room) * 9999), var(--enchase-stepper-connector-min-width, var(--enchase-space-sm)));
   --stepper-connector-size: var(--enchase-stepper-connector-size, var(--enchase-border-width, 1px));
   --stepper-label-inset: max(0px, calc((var(--stepper-marker-size) - 1lh) / 2));
 

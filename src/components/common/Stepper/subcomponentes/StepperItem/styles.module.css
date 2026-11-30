@@ -7,12 +7,8 @@
 }
 
 [data-slot='stepper'][data-orientation='horizontal'] .step {
-  flex: 1 1 auto;
+  flex: 1 1 min-content;
   align-items: flex-start;
-}
-
-[data-slot='stepper'][data-orientation='horizontal'] .step:last-child {
-  flex-grow: 0;
 }
 
 [data-slot='stepper'][data-orientation='vertical'] .step {
@@ -276,7 +272,7 @@ button.item:active:not(:disabled)::after {
 
 [data-slot='stepper'][data-orientation='horizontal'] .connector {
   flex: 1 1 0;
-  min-inline-size: var(--enchase-stepper-connector-min-width, var(--enchase-space-sm));
+  min-inline-size: var(--stepper-connector-min);
   block-size: var(--stepper-connector-size);
   margin-block-start: calc(var(--enchase-stepper-trigger-padding-block, var(--enchase-space-xs)) + var(--stepper-marker-size) / 2 - var(--stepper-connector-size) / 2);
 }
