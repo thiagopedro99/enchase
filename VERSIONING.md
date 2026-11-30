@@ -64,6 +64,8 @@ A hook, a command or a component that was experimental is promoted when it has s
 
 `enchase/experimental/board` is experimental today, and it is a different kind from the aliases below: `Board` is a new component, not a deprecated path to something already stable. It is documented and tested like the rest of the library, but its props, its CSS hooks and its keyboard behavior may still change in a minor version, and the notes list every change. Promotion moves it into the main `enchase` entry point in a future release, once it has gone two minor versions in a row without a break; until then, `enchase/board` does not exist.
 
+`enchase/experimental/empty-state` is experimental today for the same reason: `EmptyState` is a new component, documented and tested like the rest of the library, but its props, its CSS hooks and its `data-slot` names may still change in a minor version, and the notes list every change. It moves into the main `enchase` entry point under the same rule as `Board`; until then, `enchase/empty-state` does not exist.
+
 0.20 promoted both, because 0.18 and 0.19 had the same signatures, the same interface, the same format and the same files:
 
 - The five hooks of [HEADLESS.md](HEADLESS.md) live in `enchase/headless/<name>`, and are part of the stable API. The old `enchase/experimental/<name>` paths are deprecated aliases of them: they keep working, the editor and `tsc` flag every import, and 1.0 removes them.

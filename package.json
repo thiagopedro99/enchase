@@ -130,6 +130,11 @@
       "import": "./dist-lib/experimental/board.js",
       "default": "./dist-lib/experimental/board.js"
     },
+    "./experimental/empty-state": {
+      "types": "./dist-lib/types/lib/experimental/empty-state.d.ts",
+      "import": "./dist-lib/experimental/empty-state.js",
+      "default": "./dist-lib/experimental/empty-state.js"
+    },
     "./styles/enchase": {
       "types": "./dist-lib/types/lib/styles/enchase.d.ts",
       "import": "./dist-lib/styles/enchase.js",
