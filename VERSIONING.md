@@ -72,6 +72,8 @@ A hook, a command or a component that was experimental is promoted when it has s
 
 `enchase/experimental/stepper` is experimental in the same way: `Stepper` is a new component, and its props, its CSS hooks (`--enchase-stepper-*`), its `data-slot` names and the rule that hides its labels in a narrow container (each step needs `--enchase-stepper-step-min-width`) may still change in a minor version, with every change in the notes. Promotion moves it into the main `enchase` entry point under the same rule as the `Board`; until then, `enchase/stepper` does not exist.
 
+`enchase/experimental/timeline` is experimental in the same way: `Timeline` is a new component, and its props, its CSS hooks (`--enchase-timeline-*`), its `data-slot` names and the width at which `layout="split"` turns into the stacked layout (30rem of the container) may still change in a minor version, with every change in the notes. It only presents events: it has no interaction, no state and no texts of its own. Promotion moves it into the main `enchase` entry point under the same rule as the `Board`; until then, `enchase/timeline` does not exist.
+
 0.20 promoted both, because 0.18 and 0.19 had the same signatures, the same interface, the same format and the same files:
 
 - The five hooks of [HEADLESS.md](HEADLESS.md) live in `enchase/headless/<name>`, and are part of the stable API. The old `enchase/experimental/<name>` paths are deprecated aliases of them: they keep working, the editor and `tsc` flag every import, and 1.0 removes them.

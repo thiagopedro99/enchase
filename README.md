@@ -285,6 +285,21 @@ export const CheckoutProgress = () => {
 }
 ```
 
+`Timeline`, from `enchase/experimental/timeline`, is a vertical list of events in order: the history of an order, a career, the activity of an account. Each item takes a `title` and, optionally, a `time`, a `description`, an `icon`, a `tone`, `current` and a free `content`. It has no interaction, no state and no animation: it is an `<ol>` with one `<li>` per item, nothing in it takes the focus, and the current item has `aria-current="true"`. The marker and the connector are decorative, and the tone only colors the marker, so the text always says everything. With `layout="split"` the time sits in a column before the rail, and in a container narrower than 30rem it becomes the stacked layout by itself, by a container query, with no script. Like the others, its props, its CSS hooks and its `data-slot` names may still change in a minor version.
+
+```tsx
+import { Timeline } from 'enchase/experimental/timeline'
+
+import type { TimelineItem } from 'enchase/experimental/timeline'
+
+const items: TimelineItem[] = [
+  { value: 'placed', title: 'Order placed', time: '9:41', description: 'We received your order.' },
+  { value: 'shipped', title: 'Shipped', time: '14:20', tone: 'success', current: true }
+]
+
+export const OrderHistory = () => <Timeline ariaLabel="Order history" layout="split" items={items} />
+```
+
 ## Density
 
 `data-density="compact"` on `<html>` tightens the whole kit: shorter controls and bars, 32 px targets and a tighter space scale. It is plain CSS, with no prop and no API of its own.
@@ -328,6 +343,7 @@ The Storybook has a Density item in the toolbar and a System/Density page with t
 | `enchase/experimental/date-range-picker` | `DateRangePicker`, new and not yet part of the stable API. See [Experimental](#experimental). |
 | `enchase/experimental/file-upload` | `FileUpload`, the field to choose files, new and not yet part of the stable API. See [Experimental](#experimental). |
 | `enchase/experimental/stepper` | `Stepper`, the indicator of a process in steps, new and not yet part of the stable API. See [Experimental](#experimental). |
+| `enchase/experimental/timeline` | `Timeline`, the vertical list of events in order, new and not yet part of the stable API. See [Experimental](#experimental). |
 | `enchase/styles.css` | The CSS of the components. |
 | `enchase/styles.layer.css` | The same CSS inside `@layer enchase`. |
 | `enchase/css/<name>.css` | The CSS of one component, cut from `enchase/styles.css`. `enchase/css/index.json` is the map: the file of each component and the files it needs. |

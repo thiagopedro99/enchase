@@ -2927,6 +2927,62 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-theme-toggle-icon-width` | `22px` | `inline-size` |
 | `--enchase-theme-toggle-radius` | `0.625rem` (`--enchase-radius-button`) | `border-radius` |
 
+### Timeline
+
+| Hook | Default | Property |
+| --- | --- | --- |
+| `--enchase-timeline-item-gap-md` | `1.5rem` (`--enchase-space-lg`) | `--timeline-item-gap` |
+| `--enchase-timeline-item-gap-sm` | `1rem` (`--enchase-space-md`) | `--timeline-item-gap` |
+| `--enchase-timeline-marker-size-md` | `1.5rem` | `--timeline-marker-size` |
+| `--enchase-timeline-marker-size-sm` | `1.25rem` | `--timeline-marker-size` |
+| `--enchase-timeline-width` | `100%` | `inline-size` |
+
+### TimelineEntry
+
+| Hook | Default | Property |
+| --- | --- | --- |
+| `--enchase-timeline-connector-background` | `var(--enchase-color-border-strong)` | `background-color` |
+| `--enchase-timeline-connector-gap` | `0.25rem` (`--enchase-space-xs`) | `--timeline-connector-gap` |
+| `--enchase-timeline-connector-size` | `1px` (`--enchase-border-width-strong`) | `--timeline-connector-size` |
+| `--enchase-timeline-content-margin-block-start` | `0.5rem` (`--enchase-space-sm`) | `margin-block-start` |
+| `--enchase-timeline-description-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-timeline-description-font-size-md` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` |
+| `--enchase-timeline-description-font-size-sm` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` |
+| `--enchase-timeline-description-line-height` | `1.5` (`--enchase-line-height-normal`) | `line-height` |
+| `--enchase-timeline-description-margin-block-start` | `0.25rem` (`--enchase-space-xs`) | `margin-block-start` |
+| `--enchase-timeline-item-column-gap` | `1rem` (`--enchase-space-md`) | `column-gap` |
+| `--enchase-timeline-marker-background` | `transparent` | `background-color` |
+| `--enchase-timeline-marker-background-current` | `var(--timeline-tone)` | `background-color` |
+| `--enchase-timeline-marker-border-width` | `1px` (`--enchase-border-width-strong`) | `border-width` |
+| `--enchase-timeline-marker-color-error` | `var(--enchase-color-error)` | `--timeline-tone` |
+| `--enchase-timeline-marker-color-error-current` | `var(--enchase-color-on-error)` | `--timeline-on-tone` |
+| `--enchase-timeline-marker-color-info` | `var(--enchase-color-info)` | `--timeline-tone` |
+| `--enchase-timeline-marker-color-info-current` | `var(--enchase-color-on-info)` | `--timeline-on-tone` |
+| `--enchase-timeline-marker-color-neutral` | `var(--enchase-color-text-secondary)` | `--timeline-tone` |
+| `--enchase-timeline-marker-color-neutral-current` | `var(--enchase-color-background)` | `--timeline-on-tone` |
+| `--enchase-timeline-marker-color-primary` | `var(--enchase-color-primary)` | `--timeline-tone` |
+| `--enchase-timeline-marker-color-primary-current` | `var(--enchase-color-on-primary)` | `--timeline-on-tone` |
+| `--enchase-timeline-marker-color-success` | `var(--enchase-color-success)` | `--timeline-tone` |
+| `--enchase-timeline-marker-color-success-current` | `var(--enchase-color-on-success)` | `--timeline-on-tone` |
+| `--enchase-timeline-marker-color-warning` | `var(--enchase-color-warning)` | `--timeline-tone` |
+| `--enchase-timeline-marker-color-warning-current` | `var(--enchase-color-on-warning)` | `--timeline-on-tone` |
+| `--enchase-timeline-marker-font-size` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` |
+| `--enchase-timeline-marker-font-weight` | `600` (`--enchase-font-weight-semibold`) | `font-weight` |
+| `--enchase-timeline-marker-line-height` | `1` (`--enchase-line-height-none`) | `line-height` |
+| `--enchase-timeline-marker-radius` | `9999px` (`--enchase-radius-full`) | `border-radius` |
+| `--enchase-timeline-time-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-timeline-time-font-size-md` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` |
+| `--enchase-timeline-time-font-size-sm` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` |
+| `--enchase-timeline-time-line-height` | `1.5` (`--enchase-line-height-normal`) | `line-height` |
+| `--enchase-timeline-time-margin-block-start` | `0` | `margin-block-start` |
+| `--enchase-timeline-time-width` | `8rem` | `grid-template-columns` |
+| `--enchase-timeline-title-color` | `var(--enchase-color-text-primary)` | `color` |
+| `--enchase-timeline-title-font-size-md` | `1rem` (`--enchase-font-size-base`) | `font-size` |
+| `--enchase-timeline-title-font-size-sm` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` |
+| `--enchase-timeline-title-font-weight` | `500` (`--enchase-font-weight-medium`) | `font-weight` |
+| `--enchase-timeline-title-font-weight-current` | `600` (`--enchase-font-weight-semibold`) | `font-weight` |
+| `--enchase-timeline-title-line-height` | `1.4` (`--enchase-line-height-snug`) | `line-height` |
+
 ### toast
 
 | Hook | Default | Property |

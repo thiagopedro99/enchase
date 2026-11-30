@@ -111,6 +111,7 @@ O `GlobalStyles` é opcional. Ele acrescenta uma folha pequena, em `@layer encha
 | `enchase/experimental/date-range-picker` | `DateRangePicker`, novo e ainda fora da API estável. Veja "Experimental". |
 | `enchase/experimental/file-upload` | `FileUpload`, o campo para escolher arquivos, novo e ainda fora da API estável. Veja "Experimental". |
 | `enchase/experimental/stepper` | `Stepper`, o indicador de um processo em etapas, novo e ainda fora da API estável. Veja "Experimental". |
+| `enchase/experimental/timeline` | `Timeline`, a lista vertical de acontecimentos em ordem, nova e ainda fora da API estável. Veja "Experimental". |
 | `enchase/styles.css` | CSS dos componentes. |
 | `enchase/styles.layer.css` | O mesmo CSS dentro de `@layer enchase`. |
 | `enchase/css/<nome>.css` | O CSS de um componente, cortado de `enchase/styles.css`. O `enchase/css/index.json` é o mapa: o arquivo de cada componente e os arquivos de que ele precisa. |
@@ -1110,6 +1111,21 @@ export const CheckoutProgress = () => {
 
   return <Stepper ariaLabel="Compra" steps={steps} value={step} onValueChange={setStep} />
 }
+```
+
+A `Timeline`, de `enchase/experimental/timeline`, é uma lista vertical de acontecimentos em ordem: o histórico de um pedido, uma trajetória profissional, a atividade de uma conta. Cada item leva um `title` e, se quiser, `time`, `description`, `icon`, `tone`, `current` e um `content` livre. Não tem interação, estado nem animação: é um `<ol>` com um `<li>` por item, nada nela recebe o foco, e o item `current` leva `aria-current="true"`. O marcador e o conector são decorativos, e o `tone` só colore o marcador, então o texto sempre diz tudo. Com `layout="split"` o tempo fica numa coluna antes do trilho e, num contêiner mais estreito que 30rem, ela vira o layout empilhado sozinha, por consulta de contêiner, sem script. Como as outras, as props, os ganchos de CSS e os nomes de `data-slot` ainda podem mudar numa minor.
+
+```tsx
+import { Timeline } from 'enchase/experimental/timeline'
+
+import type { TimelineItem } from 'enchase/experimental/timeline'
+
+const items: TimelineItem[] = [
+  { value: 'placed', title: 'Pedido feito', time: '9h41', description: 'Recebemos o seu pedido.' },
+  { value: 'shipped', title: 'Enviado', time: '14h20', tone: 'success', current: true }
+]
+
+export const HistoricoDoPedido = () => <Timeline ariaLabel="Histórico do pedido" layout="split" items={items} />
 ```
 
 ## Densidade
