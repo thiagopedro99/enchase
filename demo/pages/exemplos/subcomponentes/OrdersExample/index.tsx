@@ -1,4 +1,5 @@
 import { Badge, Button, Card, Input, Menu, Pagination, Select, Table, useToast } from 'enchase'
+import { EmptyState } from 'enchase/experimental/empty-state'
 import { ChevronDownIcon } from 'enchase/icons'
 import { useMemo, useState } from 'react'
 
@@ -142,13 +143,16 @@ const OrdersExample = () => {
           selectedKeys={selected}
           onSelectedKeysChange={setSelected}
           empty={
-            <span className={styles.empty}>
-              <span className={styles.emptyTitle}>Nenhum pedido com esses filtros</span>
-              <span>Mude a busca ou a situação para ver outros pedidos.</span>
-              <Button variant="outline" size="sm" onClick={clear}>
-                Limpar filtros
-              </Button>
-            </span>
+            <EmptyState
+              size="sm"
+              title="Nenhum pedido com esses filtros"
+              description="Mude a busca ou a situação para ver outros pedidos."
+              actions={
+                <Button variant="outline" size="sm" onClick={clear}>
+                  Limpar filtros
+                </Button>
+              }
+            />
           }
         />
       </Card>

@@ -75,21 +75,6 @@
   color: var(--enchase-color-text-secondary);
 }
 
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--enchase-space-sm);
-  padding-block: var(--enchase-space-xl);
-  text-align: center;
-  color: var(--enchase-color-text-secondary);
-}
-
-.emptyTitle {
-  font-weight: var(--enchase-font-weight-semibold);
-  color: var(--enchase-color-text-primary);
-}
-
 .pagination {
   align-self: center;
 }

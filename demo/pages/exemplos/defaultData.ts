@@ -52,7 +52,7 @@ export const examples: Example[] = [
     title: 'Tabela com filtros',
     summary: 'Uma lista de pedidos com busca, filtro por situação, ordenação pelas colunas, seleção de linhas, ações por linha, paginação e o estado de nenhum resultado.',
     address: 'atlas.app/pedidos',
-    components: ['Input', 'Select', 'Table', 'Badge', 'Menu', 'Pagination', 'Button', 'useToast'],
+    components: ['Input', 'Select', 'Table', 'Badge', 'Menu', 'Pagination', 'EmptyState', 'Button', 'useToast'],
     Screen: OrdersExample,
     files: [
       { name: 'index.tsx', language: 'tsx', code: ordersSource },
