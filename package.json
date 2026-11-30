@@ -140,6 +140,11 @@
       "import": "./dist-lib/experimental/date-range-picker.js",
       "default": "./dist-lib/experimental/date-range-picker.js"
     },
+    "./experimental/file-upload": {
+      "types": "./dist-lib/types/lib/experimental/file-upload.d.ts",
+      "import": "./dist-lib/experimental/file-upload.js",
+      "default": "./dist-lib/experimental/file-upload.js"
+    },
     "./styles/enchase": {
       "types": "./dist-lib/types/lib/styles/enchase.d.ts",
       "import": "./dist-lib/styles/enchase.js",
