@@ -2040,7 +2040,7 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-drawer-header-padding-block` | `var(--enchase-space-lg) 0` | `padding-block` |
 | `--enchase-drawer-header-padding-inline` | `1.5rem` (`--enchase-space-lg`) | `padding-inline` |
 | `--enchase-drawer-overlay-background` | `var(--enchase-color-overlay)` | `background-color` |
-| `--enchase-drawer-panel-background` | `var(--enchase-color-surface-container-high)` | `background-color` |
+| `--enchase-drawer-panel-background` | `var(--enchase-color-surface-container-high)` | `background-color`, `--enchase-table-cell-background-sticky` |
 | `--enchase-drawer-panel-border-color` | `transparent` | `border-inline-end`, `border-inline-start` |
 | `--enchase-drawer-panel-border-width` | `0px` | `border-inline-end`, `border-inline-start` |
 | `--enchase-drawer-panel-color` | `var(--enchase-color-text-primary)` | `color` |
@@ -2384,7 +2384,7 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-modal-header-padding-block` | `var(--enchase-space-lg) 0` | `padding-block` |
 | `--enchase-modal-header-padding-inline` | `1.5rem` (`--enchase-space-lg`) | `padding-inline` |
 | `--enchase-modal-overlay-background` | `var(--enchase-color-overlay)` | `background-color` |
-| `--enchase-modal-panel-background` | `var(--enchase-color-surface-container-high)` | `background-color` |
+| `--enchase-modal-panel-background` | `var(--enchase-color-surface-container-high)` | `background-color`, `--enchase-table-cell-background-sticky` |
 | `--enchase-modal-panel-border-color` | `transparent` | `border` |
 | `--enchase-modal-panel-border-width` | `0` | `border` |
 | `--enchase-modal-panel-max-width-lg` | `800px` | `max-inline-size` |
@@ -2503,7 +2503,7 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | Hook | Default | Property |
 | --- | --- | --- |
 | `--enchase-popover-arrow-size` | `10px` | `inline-size`, `block-size`, `inset-block-end`, `inset-block-start`, `right`, `left` |
-| `--enchase-popover-content-background` | `var(--enchase-color-surface-container-high)` | `background-color` (also in ListboxPopup) |
+| `--enchase-popover-content-background` | `var(--enchase-color-surface-container-high)` | `background-color`, `--enchase-table-cell-background-sticky` (also in ListboxPopup) |
 | `--enchase-popover-content-border-color` | `transparent` | `border` (also in ListboxPopup) |
 | `--enchase-popover-content-border-width` | `0px` | `border`, `--arrow-border` (also in ListboxPopup) |
 | `--enchase-popover-content-color` | `var(--enchase-color-text-primary)` | `color` (also in ListboxPopup) |
