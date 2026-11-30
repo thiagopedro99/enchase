@@ -14,7 +14,7 @@ import type { CalendarProps } from './types.ts'
 
 const isWeekday = (day: number | undefined): day is number => day !== undefined && Number.isInteger(day) && day >= 0 && day <= 6
 
-export const Calendar = ({ today, value, min, max, isDateDisabled, firstDayOfWeek: firstDayOverride, locale: localeOverride, autoFocus = defaultAutoFocus, onSelect }: CalendarProps) => {
+export const Calendar = ({ today, value, min, max, isDateDisabled, firstDayOfWeek: firstDayOverride, locale: localeOverride, autoFocus = defaultAutoFocus, dayProps, gridProps, onSelect }: CalendarProps) => {
   const { locale, labels } = useUIConfig()
   const titleId = useId()
   const tag = localeOverride || locale
@@ -44,6 +44,8 @@ export const Calendar = ({ today, value, min, max, isDateDisabled, firstDayOfWee
         format={format}
         labelledBy={titleId}
         gridRef={calendar.gridRef}
+        gridProps={gridProps}
+        dayProps={dayProps}
         isSelected={calendar.isSelected}
         isDisabled={calendar.isDisabled}
         onChoose={calendar.choose}

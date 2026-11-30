@@ -4,8 +4,9 @@ import styles from './styles.module.css'
 
 import type { CalendarGridProps } from './types.ts'
 
-export const CalendarGrid = ({ weeks, weekdays, focused, keyboard, today, format, labelledBy, gridRef, isSelected, isDisabled, onChoose, onKeyDown, onPointerDown }: CalendarGridProps) => (
+export const CalendarGrid = ({ weeks, weekdays, focused, keyboard, today, format, labelledBy, gridRef, gridProps, dayProps, isSelected, isDisabled, onChoose, onKeyDown, onPointerDown }: CalendarGridProps) => (
   <table
+    {...gridProps}
     ref={gridRef}
     role="grid"
     aria-labelledby={labelledBy}
@@ -41,6 +42,7 @@ export const CalendarGrid = ({ weeks, weekdays, focused, keyboard, today, format
               data-date={formatIsoDate(day)}
               data-outside={isSameMonth(day, focused) ? undefined : ''}
               onClick={() => onChoose(day)}
+              {...dayProps?.(formatIsoDate(day))}
               {...slot('date-picker', 'calendar-day')}
             >
               <span className={styles.number} {...slot('date-picker', 'calendar-day-number')}>
