@@ -150,7 +150,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A semantic data table, built from `columns` and `rows`: a `<table>` with a caption (`<caption>`), column headers (`scope="col"`), optional row headers and cells that accept any content through the `cell` function. It is generic: the row type flows from the `rows` to the columns. When the table is wider than the space available, the container scrolls horizontally and becomes a focusable region with the name of the table, for keyboard-only users. It does not order or paginate the data itself: with `sortable` columns, `sort` and `onSortChange` it draws the sort buttons and marks `aria-sort` while the app orders the `rows`, and for pages you use the `Pagination` next to it. `stickyHeader` keeps the header in view while the rows scroll, `loading` swaps the rows for placeholders, and `selectedKeys` adds a column of checkboxes, with a select all in the header, that the app keeps in state. It accepts a `ref`, which goes to the container, and the attributes of the `<div>`; `className` and `style` go to it as well.'
+          'A semantic data table, built from `columns` and `rows`: a `<table>` with a caption (`<caption>`), column headers (`scope="col"`), optional row headers and cells that accept any content through the `cell` function. It is generic: the row type flows from the `rows` to the columns. When the table is wider than the space available, the container scrolls horizontally and becomes a focusable region with the name of the table, for keyboard-only users. Before it scrolls, the table shrinks its columns to their content; `--enchase-table-element-min-width` sets a width that it never goes below. It does not order or paginate the data itself: with `sortable` columns, `sort` and `onSortChange` it draws the sort buttons and marks `aria-sort` while the app orders the `rows`, and for pages you use the `Pagination` next to it. `stickyHeader` keeps the header in view while the rows scroll, `loading` swaps the rows for placeholders, and `selectedKeys` adds a column of checkboxes, with a select all in the header, that the app keeps in state. It accepts a `ref`, which goes to the container, and the attributes of the `<div>`; `className` and `style` go to it as well.'
       }
     }
   },
@@ -262,6 +262,22 @@ export const Scrolls: Story = {
   args: { striped: true },
   render: (args) => (
     <div style={{ inlineSize: 'min(24rem, 100%)' }}>
+      <Table {...args} />
+    </div>
+  )
+}
+
+export const NarrowContainer: Story = {
+  args: { striped: true, columns: sortableColumns },
+  parameters: {
+    docs: {
+      description: {
+        story: 'In a narrow box the table shrinks its columns to their content before it starts to scroll, so the cells wrap onto several lines. A word of a sortable header is never broken in the middle, only between words. To stop the squeeze, set `--enchase-table-element-min-width` on the table or on a parent: the table keeps at least that width and the container scrolls from there. Here the box is 20 rem wide and the hook is 40 rem. Without the hook the layout is the one of the other stories.'
+      }
+    }
+  },
+  render: (args) => (
+    <div style={{ inlineSize: 'min(20rem, 100%)', '--enchase-table-element-min-width': '40rem' } as CSSProperties}>
       <Table {...args} />
     </div>
   )
