@@ -10,6 +10,41 @@ export const anchorOf = (version: string) => `v-${version.replace(/\./g, '-')}`
 
 export const releases: ReleaseNote[] = [
   {
+    version: '0.31.0',
+    previous: '0.30.0',
+    date: '30 de novembro de 2026',
+    shortDate: '30 nov',
+    title: 'Envio de arquivos e passo a passo',
+    summary: 'Mais dois componentes experimentais: o `FileUpload`, um campo para escolher arquivos com arrastar e soltar, e o `Stepper`, o indicador de um processo em etapas. Nada do que já existia mudou.',
+    behavior: false,
+    groups: [
+      {
+        kind: 'novo',
+        items: [
+          '`FileUpload`, em `enchase/experimental/file-upload`: área de soltar sobre o campo de arquivo nativo, limites de tipo, tamanho e quantidade, e a lista dos arquivos com botão de remover. Ele escolhe os arquivos; o envio é do seu app.',
+          '`Stepper`, em `enchase/experimental/stepper`: etapas concluídas, atual, a fazer e com erro, na horizontal ou na vertical. Com `onValueChange`, as etapas concluídas viram botões para voltar.',
+          'No `Stepper`, quando as etapas não cabem, ficam os marcadores, o rótulo da etapa atual e uma linha como "Etapa 2 de 4", sem rolagem lateral.',
+          'Página de Exemplos: uma quinta tela, o cadastro em etapas, usa os dois componentes.'
+        ]
+      }
+    ],
+    migration: {
+      text: 'Nada a mudar no que você já usa. Os dois componentes são experimentais: a API deles pode mudar numa versão minor, e as notas avisam.',
+      blocks: [
+        {
+          label: 'Envio de arquivos',
+          language: 'tsx',
+          code: "import { FileUpload } from 'enchase/experimental/file-upload'\n\n<FileUpload\n  label=\"Documentos\"\n  name=\"documentos\"\n  accept=\".pdf,.png,.jpg\"\n  maxSize={2_000_000}\n  multiple\n/>"
+        },
+        {
+          label: 'Passo a passo',
+          language: 'tsx',
+          code: "import { Stepper } from 'enchase/experimental/stepper'\n\nconst etapas = [\n  { value: 'empresa', label: 'Empresa' },\n  { value: 'documentos', label: 'Documentos' },\n  { value: 'revisao', label: 'Revisão' }\n]\n\n<Stepper ariaLabel=\"Etapas do cadastro\" steps={etapas} value={etapa} onValueChange={setEtapa} />"
+        }
+      ]
+    }
+  },
+  {
     version: '0.30.0',
     previous: '0.29.0',
     date: '30 de novembro de 2026',

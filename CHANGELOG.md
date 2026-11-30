@@ -1,5 +1,35 @@
 # Changelog
 
+## v0.31.0
+
+[compare changes](https://github.com/thiagopedro99/enchase/compare/v0.30.0...v0.31.0)
+
+### Enhancements
+
+- Add the FileUpload component ([0daec5c](https://github.com/thiagopedro99/enchase/commit/0daec5c))
+- Wire the experimental entry of the FileUpload ([a1fe43a](https://github.com/thiagopedro99/enchase/commit/a1fe43a))
+- Add Stepper component ([8fe7c4b](https://github.com/thiagopedro99/enchase/commit/8fe7c4b))
+- Wire Stepper's experimental public entry ([896aecb](https://github.com/thiagopedro99/enchase/commit/896aecb))
+
+### Fixes
+
+- Skip the FileUpload reset when the page cancels it ([54d5268](https://github.com/thiagopedro99/enchase/commit/54d5268))
+- Keep the size and the name of a FileUpload item in order in right-to-left text ([db0f9c9](https://github.com/thiagopedro99/enchase/commit/db0f9c9))
+- Keep the Stepper state text in the label and thicken its markers in forced colors ([d5dd46f](https://github.com/thiagopedro99/enchase/commit/d5dd46f))
+- Keep the Stepper labels visible at the exact width of its steps ([464a4ca](https://github.com/thiagopedro99/enchase/commit/464a4ca))
+- Share the Stepper row by content so no word is cut at the width of its steps ([24b3e13](https://github.com/thiagopedro99/enchase/commit/24b3e13))
+
+### Notes
+
+- No breaking change, and nothing that already existed changed. `npm run check:api` against 0.30.0 reports 29 keys of `exports` (two more, `./experimental/file-upload` and `./experimental/stepper`) and none removed, 14 stable entries with 1,134 lines of declarations and none removed, changed or widened, 1,451 `--enchase-*` names (106 more) and 339 `data-slot` names (24 more) with none removed, and the same 991 hooks in the 5 styles. `api-breaks.json` declares nothing.
+- A new component, `FileUpload`, in `enchase/experimental/file-upload`: a field to choose files, with a drop area over a native file input and the list of what was chosen. It sends nothing over the network: the upload is yours. Its value is a `File[]`, controlled or not, with `onValueChange`. `accept`, `maxSize` (bytes, for each file) and `maxFiles` refuse a file before it enters the value, for the files of the system dialog and for the dropped ones alike, and `onReject` receives each refusal with its reason, `type`, `size` or `count`. Without `multiple` a new choice replaces the file. A file that is already in the list is skipped.
+- The native input of the `FileUpload` is the real control: it is in the Tab order, takes its name from the `label`, opens the dialog with Enter and Space, and with a `name` it carries the files in a form, also after a file is dropped or removed. The list shows the name and the size of each file and a button to remove it, and removing moves the focus to the next button, or to the input when the list is empty. A live region says what entered, what left and what was refused. The texts come in English and in Portuguese, and `labels` takes any other language. `hideList` leaves the list to you.
+- A new component, `Stepper`, in `enchase/experimental/stepper`: the indicator of a process in steps, such as a sign up, a checkout or an import. It takes `steps`, each with a `value`, a `label` and, optionally, a `description`, `optional`, `error` and `disabled`, and the current `value`. The steps before the current one are complete, the ones after it are to come, and `error` marks a step with a problem. It does not draw the content of a step nor the buttons to go back and forth: those are yours.
+- The `Stepper` is read only until it gets `onValueChange`. With it, a complete step is a button that goes back to it, and with `linear={false}` the steps to come are buttons too; the current step is never one. It is a `nav` with an ordered list, the current step has `aria-current="step"`, and the state of each step is also said in text, not only by color or by an icon. `orientation` is `horizontal` or `vertical`, in two sizes. In a container too narrow for the steps, the horizontal one keeps the markers, the label of the current step and a line such as "Step 2 of 4", with no sideways scroll; how narrow depends on the number of steps and on the hook `--enchase-stepper-step-min-width`.
+- Both are experimental: the entries may change or go away in a minor version, as `VERSIONING.md` says, and the notes will list every change. They are not in the kit of `enchase eject`, which is the one of 0.30.0 apart from the version.
+- Weight: the package goes from 1,118 to 1,159 files and from 540.6 kB packed (540,576 bytes) to 560.5 kB (560,481 bytes). The 41 new files are the two components (17 of JavaScript and 19 declarations, with their entries), `dist-lib/css/file-upload.css` (11,340 bytes), `dist-lib/css/stepper.css` (13,697 bytes) and `docs/migration/0.31.md`. In what already existed in `dist-lib`, only `styles.css`, `styles.layer.css` and the map `css/index.json` differ from 0.30.0. `styles.css` goes from 344,336 to 369,371 bytes, with the css of the two components; an app that imports the css of each component pays only for what it uses. `theme.css` stays at 45,303 bytes. In `test:size`, minified: `FileUpload` 17,919 bytes (budget 18,432) and `Stepper` 11,954 (budget 12,288).
+- Checked: lint, `docs:api:check`, the build, the 6,493 jsdom tests, `build:lib`, `check:api` against 0.30.0, `pack:check` (publint and attw, with the 29 keys of `exports`), `test:consumer`, `test:eject` and `test:size` pass here on the release commit. On the commit before it, CI passed the package workflow, with `test:next`, and the whole browser suites in real Chromium, Firefox and WebKit; the accessibility audit of the stories, in the five styles and the two color modes, passed on the commit that brought the two components. Two test runs failed on the way, and neither was a defect of a component: a focus spec of the `FileUpload` had nowhere to tab to after the field, which Firefox answers by keeping the focus, and the example of the `FileUpload` in the README did not compile on its own.
+
 ## v0.30.0
 
 [compare changes](https://github.com/thiagopedro99/enchase/compare/v0.29.0...v0.30.0)
