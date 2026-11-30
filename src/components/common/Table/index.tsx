@@ -45,7 +45,6 @@ export const Table = forwardRef(function Table<Row>(
   const expansion = useExpandedRows(expandedKeys, defaultExpandedKeys, onExpandedKeysChange)
   const leadingCount = (selection ? 1 : 0) + (expandable ? 1 : 0)
   const sticky = stickyLayout(columns, leadingCount)
-  const expandSticky = sticky.leading(selection ? 1 : 0)
   const labelColumn = selection || expandable ? columns.find((column) => column.rowHeader) : undefined
   const rowHeaderId = (index: number) => `${tableId}-row-${index}`
 
@@ -80,6 +79,16 @@ export const Table = forwardRef(function Table<Row>(
       </td>
     )
 
+  const leading = (kind: 'select' | 'expand', head: boolean, content?: ReactNode) => {
+    const Tag = head ? 'th' : 'td'
+
+    return (
+      <Tag scope={head ? 'col' : undefined} className={classNames(head ? styles.header : styles.cell, styles[kind])} {...slot('table', head ? `${kind}-header` : kind)} {...stickyProps(sticky.leading(kind === 'select' || !selection ? 0 : 1))}>
+        {content}
+      </Tag>
+    )
+  }
+
   const header = (column: TableColumn<Row>, position: number) => {
     const direction = sort && sort.key === column.key ? sort.direction : undefined
 
@@ -112,16 +121,8 @@ export const Table = forwardRef(function Table<Row>(
 
         <thead {...slot('table', 'head')}>
           <tr>
-            {selection && (
-              <th scope="col" className={classNames(styles.header, styles.select)} {...slot('table', 'select-header')} {...stickyProps(sticky.leading(0))}>
-                <Checkbox aria-label={labels.selectAllRows} checked={selection.all} indeterminate={selection.some} disabled={busy || rows.length === 0} onChange={() => onSelectedKeysChange?.(selection.withAllToggled())} />
-              </th>
-            )}
-            {expandable && (
-              <th scope="col" className={classNames(styles.header, styles.expand)} {...slot('table', 'expand-header')} {...stickyProps(expandSticky)}>
-                <VisuallyHidden>{labels.rowDetails}</VisuallyHidden>
-              </th>
-            )}
+            {selection && leading('select', true, <Checkbox aria-label={labels.selectAllRows} checked={selection.all} indeterminate={selection.some} disabled={busy || rows.length === 0} onChange={() => onSelectedKeysChange?.(selection.withAllToggled())} />)}
+            {expandable && leading('expand', true, <VisuallyHidden>{labels.rowDetails}</VisuallyHidden>)}
             {columns.map(header)}
           </tr>
         </thead>
@@ -130,8 +131,8 @@ export const Table = forwardRef(function Table<Row>(
           {busy
             ? Array.from({ length: rows.length > 0 ? rows.length : defaultLoadingRows }, (_, index) => (
                 <tr key={`placeholder-${index}`} className={styles.row} data-placeholder="" data-stripe={expandable && index % 2 === 1 ? '' : undefined} aria-hidden="true" {...slot('table', 'row')}>
-                  {selection && <td className={classNames(styles.cell, styles.select)} {...slot('table', 'select')} {...stickyProps(sticky.leading(0))} />}
-                  {expandable && <td className={classNames(styles.cell, styles.expand)} {...slot('table', 'expand')} {...stickyProps(expandSticky)} />}
+                  {selection && leading('select', false)}
+                  {expandable && leading('expand', false)}
                   {columns.map((column, position) => (
                     <td key={column.key} className={styles.cell} data-align={column.align} {...slot('table', 'cell')} {...stickyProps(sticky.column(position))}>
                       <div className={styles.placeholder} {...slot('table', 'placeholder')}>
@@ -148,8 +149,10 @@ export const Table = forwardRef(function Table<Row>(
                 return (
                   <Fragment key={keys[index]}>
                     <tr className={styles.row} data-selected={selection?.isSelected(keys[index]) ? '' : undefined} data-expanded={open ? '' : undefined} data-stripe={expandable && index % 2 === 1 ? '' : undefined} {...slot('table', 'row')}>
-                      {selection && (
-                        <td className={classNames(styles.cell, styles.select)} {...slot('table', 'select')} {...stickyProps(sticky.leading(0))}>
+                      {selection &&
+                        leading(
+                          'select',
+                          false,
                           <Checkbox
                             id={`${tableId}-select-${index}`}
                             aria-label={labels.selectRow}
@@ -157,15 +160,13 @@ export const Table = forwardRef(function Table<Row>(
                             checked={selection.isSelected(keys[index])}
                             onChange={() => onSelectedKeysChange?.(selection.withRowToggled(keys[index]))}
                           />
-                        </td>
-                      )}
-                      {expandable && (
-                        <td className={classNames(styles.cell, styles.expand)} {...slot('table', 'expand')} {...stickyProps(expandSticky)}>
-                          {canExpand && (
-                            <ExpandToggle expanded={open} label={open ? labels.collapseRow : labels.expandRow} controls={open ? `${tableId}-detail-${index}` : undefined} labelledBy={labelColumn ? rowHeaderId(index) : undefined} onClick={() => expansion.toggle(keys[index])} />
-                          )}
-                        </td>
-                      )}
+                        )}
+                      {expandable &&
+                        leading(
+                          'expand',
+                          false,
+                          canExpand && <ExpandToggle expanded={open} label={open ? labels.collapseRow : labels.expandRow} controls={open ? `${tableId}-detail-${index}` : undefined} labelledBy={labelColumn ? rowHeaderId(index) : undefined} onClick={() => expansion.toggle(keys[index])} />
+                        )}
                       {columns.map((column, position) => cell(column, column.cell ? column.cell(row, index) : textOf(row, column), index, position))}
                     </tr>
                     {open && (
