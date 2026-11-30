@@ -18,16 +18,15 @@ const runLength = <Row>(columns: TableColumn<Row>[], side: StickySide) => {
 export const stickyLayout = <Row>(columns: TableColumn<Row>[], leadingCount: number) => {
   const startLength = runLength(columns, 'start')
   const endLength = runLength([...columns].reverse(), 'end')
-  const leading = startLength > 0
+  const firstEnd = columns.length - endLength
 
   return {
     any: startLength + endLength > 0,
-    leading: (position: number): StickyCell | undefined => (leading ? { side: 'start', index: position, edge: false } : undefined),
+    leading: (position: number): StickyCell | undefined => (startLength > 0 ? { side: 'start', index: position, edge: false } : undefined),
     column: (position: number): StickyCell | undefined => {
-      if (position < startLength) return { side: 'start', index: (leading ? leadingCount : 0) + position, edge: position === startLength - 1 }
-      if (position >= columns.length - endLength) return { side: 'end', index: columns.length - 1 - position, edge: position === columns.length - endLength }
+      if (position < startLength) return { side: 'start', index: leadingCount + position, edge: position === startLength - 1 }
 
-      return undefined
+      return position >= firstEnd ? { side: 'end', index: columns.length - 1 - position, edge: position === firstEnd } : undefined
     }
   }
 }
