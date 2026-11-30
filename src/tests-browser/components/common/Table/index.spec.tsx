@@ -4,12 +4,14 @@ import { page, userEvent } from 'vitest/browser'
 
 import { contrastRatio } from '@styles/theme/contrast.ts'
 import { Table } from '@components/common/Table/index.tsx'
+import { VisuallyHidden } from '@components/common/VisuallyHidden/index.tsx'
 import { renderInBrowser } from '../../../support/harness.tsx'
 import { setForcedColors } from '../../../support/media.ts'
 import { letGoOfTheMouse, pressMouse } from '../../../support/pointer.ts'
 import { frames } from '../../../support/settle.ts'
 import { unlessWebkit } from '../../../support/browserSkips.ts'
 
+import type { CSSProperties } from 'react'
 import type { TableColumn } from '@components/common/Table/types.ts'
 
 type Order = { id: string; customer: string; city: string; status: string; total: number }
@@ -339,6 +341,22 @@ const iconOf = (name: string) => rect(sortButton(name).querySelector('[data-slot
 
 const transparent = 'rgba(0, 0, 0, 0)'
 
+const brokenWords = (element: HTMLElement) => {
+  const node = element.firstChild as Text
+  const text = node.data
+
+  return [...text.matchAll(/\S+/g)]
+    .filter((match) => {
+      const range = document.createRange()
+
+      range.setStart(node, match.index)
+      range.setEnd(node, match.index + match[0].length)
+
+      return range.getClientRects().length > 1
+    })
+    .map((match) => match[0])
+}
+
 describe('Table sorting in a real browser', () => {
   it('fills the whole header cell with the button, so the padding around the label is clickable', async () => {
     const calls: unknown[] = []
@@ -445,7 +463,7 @@ describe('Table sorting in a real browser', () => {
     }
   })
 
-  it('wraps a very long header beside its indicator instead of pushing the table wide', () => {
+  it('keeps a very long header word whole, beside its indicator, and scrolls the box instead of the page', () => {
     const long = 'Benachrichtigungseinstellungsverwaltungsseite'
 
     renderInBrowser(
@@ -462,7 +480,9 @@ describe('Table sorting in a real browser', () => {
 
     expect(iconOf(long).width).toBeGreaterThan(8)
     expect(iconOf(long).height).toBeGreaterThan(8)
-    expect(labelOf(long).width).toBeLessThan(260)
+    expect(brokenWords(sortButton(long).querySelector('[data-slot="table-sort-label"]') as HTMLElement)).toEqual([])
+    expect(labelOf(long).width).toBeGreaterThan(260)
+    expect(part('table').scrollWidth).toBeGreaterThan(part('table').clientWidth)
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
   })
 })
@@ -912,5 +932,102 @@ describe('Table in forced colors', () => {
     probe.remove()
 
     await expect.poll(() => contrastRatio(getComputedStyle(sortButton('Cliente').querySelector('path') as SVGPathElement).fill, canvas)).toBeGreaterThanOrEqual(3)
+  })
+})
+
+describe('Table in a narrow container in a real browser', () => {
+  const actionColumn: TableColumn<Order> = { key: 'actions', header: <VisuallyHidden>Ações</VisuallyHidden>, cell: () => <button type="button">Abrir</button> }
+
+  const withActions = [...columns, actionColumn]
+
+  const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize)
+
+  it.each([
+    ['plain', {}],
+    ['sticky', { stickyHeader: true }],
+    ['selectable', { selectedKeys: [] as (string | number)[], onSelectedKeysChange: () => undefined }]
+  ] as const)('keeps a visually hidden header in the last column from widening the page (%s)', (_name, props) => {
+    renderInBrowser(
+      <div style={{ inlineSize: 320 }}>
+        <Table caption="Pedidos" columns={withActions} rows={orders} getRowKey={(row) => row.id} {...props} />
+      </div>
+    )
+
+    expect(part('table').scrollWidth).toBeGreaterThan(part('table').clientWidth)
+    expect(getComputedStyle(part('table')).position).toBe('relative')
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
+  })
+
+  it('does not set a minimum width without the hook, so the table keeps filling its box', () => {
+    renderInBrowser(
+      <div style={{ inlineSize: 900 }}>
+        <Table caption="Pedidos" columns={columns} rows={orders} />
+      </div>
+    )
+
+    expect(['auto', '0px']).toContain(getComputedStyle(part('table-element')).minWidth)
+    expect(rect(part('table-element')).width).toBeCloseTo(900 - 2, 0)
+    expect(part('table').scrollWidth).toBe(part('table').clientWidth)
+  })
+
+  it('does not shrink the table below --enchase-table-element-min-width, and the box scrolls instead of the page', () => {
+    renderInBrowser(
+      <div style={{ inlineSize: 320, '--enchase-table-element-min-width': '40rem' } as CSSProperties}>
+        <Table caption="Pedidos" columns={sortableColumns} rows={orders} />
+      </div>
+    )
+
+    expect(rect(part('table-element')).width).toBeCloseTo(40 * rem(), 0)
+    expect(rect(part('table')).width).toBeCloseTo(320, 0)
+    expect(part('table').scrollWidth).toBeGreaterThanOrEqual(40 * rem())
+    expect(part('table').getAttribute('tabindex')).toBe('0')
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
+  })
+
+  it('lets the hook sit on the table itself through a class of the caller', () => {
+    addStyle('.mine [data-slot="table-element"] { --enchase-table-element-min-width: 30rem; }')
+    renderInBrowser(
+      <div style={{ inlineSize: 320 }}>
+        <Table className="mine" caption="Pedidos" columns={columns} rows={orders} />
+      </div>
+    )
+
+    expect(rect(part('table-element')).width).toBeCloseTo(30 * rem(), 0)
+  })
+
+  it('keeps a one-word sortable header on one line, with and without the hook', () => {
+    for (const width of ['auto', '40rem']) {
+      const { unmount } = renderInBrowser(
+        <div style={{ inlineSize: 320, '--enchase-table-element-min-width': width } as CSSProperties}>
+          <Table caption="Pedidos" columns={sortableColumns} rows={orders} />
+        </div>
+      )
+
+      for (const label of parts('table-sort-label')) {
+        expect(brokenWords(label), `${label.textContent} with ${width}`).toEqual([])
+        expect(rect(label).height, `${label.textContent} with ${width}`).toBeLessThan(parseFloat(getComputedStyle(label).lineHeight) * 1.5)
+      }
+
+      unmount()
+    }
+  })
+
+  it('still wraps a header between its words', () => {
+    renderInBrowser(
+      <div style={{ inlineSize: 320 }}>
+        <Table
+          columns={[
+            { key: 'id', header: 'Data de entrega do pedido', sortable: true, width: '6rem' },
+            { key: 'customer', header: 'Cliente' },
+            { key: 'city', header: 'Cidade' }
+          ]}
+          rows={orders}
+        />
+      </div>
+    )
+    const label = parts('table-sort-label')[0]
+
+    expect(brokenWords(label)).toEqual([])
+    expect(rect(label).height).toBeGreaterThan(parseFloat(getComputedStyle(label).lineHeight) * 1.5)
   })
 })
