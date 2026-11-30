@@ -110,6 +110,7 @@ O `GlobalStyles` é opcional. Ele acrescenta uma folha pequena, em `@layer encha
 | `enchase/experimental/empty-state` | `EmptyState`, o bloco de "não há nada aqui", novo e ainda fora da API estável. Veja "Experimental". |
 | `enchase/experimental/date-range-picker` | `DateRangePicker`, novo e ainda fora da API estável. Veja "Experimental". |
 | `enchase/experimental/file-upload` | `FileUpload`, o campo para escolher arquivos, novo e ainda fora da API estável. Veja "Experimental". |
+| `enchase/experimental/stepper` | `Stepper`, o indicador de um processo em etapas, novo e ainda fora da API estável. Veja "Experimental". |
 | `enchase/styles.css` | CSS dos componentes. |
 | `enchase/styles.layer.css` | O mesmo CSS dentro de `@layer enchase`. |
 | `enchase/css/<nome>.css` | O CSS de um componente, cortado de `enchase/styles.css`. O `enchase/css/index.json` é o mapa: o arquivo de cada componente e os arquivos de que ele precisa. |
@@ -1088,6 +1089,25 @@ O `FileUpload`, de `enchase/experimental/file-upload`, é um campo para escolher
 import { FileUpload } from 'enchase/experimental/file-upload'
 
 <FileUpload label="Anexos" name="anexos" accept="image/*,.pdf" maxSize={2_000_000} multiple onReject={mostrarRecusas} />
+O `Stepper`, de `enchase/experimental/stepper`, é o indicador de um processo em etapas, como um cadastro, um checkout ou uma importação: mostra as etapas, qual é a atual, quais já passaram e quais ainda faltam. Ele não desenha o conteúdo de cada etapa nem os botões Voltar e Avançar, que são do app: o app guarda a etapa atual e a passa em `value`. As etapas antes dela são concluídas, e uma etapa com `error` fica marcada em qualquer posição. É um `<nav>` com uma lista ordenada, a etapa atual leva `aria-current="step"`, e o estado de cada etapa também é escrito em texto para leitores de tela, não só em cor e ícone. Ele é só leitura até receber `onValueChange`: aí as etapas concluídas viram botões que levam de volta a elas, na ordem natural do Tab, e `linear={false}` deixa escolher também as etapas a fazer. Em um contêiner estreito os rótulos das etapas que não são a atual somem, sem script, e o texto "Etapa 2 de 4" entra no lugar. Os textos vêm em inglês e em português pelo `locale` do provider, e `labels` os troca. Como os outros, as props, os ganchos de CSS e os nomes de `data-slot` dele ainda podem mudar em uma minor.
+
+```tsx
+'use client'
+
+import { useState } from 'react'
+import { Stepper } from 'enchase/experimental/stepper'
+
+const steps = [
+  { value: 'cart', label: 'Carrinho' },
+  { value: 'shipping', label: 'Entrega', description: 'Para onde vai' },
+  { value: 'payment', label: 'Pagamento', optional: true }
+]
+
+export const CheckoutProgress = () => {
+  const [step, setStep] = useState('shipping')
+
+  return <Stepper ariaLabel="Compra" steps={steps} value={step} onValueChange={setStep} />
+}
 ```
 
 ## Densidade

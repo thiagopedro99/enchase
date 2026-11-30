@@ -2699,6 +2699,76 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-table-sort-icon-opacity` | `0.4` | `opacity` |
 | `--enchase-table-sort-icon-width` | `1em` | `inline-size` |
 
+### Stepper
+
+| Hook | Default | Property |
+| --- | --- | --- |
+| `--enchase-stepper-connector-size` | `1px` (`--enchase-border-width`) | `--stepper-connector-size` |
+| `--enchase-stepper-marker-size-md` | `2rem` | `--stepper-marker-size` |
+| `--enchase-stepper-marker-size-sm` | `1.5rem` | `--stepper-marker-size` |
+| `--enchase-stepper-step-min-width` | `9rem` | `--stepper-room` |
+| `--enchase-stepper-summary-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-stepper-summary-font-size` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` |
+| `--enchase-stepper-summary-font-weight` | `500` (`--enchase-font-weight-medium`) | `font-weight` |
+| `--enchase-stepper-summary-line-height` | `1.4` (`--enchase-line-height-snug`) | `line-height` |
+| `--enchase-stepper-summary-margin-block-start` | `0.5rem` (`--enchase-space-sm`) | `--stepper-summary-gap` |
+| `--enchase-stepper-trigger-gap` | `0.5rem` (`--enchase-space-sm`) | `--stepper-item-gap`, `gap` (also in StepperItem) |
+| `--enchase-stepper-width` | `100%` | `inline-size` |
+
+### StepperItem
+
+| Hook | Default | Property |
+| --- | --- | --- |
+| `--enchase-stepper-connector-background` | `var(--enchase-color-border-strong)` | `background-color` |
+| `--enchase-stepper-connector-background-complete` | `var(--enchase-color-primary)` | `background-color` |
+| `--enchase-stepper-connector-gap` | `0.25rem` (`--enchase-space-xs`) | `inset-block-start`, `inset-block-end` |
+| `--enchase-stepper-connector-min-width` | `0.5rem` (`--enchase-space-sm`) | `min-inline-size` |
+| `--enchase-stepper-description-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-stepper-description-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
+| `--enchase-stepper-description-font-size-md` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` |
+| `--enchase-stepper-description-font-size-sm` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` |
+| `--enchase-stepper-description-line-height` | `1.5` (`--enchase-line-height-normal`) | `line-height` |
+| `--enchase-stepper-description-margin-block-start` | `0` | `margin-block-start` |
+| `--enchase-stepper-duration` | `150ms` (`--enchase-motion-duration-fast`) | `transition` |
+| `--enchase-stepper-ease` | `cubic-bezier(0.2, 0, 0, 1)` (`--enchase-motion-ease-out`) | `transition` |
+| `--enchase-stepper-label-color` | `var(--enchase-color-text-primary)` | `color` |
+| `--enchase-stepper-label-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
+| `--enchase-stepper-label-color-error` | `var(--enchase-color-error)` | `color` |
+| `--enchase-stepper-label-color-upcoming` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-stepper-label-font-size-md` | `1rem` (`--enchase-font-size-base`) | `font-size` |
+| `--enchase-stepper-label-font-size-sm` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` |
+| `--enchase-stepper-label-font-weight` | `500` (`--enchase-font-weight-medium`) | `font-weight` |
+| `--enchase-stepper-label-font-weight-current` | `600` (`--enchase-font-weight-semibold`) | `font-weight` |
+| `--enchase-stepper-label-line-height` | `1.4` (`--enchase-line-height-snug`) | `line-height` |
+| `--enchase-stepper-marker-background-complete` | `var(--enchase-color-primary-container)` | `background-color` |
+| `--enchase-stepper-marker-background-current` | `var(--enchase-color-primary)` | `background-color` |
+| `--enchase-stepper-marker-background-disabled` | `transparent` | `background-color` |
+| `--enchase-stepper-marker-background-error` | `var(--enchase-color-error-container)` | `background-color` |
+| `--enchase-stepper-marker-background-upcoming` | `transparent` | `background-color` |
+| `--enchase-stepper-marker-border-color-complete` | `var(--enchase-color-primary)` | `border-color` |
+| `--enchase-stepper-marker-border-color-current` | `var(--enchase-color-primary)` | `border-color` |
+| `--enchase-stepper-marker-border-color-disabled` | `var(--enchase-color-border)` | `border-color` |
+| `--enchase-stepper-marker-border-color-error` | `var(--enchase-color-error)` | `border-color` |
+| `--enchase-stepper-marker-border-color-upcoming` | `var(--enchase-color-border-strong)` | `border-color` |
+| `--enchase-stepper-marker-border-width` | `1px` (`--enchase-border-width`) | `border-width` |
+| `--enchase-stepper-marker-border-width-current` | `1px` (`--enchase-border-width-strong`) | `border-width` |
+| `--enchase-stepper-marker-color-complete` | `var(--enchase-color-primary)` | `color` |
+| `--enchase-stepper-marker-color-current` | `var(--enchase-color-on-primary)` | `color` |
+| `--enchase-stepper-marker-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
+| `--enchase-stepper-marker-color-error` | `var(--enchase-color-on-error-container)` | `color` |
+| `--enchase-stepper-marker-color-upcoming` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-stepper-marker-font-size-md` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` |
+| `--enchase-stepper-marker-font-size-sm` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` |
+| `--enchase-stepper-marker-font-weight` | `600` (`--enchase-font-weight-semibold`) | `font-weight` |
+| `--enchase-stepper-marker-line-height` | `1` (`--enchase-line-height-none`) | `line-height` |
+| `--enchase-stepper-marker-radius` | `9999px` (`--enchase-radius-full`) | `border-radius` |
+| `--enchase-stepper-optional-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-stepper-optional-font-weight` | `400` (`--enchase-font-weight-regular`) | `font-weight` |
+| `--enchase-stepper-step-padding-block-end` | `1rem` (`--enchase-space-md`) | `padding-block-end` |
+| `--enchase-stepper-trigger-padding-block` | `0.25rem` (`--enchase-space-xs`) | `padding-block`, `margin-block-start`, `inset-block-start`, `inset-block-end` |
+| `--enchase-stepper-trigger-padding-inline` | `0.25rem` (`--enchase-space-xs`) | `padding-inline`, `inset-inline-start` |
+| `--enchase-stepper-trigger-radius` | `0.625rem` (`--enchase-radius-button`) | `border-radius` |
+
 ### Switch
 
 | Hook | Default | Property |
