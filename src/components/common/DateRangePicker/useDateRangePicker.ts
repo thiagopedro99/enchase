@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 
-import { applyDate, normalizeRange, sameRange } from './rangeRule.ts'
+import { applyDate, applyTypedDate, normalizeRange, sameRange } from './rangeRule.ts'
 import { formatIsoDate, isWithin, parseIsoDate } from '@utils/calendarDate.ts'
 import { useControllableState } from '@hooks/useControllableState.ts'
 import { dateRangePickerLabelsFor } from './locales.ts'
@@ -101,7 +101,7 @@ export const useDateRangePicker = ({ value, defaultValue, onValueChange, min, ma
 
     const iso = formatIsoDate(parsed)
 
-    if (iso !== range[edge]) choose(iso)
+    if (iso !== range[edge]) commitRange(applyTypedDate(range, edge, iso))
   }
 
   const restore = () => {

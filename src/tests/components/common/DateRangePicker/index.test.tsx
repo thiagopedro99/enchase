@@ -467,8 +467,8 @@ describe('DateRangePicker in a form', () => {
     await user.clear(end())
     await user.type(end(), '25/10/2026')
     await user.tab()
-    expect(start()).toHaveValue('25/10/2026')
-    expect(end()).toHaveValue('')
+    expect(start()).toHaveValue('10/10/2026')
+    expect(end()).toHaveValue('25/10/2026')
 
     await user.click(screen.getByRole('button', { name: 'Limpar' }))
     expect(start()).toHaveValue('10/10/2026')
@@ -521,7 +521,7 @@ describe('DateRangePicker typing', () => {
     expect(end()).toHaveValue('')
   })
 
-  it('starts a new range with a typed date when the two dates are already chosen, whichever field it is typed in', async () => {
+  it('changes only the start when it is typed in the first field, and keeps the end while the new start is not after it', async () => {
     const user = userEvent.setup()
     const onValueChange = vi.fn()
 
@@ -531,8 +531,69 @@ describe('DateRangePicker typing', () => {
     await user.type(start(), '12/10/2026')
     await user.tab()
 
-    expect(onValueChange).toHaveBeenLastCalledWith({ start: '2026-10-12', end: null })
+    expect(onValueChange).toHaveBeenLastCalledWith({ start: '2026-10-12', end: '2026-10-20' })
     expect(start()).toHaveValue('12/10/2026')
+    expect(end()).toHaveValue('20/10/2026')
+
+    await user.clear(start())
+    await user.type(start(), '20/10/2026')
+    await user.tab()
+
+    expect(onValueChange).toHaveBeenLastCalledWith({ start: '2026-10-20', end: '2026-10-20' })
+  })
+
+  it('starts the range again from the first field when the date typed there is after the end', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+
+    renderWithProviders(<DateRangePicker label="Período" defaultValue={october} onValueChange={onValueChange} />)
+
+    await user.clear(start())
+    await user.type(start(), '25/10/2026')
+    await user.tab()
+
+    expect(onValueChange).toHaveBeenLastCalledWith({ start: '2026-10-25', end: null })
+    expect(start()).toHaveValue('25/10/2026')
+    expect(end()).toHaveValue('')
+  })
+
+  it('changes only the end when it is typed in the second field, and keeps the start', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+
+    renderWithProviders(<DateRangePicker label="Período" defaultValue={october} onValueChange={onValueChange} />)
+
+    await user.clear(end())
+    await user.type(end(), '25/10/2026')
+    await user.tab()
+
+    expect(onValueChange).toHaveBeenLastCalledWith({ start: '2026-10-10', end: '2026-10-25' })
+    expect(start()).toHaveValue('10/10/2026')
+    expect(end()).toHaveValue('25/10/2026')
+  })
+
+  it('starts the range again from the second field when the date typed there is before the start, and makes a lone end the start', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+
+    const { unmount } = renderWithProviders(<DateRangePicker label="Período" defaultValue={october} onValueChange={onValueChange} />)
+
+    await user.clear(end())
+    await user.type(end(), '05/10/2026')
+    await user.tab()
+
+    expect(onValueChange).toHaveBeenLastCalledWith({ start: '2026-10-05', end: null })
+    expect(start()).toHaveValue('05/10/2026')
+    expect(end()).toHaveValue('')
+    unmount()
+
+    renderWithProviders(<DateRangePicker label="Período" onValueChange={onValueChange} />)
+
+    await user.type(end(), '15/10/2026')
+    await user.tab()
+
+    expect(onValueChange).toHaveBeenLastCalledWith({ start: '2026-10-15', end: null })
+    expect(start()).toHaveValue('15/10/2026')
     expect(end()).toHaveValue('')
   })
 
@@ -602,7 +663,7 @@ describe('DateRangePicker typing', () => {
     await user.type(end(), '24/10/2026')
     await user.tab()
 
-    expect(onValueChange).toHaveBeenCalledWith({ start: '2026-10-24', end: null })
+    expect(onValueChange).toHaveBeenCalledWith({ start: '2026-10-10', end: '2026-10-24' })
   })
 
   it('does not report the date that the field already has, and writes it again the way the language does', async () => {
@@ -1212,7 +1273,7 @@ describe('DateRangePicker value', () => {
     await user.type(end(), '25/10/2026')
     await user.tab()
 
-    expect(onValueChange).toHaveBeenCalledWith({ start: '2026-10-25', end: null })
+    expect(onValueChange).toHaveBeenCalledWith({ start: '2026-10-10', end: '2026-10-25' })
     expect(start()).toHaveValue('10/10/2026')
     expect(end()).toHaveValue('20/10/2026')
   })

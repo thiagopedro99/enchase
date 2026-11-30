@@ -25,4 +25,10 @@ export const applyDate = (range: DateRange, date: string): DateRange => {
   return date >= range.start ? { start: range.start, end: date } : { start: date, end: null }
 }
 
+export const applyTypedDate = (range: DateRange, edge: 'start' | 'end', date: string): DateRange => {
+  if (edge === 'start') return range.end !== null && date > range.end ? { start: date, end: null } : { start: date, end: range.end }
+
+  return range.start === null || date < range.start ? { start: date, end: null } : { start: range.start, end: date }
+}
+
 export const sameRange = (first: DateRange, second: DateRange) => first.start === second.start && first.end === second.end
