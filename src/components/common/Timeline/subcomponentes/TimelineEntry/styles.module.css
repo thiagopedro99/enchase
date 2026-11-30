@@ -172,6 +172,7 @@
   grid-row: 4;
   box-sizing: border-box;
   min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 :where(.content) {
