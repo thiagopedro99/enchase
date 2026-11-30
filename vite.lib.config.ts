@@ -70,6 +70,7 @@ export default defineConfig({
         'experimental/file-upload': resolve(root, 'lib/experimental/file-upload.ts'),
         'experimental/stepper': resolve(root, 'lib/experimental/stepper.ts'),
         'experimental/timeline': resolve(root, 'lib/experimental/timeline.ts'),
+        'experimental/code-block': resolve(root, 'lib/experimental/code-block.ts'),
         'styles/enchase': resolve(root, 'lib/styles/enchase.ts'),
         'styles/material2': resolve(root, 'lib/styles/material2.ts'),
         'styles/material3': resolve(root, 'lib/styles/material3.ts'),

@@ -155,6 +155,11 @@
       "import": "./dist-lib/experimental/timeline.js",
       "default": "./dist-lib/experimental/timeline.js"
     },
+    "./experimental/code-block": {
+      "types": "./dist-lib/types/lib/experimental/code-block.d.ts",
+      "import": "./dist-lib/experimental/code-block.js",
+      "default": "./dist-lib/experimental/code-block.js"
+    },
     "./styles/enchase": {
       "types": "./dist-lib/types/lib/styles/enchase.d.ts",
       "import": "./dist-lib/styles/enchase.js",
