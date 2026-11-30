@@ -1,0 +1,66 @@
+.toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--enchase-table-expand-toggle-color, var(--enchase-color-text-secondary));
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--enchase-table-expand-toggle-radius, var(--enchase-radius-button));
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(.toggle) {
+  inline-size: var(--enchase-table-expand-toggle-size, max(24px, var(--enchase-hit-size, 40px)));
+  block-size: var(--enchase-table-expand-toggle-size, max(24px, var(--enchase-hit-size, 40px)));
+}
+
+.icon {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:where(.icon) {
+  inline-size: var(--enchase-table-expand-icon-size, 1.25rem);
+  block-size: var(--enchase-table-expand-icon-size, 1.25rem);
+}
+
+.toggle[aria-expanded='true'] .icon {
+  transform: rotate(90deg);
+}
+
+[dir='rtl'] .toggle[aria-expanded='false'] .icon {
+  transform: scaleX(-1);
+}
+
+.toggle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toggle:hover::after {
+    background-color: color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-hover, 0.08) * 100%), transparent);
+  }
+}
+
+.toggle:active::after {
+  background-color: color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-pressed, 0.1) * 100%), transparent);
+}
+
+.toggle:focus-visible {
+  outline: var(--enchase-focus-width, 2px) solid var(--enchase-focus-color, var(--enchase-color-primary));
+  outline-offset: var(--enchase-focus-offset-inset, -2px);
+}

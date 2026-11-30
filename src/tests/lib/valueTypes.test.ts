@@ -37,6 +37,7 @@ describe('the value types of the public entry', () => {
     expectTypeOf<SidebarSlot | undefined>().toEqualTypeOf<SidebarProps['header']>()
     expectTypeOf<SkeletonVariant>().toEqualTypeOf<Prop<SkeletonProps, 'variant'>>()
     expectTypeOf<TableRowKey>().toEqualTypeOf<Prop<TableProps<unknown>, 'selectedKeys'>[number]>()
+    expectTypeOf<TableRowKey>().toEqualTypeOf<Prop<TableProps<unknown>, 'expandedKeys'>[number]>()
     expectTypeOf<TableSortDirection>().toEqualTypeOf<TableSort['direction']>()
     expectTypeOf<TabsVariant>().toEqualTypeOf<Prop<TabsProps, 'variant'>>()
     expectTypeOf<TabsItem>().toEqualTypeOf<Prop<TabsProps, 'items'>[number]>()

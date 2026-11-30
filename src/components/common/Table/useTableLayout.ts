@@ -16,12 +16,12 @@ const sum = (widths: number[]) => widths.reduce((total, width) => total + width,
 
 const offsetsOf = (widths: number[]) => widths.map((_, index) => sum(widths.slice(0, index)))
 
-export const useTableLayout = (containerRef: RefObject<HTMLDivElement | null>, tableRef: RefObject<HTMLTableElement | null>, sticky: boolean, signature: string) => {
+export const useTableLayout = (containerRef: RefObject<HTMLDivElement | null>, tableRef: RefObject<HTMLTableElement | null>, sticky: boolean, detail: boolean, signature: string) => {
   useLayoutEffect(() => {
     const container = containerRef.current
     const table = tableRef.current
 
-    if (!container || !table || !sticky) return
+    if (!container || !table || (!sticky && !detail)) return
 
     const written = new Set<string>()
 
@@ -48,13 +48,18 @@ export const useTableLayout = (containerRef: RefObject<HTMLDivElement | null>, t
 
     const measure = () => {
       const cells = stickyCells()
+      const visible = container.clientWidth
       const startWidths = cells.filter((cell) => cell.dataset.sticky === 'start').map((cell) => cell.getBoundingClientRect().width)
       const endWidths = cells
         .filter((cell) => cell.dataset.sticky === 'end')
         .map((cell) => cell.getBoundingClientRect().width)
         .reverse()
 
-      scrolled()
+      if (sticky) scrolled()
+
+      if (detail) write('--table-visible-width', `${visible}px`)
+
+      if (!sticky) return
 
       offsetsOf(startWidths).forEach((offset, index) => write(`--table-sticky-start-${index}`, `${offset}px`))
       offsetsOf(endWidths).forEach((offset, index) => write(`--table-sticky-end-${index}`, `${offset}px`))
@@ -72,14 +77,19 @@ export const useTableLayout = (containerRef: RefObject<HTMLDivElement | null>, t
 
     measure()
 
-    container.addEventListener('scroll', scrolled, { passive: true })
-    container.addEventListener('focusin', reveal)
+    if (sticky) {
+      container.addEventListener('scroll', scrolled, { passive: true })
+      container.addEventListener('focusin', reveal)
+    }
 
     const resizes = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure)
 
     resizes?.observe(container)
-    resizes?.observe(table)
-    stickyCells().forEach((cell) => resizes?.observe(cell))
+
+    if (sticky) {
+      resizes?.observe(table)
+      stickyCells().forEach((cell) => resizes?.observe(cell))
+    }
 
     return () => {
       resizes?.disconnect()
@@ -89,5 +99,5 @@ export const useTableLayout = (containerRef: RefObject<HTMLDivElement | null>, t
       container.removeAttribute('data-scrolled-start')
       container.removeAttribute('data-scrolled-end')
     }
-  }, [containerRef, tableRef, sticky, signature])
+  }, [containerRef, tableRef, sticky, detail, signature])
 }

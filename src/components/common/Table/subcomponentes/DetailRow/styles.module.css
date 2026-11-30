@@ -1,0 +1,29 @@
+.cell {
+  box-sizing: border-box;
+  padding: 0;
+  text-align: start;
+  background-color: var(--enchase-table-detail-background, var(--enchase-color-surface-container-low));
+  border-block-end: var(--enchase-border-width, 1px) solid var(--enchase-table-cell-border-color, var(--enchase-color-border));
+}
+
+.detail:last-child > .cell {
+  border-block-end: 0;
+}
+
+.content {
+  position: sticky;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  inline-size: var(--table-visible-width, 100%);
+  max-inline-size: 100%;
+}
+
+:where(.content) {
+  padding-block: var(--enchase-table-detail-content-padding-block, var(--enchase-space-md));
+  padding-inline: var(--enchase-table-detail-content-padding-inline, var(--enchase-space-md));
+}
+
+:where([data-slot='table'][data-size='sm'] .content) {
+  padding-block: var(--enchase-table-detail-content-padding-block-sm, var(--enchase-space-sm));
+  padding-inline: var(--enchase-table-detail-content-padding-inline-sm, var(--enchase-space-sm));
+}

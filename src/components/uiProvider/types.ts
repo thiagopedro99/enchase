@@ -40,6 +40,9 @@ export type UILabels = {
   removeTag?: string | undefined
   selectRow?: string | undefined
   selectAllRows?: string | undefined
+  expandRow?: string | undefined
+  collapseRow?: string | undefined
+  rowDetails?: string | undefined
   noResults?: string | undefined
   showOptions?: string | undefined
   previousMonth?: string | undefined

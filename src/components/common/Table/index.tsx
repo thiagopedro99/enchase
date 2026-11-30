@@ -1,9 +1,12 @@
-import { forwardRef, useId, useMemo, useRef } from 'react'
+import { Fragment, forwardRef, useId, useMemo, useRef } from 'react'
 
 import { defaultBordered, defaultLoadingRows, defaultSize, defaultStickyHeader, defaultStriped } from './defaultData.ts'
+import { ExpandToggle } from './subcomponentes/ExpandToggle/index.tsx'
 import { SortIndicator } from './subcomponentes/SortIndicator/index.tsx'
+import { DetailRow } from './subcomponentes/DetailRow/index.tsx'
 import { rowKeysOf, rowSelection } from './rowSelection.ts'
 import { stickyLayout, stickyProps } from './stickyColumns.ts'
+import { useExpandedRows } from './useExpandedRows.ts'
 import { useTableLayout } from './useTableLayout.ts'
 import { VisuallyHidden } from '../VisuallyHidden/index.tsx'
 import { Checkbox } from '../Checkbox/index.tsx'
@@ -25,7 +28,7 @@ const textOf = <Row,>(row: Row, column: TableColumn<Row>) => {
 }
 
 export const Table = forwardRef(function Table<Row>(
-  { columns, rows, getRowKey, caption, ariaLabel, empty, size = defaultSize, striped = defaultStriped, bordered = defaultBordered, sort, onSortChange, stickyHeader = defaultStickyHeader, loading, selectedKeys, onSelectedKeysChange, ...props }: TableProps<Row>,
+  { columns, rows, getRowKey, caption, ariaLabel, empty, size = defaultSize, striped = defaultStriped, bordered = defaultBordered, sort, onSortChange, stickyHeader = defaultStickyHeader, loading, selectedKeys, onSelectedKeysChange, renderExpandedRow, expandedKeys, defaultExpandedKeys, onExpandedKeysChange, isRowExpandable, ...props }: TableProps<Row>,
   ref: ForwardedRef<HTMLDivElement>
 ) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -38,11 +41,15 @@ export const Table = forwardRef(function Table<Row>(
   const busy = loading === true
   const keys = rowKeysOf(rows, getRowKey)
   const selection = selectedKeys === undefined ? undefined : rowSelection(keys, selectedKeys)
-  const labelColumn = selection ? columns.find((column) => column.rowHeader) : undefined
+  const expandable = renderExpandedRow !== undefined
+  const expansion = useExpandedRows(expandedKeys, defaultExpandedKeys, onExpandedKeysChange)
+  const leadingCount = (selection ? 1 : 0) + (expandable ? 1 : 0)
+  const sticky = stickyLayout(columns, leadingCount)
+  const expandSticky = sticky.leading(selection ? 1 : 0)
+  const labelColumn = selection || expandable ? columns.find((column) => column.rowHeader) : undefined
   const rowHeaderId = (index: number) => `${tableId}-row-${index}`
-  const sticky = stickyLayout(columns, selection ? 1 : 0)
 
-  useTableLayout(containerRef, tableRef, sticky.any, columns.map((column) => column.sticky ?? '-').join(''))
+  useTableLayout(containerRef, tableRef, sticky.any, expandable, `${leadingCount}|${columns.map((column) => column.sticky ?? '-').join('')}`)
 
   const root = mergeProps(
     {
@@ -53,6 +60,7 @@ export const Table = forwardRef(function Table<Row>(
       'data-bordered': bordered ? '' : undefined,
       'data-sticky-header': stickyHeader ? '' : undefined,
       'data-loading': busy ? '' : undefined,
+      'data-expandable': expandable ? '' : undefined,
       'data-sticky-columns': sticky.any ? '' : undefined,
       tabIndex: overflowing ? 0 : undefined,
       role: overflowing && name ? 'region' : undefined,
@@ -109,6 +117,11 @@ export const Table = forwardRef(function Table<Row>(
                 <Checkbox aria-label={labels.selectAllRows} checked={selection.all} indeterminate={selection.some} disabled={busy || rows.length === 0} onChange={() => onSelectedKeysChange?.(selection.withAllToggled())} />
               </th>
             )}
+            {expandable && (
+              <th scope="col" className={classNames(styles.header, styles.expand)} {...slot('table', 'expand-header')} {...stickyProps(expandSticky)}>
+                <VisuallyHidden>{labels.rowDetails}</VisuallyHidden>
+              </th>
+            )}
             {columns.map(header)}
           </tr>
         </thead>
@@ -116,8 +129,9 @@ export const Table = forwardRef(function Table<Row>(
         <tbody {...slot('table', 'body')}>
           {busy
             ? Array.from({ length: rows.length > 0 ? rows.length : defaultLoadingRows }, (_, index) => (
-                <tr key={`placeholder-${index}`} className={styles.row} data-placeholder="" aria-hidden="true" {...slot('table', 'row')}>
+                <tr key={`placeholder-${index}`} className={styles.row} data-placeholder="" data-stripe={expandable && index % 2 === 1 ? '' : undefined} aria-hidden="true" {...slot('table', 'row')}>
                   {selection && <td className={classNames(styles.cell, styles.select)} {...slot('table', 'select')} {...stickyProps(sticky.leading(0))} />}
+                  {expandable && <td className={classNames(styles.cell, styles.expand)} {...slot('table', 'expand')} {...stickyProps(expandSticky)} />}
                   {columns.map((column, position) => (
                     <td key={column.key} className={styles.cell} data-align={column.align} {...slot('table', 'cell')} {...stickyProps(sticky.column(position))}>
                       <div className={styles.placeholder} {...slot('table', 'placeholder')}>
@@ -127,26 +141,52 @@ export const Table = forwardRef(function Table<Row>(
                   ))}
                 </tr>
               ))
-            : rows.map((row, index) => (
-                <tr key={keys[index]} className={styles.row} data-selected={selection?.isSelected(keys[index]) ? '' : undefined} {...slot('table', 'row')}>
-                  {selection && (
-                    <td className={classNames(styles.cell, styles.select)} {...slot('table', 'select')} {...stickyProps(sticky.leading(0))}>
-                      <Checkbox
-                        id={`${tableId}-select-${index}`}
-                        aria-label={labels.selectRow}
-                        aria-labelledby={labelColumn ? `${tableId}-select-${index} ${rowHeaderId(index)}` : undefined}
-                        checked={selection.isSelected(keys[index])}
-                        onChange={() => onSelectedKeysChange?.(selection.withRowToggled(keys[index]))}
-                      />
-                    </td>
-                  )}
-                  {columns.map((column, position) => cell(column, column.cell ? column.cell(row, index) : textOf(row, column), index, position))}
-                </tr>
-              ))}
+            : rows.map((row, index) => {
+                const canExpand = expandable && (isRowExpandable?.(row, index) ?? true)
+                const open = canExpand && expansion.isOpen(keys[index])
+
+                return (
+                  <Fragment key={keys[index]}>
+                    <tr className={styles.row} data-selected={selection?.isSelected(keys[index]) ? '' : undefined} data-expanded={open ? '' : undefined} data-stripe={expandable && index % 2 === 1 ? '' : undefined} {...slot('table', 'row')}>
+                      {selection && (
+                        <td className={classNames(styles.cell, styles.select)} {...slot('table', 'select')} {...stickyProps(sticky.leading(0))}>
+                          <Checkbox
+                            id={`${tableId}-select-${index}`}
+                            aria-label={labels.selectRow}
+                            aria-labelledby={labelColumn ? `${tableId}-select-${index} ${rowHeaderId(index)}` : undefined}
+                            checked={selection.isSelected(keys[index])}
+                            onChange={() => onSelectedKeysChange?.(selection.withRowToggled(keys[index]))}
+                          />
+                        </td>
+                      )}
+                      {expandable && (
+                        <td className={classNames(styles.cell, styles.expand)} {...slot('table', 'expand')} {...stickyProps(expandSticky)}>
+                          {canExpand && (
+                            <ExpandToggle
+                              id={`${tableId}-expand-${index}`}
+                              expanded={open}
+                              controls={open ? `${tableId}-detail-${index}` : undefined}
+                              aria-label={open ? labels.collapseRow : labels.expandRow}
+                              aria-labelledby={labelColumn ? `${tableId}-expand-${index} ${rowHeaderId(index)}` : undefined}
+                              onClick={() => expansion.toggle(keys[index])}
+                            />
+                          )}
+                        </td>
+                      )}
+                      {columns.map((column, position) => cell(column, column.cell ? column.cell(row, index) : textOf(row, column), index, position))}
+                    </tr>
+                    {open && (
+                      <DetailRow id={`${tableId}-detail-${index}`} colSpan={leadingCount + columns.length}>
+                        {renderExpandedRow?.(row, index)}
+                      </DetailRow>
+                    )}
+                  </Fragment>
+                )
+              })}
 
           {!busy && rows.length === 0 && empty !== undefined && (
             <tr className={styles.row} {...slot('table', 'row')}>
-              <td colSpan={Math.max(columns.length, 1) + (selection ? 1 : 0)} className={styles.empty} {...slot('table', 'empty')}>
+              <td colSpan={Math.max(columns.length, 1) + leadingCount} className={styles.empty} {...slot('table', 'empty')}>
                 {empty}
               </td>
             </tr>

@@ -36,4 +36,9 @@ export interface TableProps<Row> extends Omit<HTMLAttributes<HTMLDivElement>, 'c
   loading?: boolean | undefined
   selectedKeys?: TableRowKey[] | undefined
   onSelectedKeysChange?: ((keys: TableRowKey[]) => void) | undefined
+  renderExpandedRow?: ((row: Row, index: number) => ReactNode) | undefined
+  expandedKeys?: TableRowKey[] | undefined
+  defaultExpandedKeys?: TableRowKey[] | undefined
+  onExpandedKeysChange?: ((keys: TableRowKey[]) => void) | undefined
+  isRowExpandable?: ((row: Row, index: number) => boolean) | undefined
 }
