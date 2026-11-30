@@ -1,4 +1,5 @@
 import { Badge, Button, Card, Input, Menu, Pagination, Select, Table, useToast } from 'enchase'
+import { DateRangePicker } from 'enchase/experimental/date-range-picker'
 import { EmptyState } from 'enchase/experimental/empty-state'
 import { ChevronDownIcon } from 'enchase/icons'
 import { useMemo, useState } from 'react'
@@ -6,10 +7,11 @@ import { useMemo, useState } from 'react'
 import { orders, pageSize, statusOptions } from './defaultData.ts'
 import styles from './styles.module.css'
 
-import type { BadgeProps, TableColumn, TableSort } from 'enchase'
+import type { BadgeVariant, TableColumn, TableRowKey, TableSort } from 'enchase'
+import type { DateRange } from 'enchase/experimental/date-range-picker'
 import type { Order, Status } from './defaultData.ts'
 
-const statusVariants: Record<Status, NonNullable<BadgeProps['variant']>> = {
+const statusVariants: Record<Status, BadgeVariant> = {
   Pago: 'success',
   Pendente: 'warning',
   Recusado: 'error',
@@ -19,6 +21,10 @@ const statusVariants: Record<Status, NonNullable<BadgeProps['variant']>> = {
 const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 
 const day = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', timeZone: 'UTC' })
+
+const noPeriod: DateRange = { start: null, end: null }
+
+const within = ({ date }: Order, { start, end }: DateRange) => (!start || date >= start) && (!end || date <= end)
 
 const compare = (a: Order, b: Order, key: string) => {
   if (key === 'total') return a.total - b.total
@@ -31,8 +37,9 @@ const OrdersExample = () => {
   const toast = useToast()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
+  const [period, setPeriod] = useState<DateRange>(noPeriod)
   const [sort, setSort] = useState<TableSort>({ key: 'date', direction: 'descending' })
-  const [selected, setSelected] = useState<(string | number)[]>([])
+  const [selected, setSelected] = useState<TableRowKey[]>([])
   const [page, setPage] = useState(1)
 
   const found = useMemo(() => {
@@ -41,14 +48,15 @@ const OrdersExample = () => {
 
     return orders
       .filter((order) => !status || order.status === status)
+      .filter((order) => within(order, period))
       .filter((order) => !term || `${order.id} ${order.customer} ${order.email}`.toLowerCase().includes(term))
       .sort((a, b) => compare(a, b, sort.key) * direction)
-  }, [search, status, sort])
+  }, [search, status, period, sort])
 
   const pageCount = Math.max(1, Math.ceil(found.length / pageSize))
   const current = Math.min(page, pageCount)
   const rows = found.slice((current - 1) * pageSize, current * pageSize)
-  const filtered = search !== '' || status !== ''
+  const filtered = search !== '' || status !== '' || period.start !== null
 
   const filter = (change: () => void) => {
     change()
@@ -60,6 +68,7 @@ const OrdersExample = () => {
     filter(() => {
       setSearch('')
       setStatus('')
+      setPeriod(noPeriod)
     })
 
   const columns: TableColumn<Order>[] = [
@@ -111,6 +120,7 @@ const OrdersExample = () => {
       <div className={styles.toolbar}>
         <Input type="search" label="Buscar" placeholder="Número, cliente ou e-mail" wrapperClassName={styles.search} fullWidth value={search} onChange={({ target }) => filter(() => setSearch(target.value))} />
         <Select label="Situação" options={statusOptions} wrapperClassName={styles.status} fullWidth value={status} onChange={({ target }) => filter(() => setStatus(target.value))} />
+        <DateRangePicker label="Período" locale="pt-BR" min="2026-11-01" max="2026-11-30" wrapperClassName={styles.period} value={period} onValueChange={(range) => filter(() => setPeriod(range))} />
         {filtered && (
           <Button variant="ghost" onClick={clear}>
             Limpar filtros

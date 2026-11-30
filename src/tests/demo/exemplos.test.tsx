@@ -96,7 +96,7 @@ describe('Source of an example', () => {
       const sources = files.flatMap(({ code }) => [...textOf(code).matchAll(/from '([^']+)'/g)].map((match) => match[1] ?? ''))
 
       expect(
-        sources.filter((source) => !['enchase', 'enchase/icons', 'enchase/experimental/empty-state', 'react'].includes(source) && !source.startsWith('./')),
+        sources.filter((source) => !['enchase', 'enchase/icons', 'enchase/experimental/empty-state', 'enchase/experimental/date-range-picker', 'react'].includes(source) && !source.startsWith('./')),
         id
       ).toEqual([])
       expect(textOf(files.find(({ name }) => name === 'index.tsx')?.code)).toContain("from 'enchase'")
@@ -166,6 +166,11 @@ describe('Orders example', () => {
     return screenOf('Tabela com filtros')
   }
 
+  const summary = (orders: HTMLElement) =>
+    within(orders)
+      .getAllByRole('status')
+      .find((region) => /pedido/.test(region.textContent ?? '')) as HTMLElement
+
   const firstOrder = (orders: HTMLElement) => within(within(orders).getAllByRole('row')[1] as HTMLElement).getByRole('rowheader').textContent
 
   it('lists the newest orders first, six to a page', () => {
@@ -173,7 +178,7 @@ describe('Orders example', () => {
 
     expect(within(orders).getAllByRole('row')).toHaveLength(7)
     expect(firstOrder(orders)).toBe('#4821')
-    expect(within(orders).getByRole('status')).toHaveTextContent('14 pedidos')
+    expect(summary(orders)).toHaveTextContent('14 pedidos')
   })
 
   it('filters by the search and by the status, and goes back to the first page', async () => {
@@ -183,13 +188,29 @@ describe('Orders example', () => {
     await user.click(within(within(orders).getByRole('navigation', { name: 'Páginas de pedidos' })).getByRole('button', { name: /2/ }))
     await user.type(within(orders).getByRole('searchbox', { name: 'Buscar' }), 'aurora')
 
-    expect(within(orders).getByRole('status')).toHaveTextContent('1 pedido')
+    expect(summary(orders)).toHaveTextContent('1 pedido')
     expect(firstOrder(orders)).toBe('#4816')
 
     await user.selectOptions(within(orders).getByRole('combobox', { name: 'Situação' }), 'Recusado')
 
     expect(within(orders).getByText('Nenhum pedido com esses filtros')).toBeInTheDocument()
-    expect(within(orders).getByRole('status')).toHaveTextContent('0 pedidos')
+    expect(summary(orders)).toHaveTextContent('0 pedidos')
+  })
+
+  it('filters by the period typed in the date fields', async () => {
+    const user = userEvent.setup()
+    const orders = open()
+
+    await user.type(within(orders).getByRole('textbox', { name: 'Data inicial' }), '25/11/2026')
+    await user.tab()
+
+    expect(summary(orders)).toHaveTextContent('6 pedidos')
+
+    await user.type(within(orders).getByRole('textbox', { name: 'Data final' }), '26/11/2026')
+    await user.tab()
+
+    expect(summary(orders)).toHaveTextContent('4 pedidos')
+    expect(within(orders).getByRole('button', { name: 'Limpar filtros' })).toBeInTheDocument()
   })
 
   it('clears the filters from the empty table', async () => {
@@ -200,7 +221,7 @@ describe('Orders example', () => {
     await user.click(within(within(orders).getByRole('table')).getByRole('button', { name: 'Limpar filtros' }))
 
     expect(within(orders).getByRole('searchbox', { name: 'Buscar' })).toHaveValue('')
-    expect(within(orders).getByRole('status')).toHaveTextContent('14 pedidos')
+    expect(summary(orders)).toHaveTextContent('14 pedidos')
   })
 
   it('sorts by the total when its header is pressed', async () => {
@@ -221,7 +242,7 @@ describe('Orders example', () => {
     await user.click(boxes[1] as HTMLElement)
     await user.click(boxes[2] as HTMLElement)
 
-    expect(within(orders).getByRole('status')).toHaveTextContent('2 pedidos selecionados')
+    expect(summary(orders)).toHaveTextContent('2 pedidos selecionados')
     expect(within(orders).getByRole('button', { name: 'Exportar seleção' })).toBeInTheDocument()
   })
 })

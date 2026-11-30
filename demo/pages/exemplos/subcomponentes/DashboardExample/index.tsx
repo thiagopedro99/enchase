@@ -5,9 +5,9 @@ import { events, goals, metrics, orders, periods } from './defaultData.ts'
 import styles from './styles.module.css'
 
 import type { Order, Period } from './defaultData.ts'
-import type { BadgeProps, TableColumn } from 'enchase'
+import type { BadgeVariant, TableColumn } from 'enchase'
 
-const statusVariants: Record<Order['status'], NonNullable<BadgeProps['variant']>> = {
+const statusVariants: Record<Order['status'], BadgeVariant> = {
   Pago: 'success',
   Pendente: 'warning',
   Recusado: 'error'

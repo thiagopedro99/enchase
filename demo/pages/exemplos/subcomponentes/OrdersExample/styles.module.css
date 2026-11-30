@@ -40,6 +40,10 @@
   flex: 0 1 14rem;
 }
 
+.period {
+  flex: 0 1 20rem;
+}
+
 .summary {
   display: flex;
   flex-wrap: wrap;
@@ -51,8 +55,8 @@
   color: var(--enchase-color-text-secondary);
 }
 
-.table [data-slot='table-element'] {
-  min-inline-size: 46rem;
+.table {
+  --enchase-table-element-min-width: 46rem;
 }
 
 .customer {
