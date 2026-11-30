@@ -261,7 +261,9 @@ import { Button } from 'enchase'
 ```tsx
 import { FileUpload } from 'enchase/experimental/file-upload'
 
-<FileUpload label="Attachments" name="attachments" accept="image/*,.pdf" maxSize={2_000_000} multiple onReject={showRefusals} />
+<FileUpload label="Attachments" name="attachments" accept="image/*,.pdf" maxSize={2_000_000} multiple />
+```
+
 `Stepper`, from `enchase/experimental/stepper`, is the indicator of a process in steps, such as a sign up, a checkout or an import: it shows the steps, which one is the current one, which ones are behind and which ones are still to do. It does not draw the content of each step nor the Back and Next buttons, which belong to the app: the app holds the current step and passes it in `value`. The steps before it are complete, and a step with `error` is marked in any position. It is a `<nav>` with an ordered list, the current step has `aria-current="step"`, and the state of each step is written in text for screen readers, not only in color and icon. It is read only until `onValueChange` is passed: then the complete steps become buttons that go back to them, in the natural Tab order, and `linear={false}` lets the user choose the steps to do as well. In a narrow container the labels of the steps that are not the current one are hidden, with no script, and a "Step 2 of 4" text takes their place. The texts come in English and Portuguese from the `locale` of the provider, and `labels` replaces them. Like the others, its props, its CSS hooks and its `data-slot` names may still change in a minor version.
 
 ```tsx

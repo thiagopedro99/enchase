@@ -1088,7 +1088,9 @@ O `FileUpload`, de `enchase/experimental/file-upload`, é um campo para escolher
 ```tsx
 import { FileUpload } from 'enchase/experimental/file-upload'
 
-<FileUpload label="Anexos" name="anexos" accept="image/*,.pdf" maxSize={2_000_000} multiple onReject={mostrarRecusas} />
+<FileUpload label="Anexos" name="anexos" accept="image/*,.pdf" maxSize={2_000_000} multiple />
+```
+
 O `Stepper`, de `enchase/experimental/stepper`, é o indicador de um processo em etapas, como um cadastro, um checkout ou uma importação: mostra as etapas, qual é a atual, quais já passaram e quais ainda faltam. Ele não desenha o conteúdo de cada etapa nem os botões Voltar e Avançar, que são do app: o app guarda a etapa atual e a passa em `value`. As etapas antes dela são concluídas, e uma etapa com `error` fica marcada em qualquer posição. É um `<nav>` com uma lista ordenada, a etapa atual leva `aria-current="step"`, e o estado de cada etapa também é escrito em texto para leitores de tela, não só em cor e ícone. Ele é só leitura até receber `onValueChange`: aí as etapas concluídas viram botões que levam de volta a elas, na ordem natural do Tab, e `linear={false}` deixa escolher também as etapas a fazer. Em um contêiner estreito os rótulos das etapas que não são a atual somem, sem script, e o texto "Etapa 2 de 4" entra no lugar. Os textos vêm em inglês e em português pelo `locale` do provider, e `labels` os troca. Como os outros, as props, os ganchos de CSS e os nomes de `data-slot` dele ainda podem mudar em uma minor.
 
 ```tsx
