@@ -1,10 +1,5 @@
 {
-  "since": "0.29.0",
+  "since": "0.30.0",
   "breaks": [],
-  "behavior": [
-    {
-      "key": "table-sort-label-whole-words",
-      "note": "the label of a sortable Table header no longer breaks in the middle of a word (overflow-wrap is normal, not anywhere): it wraps between words only, and a word wider than the box makes the Table scroll instead of being cut. Before, a narrow container squeezed \"Pedido\" into \"Ped\" and \"ido\". The new hook --enchase-table-element-min-width (default auto, the layout of today) keeps the table from shrinking below a width of your choice"
-    }
-  ]
+  "behavior": []
 }
