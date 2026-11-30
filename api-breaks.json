@@ -1,83 +1,10 @@
 {
-  "since": "0.28.0",
-  "breaks": [
-    {
-      "key": "changed enchase ContainerMaxWidth",
-      "note": "use maxWidth=\"xxl\": the same width"
-    },
-    {
-      "key": "removed css hook --enchase-checkbox-box-border-color-invalid",
-      "note": "renamed to --enchase-checkbox-box-border-color-error"
-    },
-    {
-      "key": "removed css hook --enchase-checkbox-group-legend-color-invalid",
-      "note": "renamed to --enchase-checkbox-group-legend-color-error"
-    },
-    {
-      "key": "removed css hook --enchase-radio-group-control-border-color-invalid",
-      "note": "renamed to --enchase-radio-group-control-border-color-error"
-    },
-    {
-      "key": "removed css hook --enchase-radio-group-legend-color-invalid",
-      "note": "renamed to --enchase-radio-group-legend-color-error"
-    },
-    {
-      "key": "removed css hook --enchase-select-option-background-checked",
-      "note": "renamed to --enchase-select-option-background-selected"
-    },
-    {
-      "key": "removed css hook --enchase-select-option-color-checked",
-      "note": "renamed to --enchase-select-option-color-selected"
-    },
-    {
-      "key": "removed css hook --enchase-select-option-font-weight-checked",
-      "note": "renamed to --enchase-select-option-font-weight-selected"
-    },
-    {
-      "key": "removed style enchase --enchase-select-option-background-checked",
-      "note": "renamed to --enchase-select-option-background-selected"
-    },
-    {
-      "key": "removed style enchase --enchase-select-option-color-checked",
-      "note": "renamed to --enchase-select-option-color-selected"
-    },
-    {
-      "key": "removed style enchase --enchase-select-option-font-weight-checked",
-      "note": "renamed to --enchase-select-option-font-weight-selected"
-    },
-    {
-      "key": "removed style material2 --enchase-select-option-background-checked",
-      "note": "renamed to --enchase-select-option-background-selected"
-    },
-    {
-      "key": "removed style shadcn --enchase-select-option-background-checked",
-      "note": "renamed to --enchase-select-option-background-selected"
-    },
-    {
-      "key": "removed style shadcn --enchase-select-option-color-checked",
-      "note": "renamed to --enchase-select-option-color-selected"
-    },
-    {
-      "key": "removed style shadcn --enchase-select-option-font-weight-checked",
-      "note": "renamed to --enchase-select-option-font-weight-selected"
-    },
-    {
-      "key": "removed style workbench --enchase-select-option-background-checked",
-      "note": "renamed to --enchase-select-option-background-selected"
-    },
-    {
-      "key": "removed style workbench --enchase-select-option-color-checked",
-      "note": "renamed to --enchase-select-option-color-selected"
-    },
-    {
-      "key": "removed style workbench --enchase-select-option-font-weight-checked",
-      "note": "renamed to --enchase-select-option-font-weight-selected"
-    }
-  ],
+  "since": "0.29.0",
+  "breaks": [],
   "behavior": [
     {
-      "key": "tabs-scrollbar-hidden",
-      "note": "the list of the Tabs hides its scrollbar when the tabs do not fit, as the SegmentedControl does: a classic scrollbar made the list 10px taller. A tab that is clicked comes whole into view, with room for the next one to show, as a tab reached by keyboard already did; useTabs does the same in the onClick of getTabProps"
+      "key": "table-sort-label-whole-words",
+      "note": "the label of a sortable Table header no longer breaks in the middle of a word (overflow-wrap is normal, not anywhere): it wraps between words only, and a word wider than the box makes the Table scroll instead of being cut. Before, a narrow container squeezed \"Pedido\" into \"Ped\" and \"ido\". The new hook --enchase-table-element-min-width (default auto, the layout of today) keeps the table from shrinking below a width of your choice"
     }
   ]
 }
