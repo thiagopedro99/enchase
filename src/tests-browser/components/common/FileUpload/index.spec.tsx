@@ -420,7 +420,14 @@ describe('the native input of the FileUpload in a real browser', () => {
 
 describe('the focus of the FileUpload in a real browser', () => {
   it('draws the ring on the area, not on the invisible input, when the input is reached with the keyboard', async () => {
-    renderInBrowser(stage(<FileUpload label="Anexos" />))
+    renderInBrowser(
+      stage(
+        <>
+          <FileUpload label="Anexos" />
+          <button type="button">Depois</button>
+        </>
+      )
+    )
     await waitForSettled(() => document.body)
 
     expect(getComputedStyle(zone()).outlineStyle).toBe('none')
@@ -438,6 +445,7 @@ describe('the focus of the FileUpload in a real browser', () => {
 
     await userEvent.tab()
 
+    expect(document.activeElement).toHaveTextContent('Depois')
     expect(getComputedStyle(zone()).outlineStyle).toBe('none')
   })
 
