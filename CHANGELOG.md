@@ -1,5 +1,38 @@
 # Changelog
 
+## v0.30.0
+
+[compare changes](https://github.com/thiagopedro99/enchase/compare/v0.29.0...v0.30.0)
+
+### Enhancements
+
+- Add EmptyState component ([c4d34fc](https://github.com/thiagopedro99/enchase/commit/c4d34fc))
+- Wire EmptyState's experimental public entry ([a143583](https://github.com/thiagopedro99/enchase/commit/a143583))
+- Let the date picker calendar take day and grid attributes ([5d0b00e](https://github.com/thiagopedro99/enchase/commit/5d0b00e))
+- Add the DateRangePicker component ([d704a0a](https://github.com/thiagopedro99/enchase/commit/d704a0a))
+- Wire the experimental entry of the DateRangePicker ([1f7f8d9](https://github.com/thiagopedro99/enchase/commit/1f7f8d9))
+- Change one end of the DateRangePicker by typing in its field ([238caa0](https://github.com/thiagopedro99/enchase/commit/238caa0))
+- Export the value types that the props of the components use ([c77c66f](https://github.com/thiagopedro99/enchase/commit/c77c66f))
+
+### Fixes
+
+- Contain the Table scroll, add a minimum width hook and keep sort labels whole ([18ac94c](https://github.com/thiagopedro99/enchase/commit/18ac94c))
+- Mark the disabled DateRangePicker group as disabled ([da506ff](https://github.com/thiagopedro99/enchase/commit/da506ff))
+
+### Notes
+
+- No breaking change, and one change in behavior, `table-sort-label-whole-words`, in a bullet below. `npm run check:api` against 0.29.0 reports 27 keys of `exports` (two more, `./experimental/empty-state` and `./experimental/date-range-picker`) and none removed, 14 stable entries with 1,134 lines of declarations and none removed, changed or widened, 1,345 `--enchase-*` names (51 more) and 315 `data-slot` names (17 more) with none removed, and the same 991 hooks in the 5 styles. `api-breaks.json` declares no break.
+- A new component, `EmptyState`, in `enchase/experimental/empty-state`: the block for when there is nothing to show, such as an empty list, a search with no result or a column with no card. It takes a `title` and, optionally, a `description`, an `icon`, which is decorative, and `actions`, in three sizes (`sm`, `md`, `lg`), centered or aligned to the start. The title is a `p` unless `titleAs` asks for a heading from `h2` to `h6`, so the block does not add a heading to the page by itself. It has no role of its own: pass `role="status"` when it appears in answer to an action of the user, such as a filter. A part with no content draws no element.
+- A new component, `DateRangePicker`, in `enchase/experimental/date-range-picker`: a field for a period, with two dates and one calendar. Its value is `{ start, end }`, each one a `YYYY-MM-DD` text, as in the `DatePicker`, or `null`, and the range is always in order. In the calendar, the first date starts a range and a later one closes it; an earlier one starts again. Typing changes one end: the first field changes the start and the second the end, and a date that would invert the range starts a new one. It takes the props of the `DatePicker` that make sense for it (`min`, `max`, `isDateDisabled`, `firstDayOfWeek`, `locale`, `label`, `variant`, `error`, `helperText`, `required`, `disabled`, `open` and the others), `startName` and `endName` for a form, and `labels` for its texts, which come in English and in Portuguese.
+- In the calendar of the `DateRangePicker`, the days of the range carry `aria-selected="true"` and `data-range` with `start`, `middle`, `end` or `single`, and with only the start chosen the pointer or the focus on a later day shows a preview. A range may cross disabled days, which cannot be its start or its end. The popup closes when the range is complete, the focus goes back to the calendar button, as in the `DatePicker`, and a live region says the range. Disabled, the group has `aria-disabled="true"`. The field fits a container of 320px.
+- Both are experimental: the entries may change or go away in a minor version, as `VERSIONING.md` says, and the notes will list every change. They are not in the kit of `enchase eject`. The `DatePicker` did not change: its calendar only passes on two internal props, its tests pass untouched and its public types are the same.
+- 36 types are now exported from `enchase`: the named types that were already in the signature of a public prop and that you could only reach through the props, such as `BadgeVariant`, `ButtonVariant`, `ButtonSize`, `ModalSize`, `TabsItem`, `TableRowKey`, `TableSortDirection` and `ToastPosition`. `Record<Status, BadgeVariant>` now replaces `Record<Status, NonNullable<BadgeProps['variant']>>`. Nothing that was exported changed.
+- `table-sort-label-whole-words`: the label of a sortable `Table` header no longer breaks in the middle of a word. It wraps between words only, and a word wider than the box makes the `Table` scroll. Before, a narrow container squeezed a header such as "Pedido" into "Ped" and "ido". It changes what you see only where a sortable header was being broken inside a word.
+- A new hook of the `Table`, `--enchase-table-element-min-width`, keeps the table from shrinking below a width of your choice, so that it scrolls sideways instead of squeezing its columns. Without it the layout is the one of 0.29.0. And the root of the `Table`, which scrolls, is now a containing block (`position: relative`): a `VisuallyHidden` inside a table wider than its container no longer makes the page scroll sideways.
+- The kit of `enchase eject` changes in 12 files: the four of the calendar of the `DatePicker` and `utils/calendarDate.ts`, which only gained what the `DateRangePicker` reads; the stylesheet of the `Table`; the types of the `Modal` and four files of the `Layout`, which now import from `enchase` the types that became public; and `eject/index.json`. An ejected component that you leave as it is keeps working.
+- Weight: the package goes from 1,083 to 1,118 files and from 522.3 kB packed (522,340 bytes) to 540.6 kB (540,576 bytes). The 35 new files are the two components (14 of JavaScript and 16 declarations, with their entries), `dist-lib/css/date-range-picker.css` (23,435 bytes), `dist-lib/css/empty-state.css` (5,318 bytes) and `docs/migration/0.30.md`. In what already existed in `dist-lib`, 13 files differ from 0.29.0. `styles.css` goes from 315,501 to 344,336 bytes, with the css of the two components and the hook of the `Table`; an app that imports the css of each component pays only for what it uses. `theme.css` stays at 45,303 bytes. In `test:size`, minified: `EmptyState` 1,795 bytes (budget 2,560), `DateRangePicker` 51,568 (budget 53,248), `DatePicker` from 46,421 to 46,532 (budget 53,248) and `Table` from 19,264 to 19,265 (budget 21,504).
+- Checked: lint, `docs:api:check`, the build, the 6,298 jsdom tests, `build:lib`, `check:api` against 0.29.0, `pack:check` (publint and attw, with the 27 keys of `exports`) and `test:size` pass here on the release commit. On the commit before it, CI passed the package workflow, with `test:consumer`, `test:next` and `test:eject`, the whole browser suites in real Chromium, Firefox and WebKit, and the accessibility audit of the stories in the five styles and the two color modes. The first run of that audit failed in three styles: the label of a disabled `DateRangePicker` was read as text with too little contrast, because the group did not say that it was disabled. The `aria-disabled` of the group is the fix, and the audit passed with it.
+
 ## v0.29.0
 
 [compare changes](https://github.com/thiagopedro99/enchase/compare/v0.28.0...v0.29.0)

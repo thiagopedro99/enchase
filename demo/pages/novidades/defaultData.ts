@@ -10,6 +10,50 @@ export const anchorOf = (version: string) => `v-${version.replace(/\./g, '-')}`
 
 export const releases: ReleaseNote[] = [
   {
+    version: '0.30.0',
+    previous: '0.29.0',
+    date: '30 de novembro de 2026',
+    shortDate: '30 nov',
+    title: 'Período de datas e estado vazio',
+    summary: 'Dois componentes novos, ainda experimentais: o `DateRangePicker`, um campo de período com um calendário só, e o `EmptyState`, o bloco para quando não há nada a mostrar. A `Table` ganha uma largura mínima e os tipos de valor das props passam a ser exportados. Nada do que já existia precisa mudar.',
+    behavior: true,
+    groups: [
+      {
+        kind: 'novo',
+        items: [
+          '`DateRangePicker`, em `enchase/experimental/date-range-picker`: dois campos de data e um calendário, com a faixa do período, prévia ao passar o ponteiro, digitação nos dois campos e os mesmos limites do `DatePicker` (`min`, `max`, dias desabilitados).',
+          '`EmptyState`, em `enchase/experimental/empty-state`: título, descrição, ícone e ações, em três tamanhos, centralizado ou alinhado ao início.',
+          '`--enchase-table-element-min-width` na `Table`: com ele a tabela rola de lado em vez de espremer as colunas.',
+          '36 tipos de valor exportados de `enchase`, como `BadgeVariant`, `ButtonVariant`, `ModalSize`, `TabsItem` e `TableRowKey`.',
+          'Página de Exemplos neste site: quatro telas prontas para copiar, nos cinco estilos.'
+        ]
+      },
+      {
+        kind: 'mudou',
+        items: ['`Table`: o rótulo de um cabeçalho ordenável não quebra mais no meio da palavra. Quebra só entre palavras, e uma palavra maior que a caixa faz a tabela rolar.']
+      },
+      {
+        kind: 'corrigido',
+        items: ['`Table`: um `VisuallyHidden` dentro de uma tabela mais larga que o contêiner não cria mais rolagem lateral na página.']
+      }
+    ],
+    migration: {
+      text: 'Nada a mudar no que você já usa. Os dois componentes novos são experimentais: a API deles pode mudar numa versão minor, e as notas avisam.',
+      blocks: [
+        {
+          label: 'Filtro de período',
+          language: 'tsx',
+          code: "import { DateRangePicker } from 'enchase/experimental/date-range-picker'\n\nconst [periodo, setPeriodo] = useState({ start: null, end: null })\n\n<DateRangePicker label=\"Período\" value={periodo} onValueChange={setPeriodo} />"
+        },
+        {
+          label: 'Estado vazio',
+          language: 'tsx',
+          code: "import { EmptyState } from 'enchase/experimental/empty-state'\nimport { Button } from 'enchase'\n\n<EmptyState\n  title=\"Nenhum pedido com esses filtros\"\n  description=\"Mude a busca ou a situação para ver outros pedidos.\"\n  actions={<Button variant=\"outline\">Limpar filtros</Button>}\n/>"
+        }
+      ]
+    }
+  },
+  {
     version: '0.29.0',
     previous: '0.28.0',
     date: '27 de novembro de 2026',
