@@ -4,6 +4,7 @@ import { Button } from '@components/common/Button/index.tsx'
 import { EmptyState } from '@components/common/EmptyState/index.tsx'
 import { accessibilityViolations } from '../../../support/axe.ts'
 import { renderInBrowser } from '../../../support/harness.tsx'
+import { waitForSettled } from '../../../support/settle.ts'
 
 import type { CSSProperties } from 'react'
 
@@ -242,6 +243,8 @@ describe('EmptyState in a real browser', () => {
   })
 
   it.each(['light', 'dark'] as const)('has no accessibility violations in the %s theme, with every part', async (mode) => {
+    document.body.style.backgroundColor = 'var(--enchase-color-background)'
+    document.body.style.color = 'var(--enchase-color-text-primary)'
     renderInBrowser(
       <main>
         {sizes.map((size) => (
@@ -252,6 +255,7 @@ describe('EmptyState in a real browser', () => {
       'never',
       mode
     )
+    await waitForSettled(() => document.body)
 
     expect(await accessibilityViolations(document.body)).toEqual([])
   })
