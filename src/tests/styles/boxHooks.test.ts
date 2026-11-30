@@ -172,13 +172,14 @@ describe('the space, the size, the colors and the shadows of the components', ()
     expect(declaring).toEqual([])
   })
 
-  it('lets only the Card hand a hook down to a Table inside it, with the chain of its own background by variant', () => {
-    const declaring = files.filter(([, css]) => declaredHooks(css).some((hook) => handedDown.includes(hook))).map(([name]) => name)
-    const card = files.find(([name]) => name === 'common/Card/styles.module.css')?.[1] ?? ''
+  it('lets only the surfaces hand a hook down to a Table inside them, each with the chain of the background of its own rule', () => {
+    const declaring = files.filter(([, css]) => declaredHooks(css).some((hook) => handedDown.includes(hook)))
+    const chains = declaring.map(([name, css]) => [name, css.split('}').filter((block) => block.includes(`${handedDown[0]}:`)).map((block) => [block.match(/--enchase-table-cell-background-sticky:\s*([^;]+);/)?.[1], block.match(/^\s*background-color:\s*([^;]+);/m)?.[1]])] as const)
 
-    expect(declaring).toEqual(['common/Card/styles.module.css'])
-    for (const [variant, token] of [['default', 'surface-container'], ['elevated', 'surface-container-low'], ['outlined', 'surface']]) {
-      expect(card).toContain(`--enchase-table-cell-background-sticky: var(--enchase-card-background-${variant}, var(--enchase-color-${token}));`)
-    }
+    expect(declaring.map(([name]) => name)).toEqual(['common/Card/styles.module.css', 'common/Drawer/styles.module.css', 'common/Modal/styles.module.css', 'common/Popover/styles.module.css'])
+    expect(chains.map(([name, pairs]) => [name, pairs.length])).toEqual([['common/Card/styles.module.css', 3], ['common/Drawer/styles.module.css', 1], ['common/Modal/styles.module.css', 1], ['common/Popover/styles.module.css', 1]])
+
+    for (const [name, pairs] of chains) for (const [declared, background] of pairs) expect(declared, name).toBe(background ?? undefined)
+    expect(chains.flatMap(([, pairs]) => pairs).every(([declared]) => declared !== undefined)).toBe(true)
   })
 })
