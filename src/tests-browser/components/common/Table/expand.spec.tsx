@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
+import { Button } from '@components/common/Button/index.tsx'
 import { Table } from '@components/common/Table/index.tsx'
 import { accessibilityViolations } from '../../../support/axe.ts'
 import { renderInBrowser } from '../../../support/harness.tsx'
@@ -35,7 +36,7 @@ const detail = (row: Order) => (
   <div>
     <strong>Entrega do pedido {row.id}</strong>
     <p>Itens separados no depósito e aguardando a coleta da transportadora.</p>
-    <button type="button">Rastrear {row.id}</button>
+    <Button size="sm">Rastrear {row.id}</Button>
   </div>
 )
 
