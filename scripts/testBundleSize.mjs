@@ -49,6 +49,7 @@ const budgets = [
   { label: 'FileUpload', source: "export { FileUpload } from 'enchase/experimental/file-upload'\n", maxBytes: 18432 },
   { label: 'Stepper', source: "export { Stepper } from 'enchase/experimental/stepper'\n", maxBytes: 12288 },
   { label: 'Timeline', source: "export { Timeline } from 'enchase/experimental/timeline'\n", maxBytes: 3072 },
+  { label: 'CodeBlock', source: "export { CodeBlock } from 'enchase/experimental/code-block'\n", maxBytes: 13312 },
 ]
 
 const hookNames = `import { readFileSync } from 'node:fs'
