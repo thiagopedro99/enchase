@@ -36,3 +36,19 @@ export const orders: Order[] = [
   { id: '#1032', customer: 'Kate Sullivan', status: 'paid', date: '2026-10-03', total: 1999.99 },
   { id: '#1031', customer: 'Liam Parker', status: 'paid', date: '2026-10-02', total: 275.3 }
 ]
+
+export type Shipment = Order & {
+  city: string
+  carrier: string
+  items: number
+}
+
+const cities = ['Austin', 'Denver', 'Seattle', 'Boston', 'Chicago', 'Portland']
+
+const carriers = ['Northline Freight', 'Harbor Express', 'Summit Courier']
+
+export const shipments: Shipment[] = orders.map((order, index) => ({ ...order, city: cities[index % cities.length], carrier: carriers[index % carriers.length], items: 1 + ((index * 3) % 7) }))
+
+export const wideTableWidth = '56rem'
+
+export const hasShipmentDetails = (shipment: Shipment) => shipment.status !== 'pending'

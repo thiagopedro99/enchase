@@ -823,11 +823,11 @@ Also accepts the other attributes of `<input>`, passed on to the element. Forwar
 
 ### Table
 
-A semantic data table, built from `columns` and `rows`: a `<table>` with a caption (`<caption>`), column headers (`scope="col"`), optional row headers and cells that accept any content through the `cell` function. It is generic: the row type flows from the `rows` to the columns. When the table is wider than the space available, the container scrolls horizontally and becomes a focusable region with the name of the table, for keyboard-only users. Before it scrolls, the table shrinks its columns to their content; `--enchase-table-element-min-width` sets a width that it never goes below. It does not order or paginate the data itself: with `sortable` columns, `sort` and `onSortChange` it draws the sort buttons and marks `aria-sort` while the app orders the `rows`, and for pages you use the `Pagination` next to it. `stickyHeader` keeps the header in view while the rows scroll, `loading` swaps the rows for placeholders, and `selectedKeys` adds a column of checkboxes, with a select all in the header, that the app keeps in state. It accepts a `ref`, which goes to the container, and the attributes of the `<div>`; `className` and `style` go to it as well.
+A semantic data table, built from `columns` and `rows`: a `<table>` with a caption (`<caption>`), column headers (`scope="col"`), optional row headers and cells that accept any content through the `cell` function. It is generic: the row type flows from the `rows` to the columns. When the table is wider than the space available, the container scrolls horizontally and becomes a focusable region with the name of the table, for keyboard-only users. Before it scrolls, the table shrinks its columns to their content; `--enchase-table-element-min-width` sets a width that it never goes below. It does not order or paginate the data itself: with `sortable` columns, `sort` and `onSortChange` it draws the sort buttons and marks `aria-sort` while the app orders the `rows`, and for pages you use the `Pagination` next to it. `stickyHeader` keeps the header in view while the rows scroll, `loading` swaps the rows for placeholders, `selectedKeys` adds a column of checkboxes, with a select all in the header, that the app keeps in state, `sticky` on a column keeps it against the start or the end edge while the table scrolls sideways, and `renderExpandedRow` gives each row a button that opens a detail row under it. It accepts a `ref`, which goes to the container, and the attributes of the `<div>`; `className` and `style` go to it as well.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `columns` | `TableColumn<Row>[]` | *required* | Columns of the table, in the order they appear on screen. Each one has `key` (the field of the row that it shows), `header` (text or nodes, such as an abbreviation or a unit in small type) and, optionally, `cell` (a function that returns the content of the cell of a row), `align` (`start`, `center` or `end`), `width` (CSS width, such as `8rem`), `rowHeader` (its cells become row headers) and `sortable` (puts a button in the header, which holds the header, so it cannot hold a button or a link). Without `cell`, the column shows `row[key]` as text. |
+| `columns` | `TableColumn<Row>[]` | *required* | Columns of the table, in the order they appear on screen. Each one has `key` (the field of the row that it shows), `header` (text or nodes, such as an abbreviation or a unit in small type) and, optionally, `cell` (a function that returns the content of the cell of a row), `align` (`start`, `center` or `end`), `width` (CSS width, such as `8rem`), `rowHeader` (its cells become row headers), `sortable` (puts a button in the header, which holds the header, so it cannot hold a button or a link) and `sticky` (`start` or `end`: keeps the column against that edge while the table scrolls sideways; see the Sticky columns story). Without `cell`, the column shows `row[key]` as text. |
 | `rows` | `Row[]` | *required* | Rows of the table, one object per row. The row type links the columns to the rows: `TableColumn<Order>[]` with `rows` of `Order`. |
 | `getRowKey` | `(row: Row, index: number) => string \| number` | — | Returns the stable key of a row, such as the id, so React can reuse the row when the order changes. Without it, the position is used. |
 | `caption` | `string` | — | Title of the table, rendered as a `<caption>` above it, which also gives the accessible name. For a name that is not shown, pass ariaLabel. |
@@ -842,6 +842,11 @@ A semantic data table, built from `columns` and `rows`: a `<table>` with a capti
 | `loading` | `boolean` | `false` | Swaps the rows for placeholder rows, as many as the rows or five when there are none, marks the table `aria-busy` and announces the loading label. The `empty` content waits until it stops loading. Pass a boolean always, even false, so the announcement works: the status region is created when the prop is not undefined. |
 | `selectedKeys` | `TableRowKey[]` | — | The keys of the selected rows, in a list that the app keeps. Passing it, even empty, adds a first column with a checkbox per row and a select all in the header, which is checked when every row is selected and mixed when only some are. A key is what `getRowKey` returns for the row, or its position when there is no `getRowKey`, so pass `getRowKey` when the rows can be sorted or filtered. Keys of rows that are not in the table, such as those of another page, are kept. A selected row has `data-selected`. The table is not a grid, so there is no `aria-selected`. |
 | `onSelectedKeysChange` | `(keys: TableRowKey[]) => void` | — | Called with the whole new list of keys when a row box or the select all box is used. A row is added at the end or taken out; the select all adds the rows that are missing, or takes out the rows of the table when they are all selected. It does not change anything by itself: pass the list back in `selectedKeys`. The names of the boxes come from the `selectRow` and `selectAllRows` labels, and each row box also reads the row header. |
+| `renderExpandedRow` | `(row: Row, index: number) => ReactNode` | — | Turns the rows into rows that expand: it returns the content of the detail row of a row, which opens right under it. Passing it adds a column after the selection one, with a button per row that reads `aria-expanded` and points to the detail row with `aria-controls`, and a header whose name is hidden from the eye. The detail is one `<tr>` with one `<td>` that spans every column, and it only exists in the DOM while it is open. It takes the width of the visible window of the table, not the scrollable width, so it stays in view when the table scrolls sideways. The detail row has no box and does not count in the selection, in the stripes or in the sort: it follows its row. The name of each button reads the row header, as the selection boxes do. |
+| `expandedKeys` | `TableRowKey[]` | — | The keys of the open rows, in a list that the app keeps. Passing it, even empty, makes the open rows controlled: the table shows what is passed back and reports each change in `onExpandedKeysChange`. A key is what `getRowKey` returns for the row, or its position when there is no `getRowKey`, so pass `getRowKey` when the rows can be sorted or filtered. A key of a row that is not in the table, or of a row that `isRowExpandable` refuses, opens nothing. |
+| `defaultExpandedKeys` | `TableRowKey[]` | — | The keys of the rows that start open, when the table keeps the open rows itself (without `expandedKeys`). It is read once. |
+| `onExpandedKeysChange` | `(keys: TableRowKey[]) => void` | — | Called with the whole new list of keys when a button is used: the row is added at the end or taken out. It runs in the controlled and in the uncontrolled mode. In the controlled one, pass the list back in `expandedKeys`. |
+| `isRowExpandable` | `(row: Row, index: number) => boolean` | — | Says whether a row has a detail row. A row that returns `false` gets no button and an empty cell, and never opens, even if its key is in `expandedKeys`. Without it, every row expands. |
 
 Also accepts the other attributes of `<div>`, passed on to the element. Forwards the `ref` to `<div>`.
 
@@ -1980,6 +1985,16 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-date-range-picker-toggle-color-hover` | `var(--enchase-date-picker-toggle-color-hover, var(--enchase-color-text-primary))` | `color` |
 | `--enchase-date-range-picker-toggle-radius` | `var(--enchase-date-picker-toggle-radius, var(--enchase-radius-button))` | `border-radius` |
 
+### DetailRow
+
+| Hook | Default | Property |
+| --- | --- | --- |
+| `--enchase-table-detail-background` | `var(--enchase-color-surface-container-low)` | `background-color` |
+| `--enchase-table-detail-content-padding-block` | `1rem` (`--enchase-space-md`) | `padding-block` |
+| `--enchase-table-detail-content-padding-block-sm` | `0.5rem` (`--enchase-space-sm`) | `padding-block` |
+| `--enchase-table-detail-content-padding-inline` | `1rem` (`--enchase-space-md`) | `padding-inline` |
+| `--enchase-table-detail-content-padding-inline-sm` | `0.5rem` (`--enchase-space-sm`) | `padding-inline` |
+
 ### Divider
 
 | Hook | Default | Property |
@@ -2074,6 +2089,14 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-empty-state-title-font-size-sm` | `1.125rem` (`--enchase-font-size-lg`) | `font-size` |
 | `--enchase-empty-state-title-font-weight` | `600` (`--enchase-font-weight-semibold`) | `font-weight` |
 | `--enchase-empty-state-title-line-height` | `1.4` (`--enchase-line-height-snug`) | `line-height` |
+
+### ExpandToggle
+
+| Hook | Default | Property |
+| --- | --- | --- |
+| `--enchase-table-expand-icon-size` | `1.25rem` | `inline-size`, `block-size` |
+| `--enchase-table-expand-toggle-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-table-expand-toggle-radius` | `0.625rem` (`--enchase-radius-button`) | `border-radius` |
 
 ### FileUpload
 
@@ -2880,29 +2903,33 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-table-border-color-bordered` | `var(--enchase-table-border-color, var(--enchase-color-border))` | `border-color` |
 | `--enchase-table-caption-font-weight` | `600` (`--enchase-font-weight-semibold`) | `font-weight` |
 | `--enchase-table-caption-padding` | `1rem` (`--enchase-space-md`) | `padding` |
-| `--enchase-table-cell-border-color` | `var(--enchase-color-border)` | `border-block-end`, `border-inline-end` |
+| `--enchase-table-cell-background-sticky` | `var(--enchase-color-background)` | `background-color` |
+| `--enchase-table-cell-border-color` | `var(--enchase-color-border)` | `border-block-end`, `border-inline-end` (also in DetailRow) |
 | `--enchase-table-cell-border-color-end` | `var(--enchase-table-cell-border-color, var(--enchase-color-border))` | `border-inline-end` |
+| `--enchase-table-cell-border-color-sticky` | `var(--enchase-color-border-strong)` | `border-inline-end`, `border-inline-start` |
+| `--enchase-table-cell-border-width-sticky` | `1px` (`--enchase-border-width`) | `border-inline-end`, `border-inline-start` |
 | `--enchase-table-cell-padding-block` | `0.5rem` (`--enchase-space-sm`) | `padding-block` |
 | `--enchase-table-cell-padding-block-sm` | `0.25rem` (`--enchase-space-xs`) | `padding-block` |
-| `--enchase-table-cell-padding-inline` | `1rem` (`--enchase-space-md`) | `padding-inline` |
-| `--enchase-table-cell-padding-inline-sm` | `0.5rem` (`--enchase-space-sm`) | `padding-inline` |
+| `--enchase-table-cell-padding-inline` | `1rem` (`--enchase-space-md`) | `padding-inline`, `min-inline-size` |
+| `--enchase-table-cell-padding-inline-sm` | `0.5rem` (`--enchase-space-sm`) | `padding-inline`, `min-inline-size` |
 | `--enchase-table-element-color` | `var(--enchase-color-text-primary)` | `color` |
 | `--enchase-table-element-font-size-md` | `1rem` (`--enchase-font-size-base`) | `font-size` |
 | `--enchase-table-element-font-size-sm` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` |
 | `--enchase-table-element-min-width` | `auto` | `min-inline-size` |
 | `--enchase-table-empty-color` | `var(--enchase-color-text-secondary)` | `color` |
 | `--enchase-table-empty-padding` | `1.5rem` (`--enchase-space-lg`) | `padding` |
-| `--enchase-table-header-background` | `var(--enchase-color-surface-container-low)` | `background-color` |
-| `--enchase-table-header-background-sticky` | `var(--enchase-table-header-background, var(--enchase-color-surface-container-low))` | `background-color` |
+| `--enchase-table-expand-toggle-size` | `max(24px, var(--enchase-hit-size, 40px))` | `min-inline-size`, `inline-size`, `block-size` (also in ExpandToggle) |
+| `--enchase-table-header-background` | `var(--enchase-color-surface-container-low)` | `background-color`, `background-image` |
+| `--enchase-table-header-background-sticky` | `var(--enchase-table-header-background, var(--enchase-color-surface-container-low))` | `background-color`, `background-image` |
 | `--enchase-table-header-border-color-end` | `currentColor` | `border-inline-end` |
 | `--enchase-table-header-border-style-end` | `none` | `border-inline-end` |
 | `--enchase-table-header-border-width-end` | `0` | `border-inline-end` |
 | `--enchase-table-header-color` | `var(--enchase-color-text-secondary)` | `color` |
 | `--enchase-table-header-font-weight` | `600` (`--enchase-font-weight-semibold`) | `font-weight` |
 | `--enchase-table-radius` | `0.5rem` (`--enchase-radius-md`) | `border-radius` |
-| `--enchase-table-row-background-selected` | `var(--enchase-color-surface-container-high)` | `background-color` |
-| `--enchase-table-row-background-selected-hover` | `var(--enchase-table-row-background-selected, var(--enchase-color-surface-container-high))` | `background-color` |
-| `--enchase-table-row-background-striped` | `var(--enchase-color-surface-container-low)` | `background-color` |
+| `--enchase-table-row-background-selected` | `var(--enchase-color-surface-container-high)` | `background-color`, `background-image` |
+| `--enchase-table-row-background-selected-hover` | `var(--enchase-table-row-background-selected, var(--enchase-color-surface-container-high))` | `background-color`, `background-image` |
+| `--enchase-table-row-background-striped` | `var(--enchase-color-surface-container-low)` | `background-color`, `background-image` |
 | `--enchase-table-row-header-font-weight` | `500` (`--enchase-font-weight-medium`) | `font-weight` |
 | `--enchase-table-sort-gap` | `0.25rem` (`--enchase-space-xs`) | `gap` |
 

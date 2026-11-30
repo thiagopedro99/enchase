@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Badge, Button, Pagination, Table } from 'enchase'
-import { compareOrders, defaultBordered, defaultSize, defaultStickyHeader, defaultStriped, orders, pageSize, statusLabels, statusVariants } from './defaultData.ts'
+import { compareOrders, defaultBordered, defaultSize, defaultStickyHeader, defaultStriped, hasShipmentDetails, orders, pageSize, shipments, statusLabels, statusVariants, wideTableWidth } from './defaultData.ts'
 
-import type { TableColumn, TableSort } from 'enchase'
+import type { TableColumn, TableRowKey, TableSort } from 'enchase'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import type { Order } from './defaultData.ts'
+import type { Order, Shipment } from './defaultData.ts'
 import type { CSSProperties } from 'react'
 
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
@@ -42,6 +42,87 @@ const nodeColumns: TableColumn<Order>[] = [
     cell: (row) => currency.format(row.total)
   }
 ]
+
+const shipmentColumns: TableColumn<Shipment>[] = [
+  { key: 'id', header: 'Order', rowHeader: true, sticky: 'start' },
+  { key: 'customer', header: 'Customer', sticky: 'start' },
+  { key: 'city', header: 'City' },
+  { key: 'carrier', header: 'Carrier' },
+  { key: 'date', header: 'Date' },
+  { key: 'items', header: 'Items', align: 'end' },
+  { key: 'total', header: 'Total', align: 'end', sticky: 'end', cell: (row) => currency.format(row.total) }
+]
+
+const detailsOf = (shipment: Shipment) => (
+  <div style={{ display: 'grid', gap: '0.25rem' }}>
+    <strong>
+      {shipment.items} {shipment.items === 1 ? 'item' : 'items'} for {shipment.customer}
+    </strong>
+    <span>
+      Shipped from the {shipment.city} warehouse with {shipment.carrier}, order placed on {shipment.date}.
+    </span>
+  </div>
+)
+
+const narrow = (width: string): CSSProperties => ({ inlineSize: `min(${width}, 100%)`, '--enchase-table-element-min-width': wideTableWidth }) as CSSProperties
+
+const ExpandedDemo = () => {
+  const [expanded, setExpanded] = useState<TableRowKey[]>(['#1042'])
+  const rows = shipments.slice(0, 6)
+
+  return (
+    <div style={{ display: 'grid', gap: '0.75rem', justifyItems: 'start', inlineSize: 'min(48rem, 100%)' }}>
+      <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
+        <Button size="sm" variant="outline" onClick={() => setExpanded(rows.filter(hasShipmentDetails).map((row) => row.id))}>
+          Expand all
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => setExpanded([])} disabled={expanded.length === 0}>
+          Collapse all
+        </Button>
+        <span style={{ fontSize: '0.875rem', color: 'var(--enchase-color-text-secondary)' }}>{expanded.length} open</span>
+      </div>
+      <Table
+        caption="Shipments"
+        columns={[
+          { key: 'id', header: 'Order', rowHeader: true },
+          { key: 'customer', header: 'Customer' },
+          { key: 'city', header: 'City' },
+          { key: 'total', header: 'Total', align: 'end', cell: (row) => currency.format(row.total) }
+        ]}
+        rows={rows}
+        getRowKey={(row) => row.id}
+        expandedKeys={expanded}
+        onExpandedKeysChange={setExpanded}
+        isRowExpandable={hasShipmentDetails}
+        renderExpandedRow={detailsOf}
+        style={{ inlineSize: '100%' }}
+      />
+    </div>
+  )
+}
+
+const EverythingDemo = () => {
+  const [selected, setSelected] = useState<TableRowKey[]>(['#1042'])
+
+  return (
+    <div style={narrow('28rem')}>
+      <Table
+        caption="Shipments"
+        columns={shipmentColumns.map((column) => (column.key === 'customer' ? { ...column, sticky: undefined } : column))}
+        rows={shipments}
+        getRowKey={(row) => row.id}
+        striped
+        stickyHeader
+        selectedKeys={selected}
+        onSelectedKeysChange={setSelected}
+        defaultExpandedKeys={['#1041']}
+        isRowExpandable={hasShipmentDetails}
+        renderExpandedRow={detailsOf}
+        style={{ maxBlockSize: '22rem' }}
+      />
+    </div>
+  )
+}
 
 const SortableDemo = () => {
   const [sort, setSort] = useState<TableSort>({ key: 'date', direction: 'descending' })
@@ -150,7 +231,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A semantic data table, built from `columns` and `rows`: a `<table>` with a caption (`<caption>`), column headers (`scope="col"`), optional row headers and cells that accept any content through the `cell` function. It is generic: the row type flows from the `rows` to the columns. When the table is wider than the space available, the container scrolls horizontally and becomes a focusable region with the name of the table, for keyboard-only users. Before it scrolls, the table shrinks its columns to their content; `--enchase-table-element-min-width` sets a width that it never goes below. It does not order or paginate the data itself: with `sortable` columns, `sort` and `onSortChange` it draws the sort buttons and marks `aria-sort` while the app orders the `rows`, and for pages you use the `Pagination` next to it. `stickyHeader` keeps the header in view while the rows scroll, `loading` swaps the rows for placeholders, and `selectedKeys` adds a column of checkboxes, with a select all in the header, that the app keeps in state. It accepts a `ref`, which goes to the container, and the attributes of the `<div>`; `className` and `style` go to it as well.'
+          'A semantic data table, built from `columns` and `rows`: a `<table>` with a caption (`<caption>`), column headers (`scope="col"`), optional row headers and cells that accept any content through the `cell` function. It is generic: the row type flows from the `rows` to the columns. When the table is wider than the space available, the container scrolls horizontally and becomes a focusable region with the name of the table, for keyboard-only users. Before it scrolls, the table shrinks its columns to their content; `--enchase-table-element-min-width` sets a width that it never goes below. It does not order or paginate the data itself: with `sortable` columns, `sort` and `onSortChange` it draws the sort buttons and marks `aria-sort` while the app orders the `rows`, and for pages you use the `Pagination` next to it. `stickyHeader` keeps the header in view while the rows scroll, `loading` swaps the rows for placeholders, `selectedKeys` adds a column of checkboxes, with a select all in the header, that the app keeps in state, `sticky` on a column keeps it against the start or the end edge while the table scrolls sideways, and `renderExpandedRow` gives each row a button that opens a detail row under it. It accepts a `ref`, which goes to the container, and the attributes of the `<div>`; `className` and `style` go to it as well.'
       }
     }
   },
@@ -164,7 +245,7 @@ const meta = {
   argTypes: {
     columns: {
       description:
-        'Columns of the table, in the order they appear on screen. Each one has `key` (the field of the row that it shows), `header` (text or nodes, such as an abbreviation or a unit in small type) and, optionally, `cell` (a function that returns the content of the cell of a row), `align` (`start`, `center` or `end`), `width` (CSS width, such as `8rem`), `rowHeader` (its cells become row headers) and `sortable` (puts a button in the header, which holds the header, so it cannot hold a button or a link). Without `cell`, the column shows `row[key]` as text.',
+        'Columns of the table, in the order they appear on screen. Each one has `key` (the field of the row that it shows), `header` (text or nodes, such as an abbreviation or a unit in small type) and, optionally, `cell` (a function that returns the content of the cell of a row), `align` (`start`, `center` or `end`), `width` (CSS width, such as `8rem`), `rowHeader` (its cells become row headers), `sortable` (puts a button in the header, which holds the header, so it cannot hold a button or a link) and `sticky` (`start` or `end`: keeps the column against that edge while the table scrolls sideways; see the Sticky columns story). Without `cell`, the column shows `row[key]` as text.',
       control: false
     },
     rows: {
@@ -222,6 +303,26 @@ const meta = {
     },
     onSelectedKeysChange: {
       description: 'Called with the whole new list of keys when a row box or the select all box is used. A row is added at the end or taken out; the select all adds the rows that are missing, or takes out the rows of the table when they are all selected. It does not change anything by itself: pass the list back in `selectedKeys`. The names of the boxes come from the `selectRow` and `selectAllRows` labels, and each row box also reads the row header.',
+      control: false
+    },
+    renderExpandedRow: {
+      description: 'Turns the rows into rows that expand: it returns the content of the detail row of a row, which opens right under it. Passing it adds a column after the selection one, with a button per row that reads `aria-expanded` and points to the detail row with `aria-controls`, and a header whose name is hidden from the eye. The detail is one `<tr>` with one `<td>` that spans every column, and it only exists in the DOM while it is open. It takes the width of the visible window of the table, not the scrollable width, so it stays in view when the table scrolls sideways. The detail row has no box and does not count in the selection, in the stripes or in the sort: it follows its row. The name of each button reads the row header, as the selection boxes do.',
+      control: false
+    },
+    expandedKeys: {
+      description: 'The keys of the open rows, in a list that the app keeps. Passing it, even empty, makes the open rows controlled: the table shows what is passed back and reports each change in `onExpandedKeysChange`. A key is what `getRowKey` returns for the row, or its position when there is no `getRowKey`, so pass `getRowKey` when the rows can be sorted or filtered. A key of a row that is not in the table, or of a row that `isRowExpandable` refuses, opens nothing.',
+      control: false
+    },
+    defaultExpandedKeys: {
+      description: 'The keys of the rows that start open, when the table keeps the open rows itself (without `expandedKeys`). It is read once.',
+      control: false
+    },
+    onExpandedKeysChange: {
+      description: 'Called with the whole new list of keys when a button is used: the row is added at the end or taken out. It runs in the controlled and in the uncontrolled mode. In the controlled one, pass the list back in `expandedKeys`.',
+      control: false
+    },
+    isRowExpandable: {
+      description: 'Says whether a row has a detail row. A row that returns `false` gets no button and an empty cell, and never opens, even if its key is in `expandedKeys`. Without it, every row expands.',
       control: false
     },
     loading: {
@@ -334,4 +435,84 @@ export const CustomHooks: Story = {
     }
   },
   render: () => <HooksDemo />
+}
+
+export const StickyColumns: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: '`sticky: "start"` or `"end"` on a column keeps it against that edge while the table scrolls sideways, here the order and the customer at the start and the total at the end. The values are logical, so they mirror in right-to-left text. Only the columns of the run that begins at the first column (`start`) and of the run that ends at the last one (`end`) are fixed; a marked column anywhere else scrolls with the others. A line appears on the inner edge of each group only while there is content scrolled under it. The offsets are measured, so the columns can have any width. The box here is 36 rem wide and the table is held at 56 rem with `--enchase-table-element-min-width`, so scroll it sideways.'
+      }
+    }
+  },
+  render: () => (
+    <div style={narrow('36rem')}>
+      <Table caption="Shipments" columns={shipmentColumns} rows={shipments.slice(0, 6)} getRowKey={(row) => row.id} />
+    </div>
+  )
+}
+
+export const StickyWithSelectionAndHeader: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: 'The column of checkboxes joins the fixed columns at the start when the first column is fixed, and the sticky header goes over them: the corner where the two cross stays in place whatever the scroll. Every cell of a fixed column is opaque in every state of the row (plain, striped, selected and under the pointer), so nothing shows through. A control that takes the keyboard focus is scrolled out from behind a fixed column. Here the table has a height limit of 18 rem.'
+      }
+    }
+  },
+  render: () => {
+    const Demo = () => {
+      const [selected, setSelected] = useState<TableRowKey[]>(['#1041'])
+
+      return (
+        <div style={narrow('36rem')}>
+          <Table caption="Shipments" columns={shipmentColumns} rows={shipments} getRowKey={(row) => row.id} striped stickyHeader selectedKeys={selected} onSelectedKeysChange={setSelected} style={{ maxBlockSize: '18rem' }} />
+        </div>
+      )
+    }
+
+    return <Demo />
+  }
+}
+
+export const ExpandableRows: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: 'With `renderExpandedRow` every row gets a button in a new column. It opens a detail row right under the row, a single cell that spans every column, and it keeps the focus on the button. The name of the button says which row it opens. `isRowExpandable` leaves out the rows without detail: here the pending orders have no button. Without `expandedKeys` the table keeps the open rows itself, starting from `defaultExpandedKeys`.'
+      }
+    }
+  },
+  render: () => (
+    <div style={{ inlineSize: 'min(48rem, 100%)' }}>
+      <Table caption="Shipments" columns={columns.slice(0, 2).concat(columns.slice(3))} rows={shipments.slice(0, 6)} getRowKey={(row) => row.id} defaultExpandedKeys={['#1042']} isRowExpandable={hasShipmentDetails} renderExpandedRow={detailsOf} />
+    </div>
+  )
+}
+
+export const ControlledExpansion: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: '`expandedKeys` and `onExpandedKeysChange` make the open rows the app\'s: the callback gets the whole new list of keys and the table shows what is passed back, as with `selectedKeys`. The buttons above the table open and close every row that has a detail.'
+      }
+    }
+  },
+  render: () => <ExpandedDemo />
+}
+
+export const StickyAndExpandableInNarrowBox: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: 'Everything together in a box of 28 rem: the order fixed at the start, with the selection and detail columns that go with it, the total fixed at the end, a sticky header, stripes (that follow the data rows and skip the detail ones) and an open detail row. The detail takes the width of the visible window, so its text stays in view when the table scrolls sideways, while the fixed columns stay in place.'
+      }
+    }
+  },
+  render: () => <EverythingDemo />
 }
