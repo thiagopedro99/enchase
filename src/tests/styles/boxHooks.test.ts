@@ -92,6 +92,10 @@ const environment = /env\([^)]*\)/g
 
 const floor = (name: string, value: string) => name.startsWith('min-') && value === '24px'
 
+const handedDown = ['--enchase-table-cell-background-sticky']
+
+const declaredHooks = (css: string) => (css.match(/^\s*--enchase-[a-z-]+-(?:padding|margin|gap|width|height|background|color|border-color|shadow)[a-z-]*:/gm) ?? []).map((line) => line.trim().slice(0, -1))
+
 describe('the space, the size, the colors and the shadows of the components', () => {
   const files = walk(root, /\.module\.css$/)
     .map((file) => [relative(file), readFileSync(file, 'utf8')] as const)
@@ -163,8 +167,18 @@ describe('the space, the size, the colors and the shadows of the components', ()
   })
 
   it('only reads the hooks, never declares them', () => {
-    const declaring = files.filter(([, css]) => /^\s*--enchase-[a-z-]+-(?:padding|margin|gap|width|height|background|color|border-color|shadow)[a-z-]*:/m.test(css)).map(([name]) => name)
+    const declaring = files.filter(([, css]) => declaredHooks(css).some((hook) => !handedDown.includes(hook))).map(([name]) => name)
 
     expect(declaring).toEqual([])
+  })
+
+  it('lets only the Card hand a hook down to a Table inside it, with the chain of its own background by variant', () => {
+    const declaring = files.filter(([, css]) => declaredHooks(css).some((hook) => handedDown.includes(hook))).map(([name]) => name)
+    const card = files.find(([name]) => name === 'common/Card/styles.module.css')?.[1] ?? ''
+
+    expect(declaring).toEqual(['common/Card/styles.module.css'])
+    for (const [variant, token] of [['default', 'surface-container'], ['elevated', 'surface-container-low'], ['outlined', 'surface']]) {
+      expect(card).toContain(`--enchase-table-cell-background-sticky: var(--enchase-card-background-${variant}, var(--enchase-color-${token}));`)
+    }
   })
 })
