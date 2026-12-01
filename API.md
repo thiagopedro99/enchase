@@ -2806,7 +2806,7 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | --- | --- | --- |
 | `--enchase-stepper-connector-background` | `var(--enchase-color-border-strong)` | `background-color` |
 | `--enchase-stepper-connector-background-complete` | `var(--enchase-color-primary)` | `background-color` |
-| `--enchase-stepper-connector-gap` | `0.25rem` (`--enchase-space-xs`) | `--stepper-connector-clear` |
+| `--enchase-stepper-connector-gap` | `0.25rem` (`--enchase-space-xs`) | `inset-block-start`, `inset-block-end` |
 | `--enchase-stepper-description-color` | `var(--enchase-color-text-secondary)` | `color` |
 | `--enchase-stepper-description-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
 | `--enchase-stepper-description-font-size-md` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` |
@@ -2849,8 +2849,8 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-stepper-marker-radius` | `9999px` (`--enchase-radius-full`) | `border-radius` |
 | `--enchase-stepper-optional-color` | `var(--enchase-color-text-secondary)` | `color` |
 | `--enchase-stepper-optional-font-weight` | `400` (`--enchase-font-weight-regular`) | `font-weight` |
-| `--enchase-stepper-step-padding-block-end` | `2rem` (`--enchase-space-xl`) | `padding-block-end` |
-| `--enchase-stepper-trigger-padding-block` | `0.25rem` (`--enchase-space-xs`) | `padding-block`, `margin-block-start`, `inset-block-start` |
+| `--enchase-stepper-step-padding-block-end` | `1rem` (`--enchase-space-md`) | `padding-block-end` |
+| `--enchase-stepper-trigger-padding-block` | `0.25rem` (`--enchase-space-xs`) | `padding-block`, `margin-block-start`, `inset-block-start`, `inset-block-end` |
 | `--enchase-stepper-trigger-padding-inline` | `0.25rem` (`--enchase-space-xs`) | `padding-inline`, `inset-inline-start` |
 | `--enchase-stepper-trigger-radius` | `0.625rem` (`--enchase-radius-button`) | `border-radius` |
 

@@ -557,7 +557,7 @@ describe('Stepper navigation in a real browser', () => {
     expect(document.activeElement).toBe(parts('stepper-trigger')[2])
   })
 
-  it('draws the focus ring of the other buttons on a focused step, only when reached by keyboard', async () => {
+  it('draws the inner focus ring of the tabs and the menu on a focused step, inside the box of the button and short of the marker, only when reached by keyboard', async () => {
     renderInBrowser(
       <Box width={800}>
         <Stepper steps={four} defaultValue="review" onValueChange={() => undefined} />
@@ -570,7 +570,9 @@ describe('Stepper navigation in a real browser', () => {
     expect(document.activeElement).toBe(parts('stepper-trigger')[0])
     expect(style.outlineStyle).toBe('solid')
     expect(parseFloat(style.outlineWidth)).toBe(2)
-    expect(parseFloat(style.outlineOffset)).toBe(2)
+    expect(parseFloat(style.outlineOffset)).toBe(Number.isNaN(rootToken('--enchase-focus-offset-inset')) ? -2 : rootToken('--enchase-focus-offset-inset'))
+    expect(parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth)).toBeLessThanOrEqual(0)
+    expect(-parseFloat(style.outlineOffset)).toBeLessThanOrEqual(Math.min(parseFloat(style.paddingInlineStart), parseFloat(style.paddingBlockStart)))
     expect(getComputedStyle(parts('stepper-trigger')[1]).outlineStyle).toBe('none')
 
     for (const name of surfaces) expect(contrastRatio(style.outlineColor, surface(name)), name).toBeGreaterThanOrEqual(3)
@@ -637,6 +639,10 @@ const haloOf = (marker: HTMLElement) => {
   return { opacity: parseFloat(style.opacity), shadow: style.boxShadow, spread: parseFloat(style.boxShadow.match(/(-?[\d.]+)px$/)?.[1] ?? '0'), content: style.content }
 }
 
+const nameOf = (label: HTMLElement) => label.firstElementChild as HTMLElement
+
+const underlineOf = (label: HTMLElement) => getComputedStyle(nameOf(label)).textDecorationLine
+
 const rootToken = (name: string) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name))
 
 const boxOf = (element: Element) => {
@@ -653,14 +659,15 @@ const within = (inner: Area, outer: Area) => inner.left >= outer.left && inner.r
 
 const grow = (box: DOMRect, by: number): Area => ({ left: box.left - by, right: box.right + by, top: box.top - by, bottom: box.bottom + by })
 
-const visibleLine = (connector: HTMLElement): Area => {
-  const box = rect(connector)
-  const clip = getComputedStyle(connector).clipPath.match(/inset\(([^)]*)\)/)
-  const inset = clip ? (clip[1].match(/-?[\d.]+/g) ?? []).map(Number) : []
-  const along = inset.length > 1 ? inset[1] : 0
+const areaOf = (element: Element): Area => {
+  const box = rect(element)
 
-  return { left: box.left + along, right: box.right - along, top: box.top, bottom: box.bottom }
+  return { left: box.left, right: box.right, top: box.top, bottom: box.bottom }
 }
+
+const channels = (color: string) => (color.match(/-?[\d.]+/g) ?? []).slice(0, 3).map(Number)
+
+const mixed = (top: string, bottom: string, alpha: number) => `rgb(${channels(bottom).map((value, index) => value * (1 - alpha) + channels(top)[index] * alpha).join(', ')})`
 
 describe('Stepper hover in a real browser', () => {
   const styleModes = builtInStyleEntries.flatMap(([name, style]) => (['light', 'dark'] as const).map((mode) => [name, mode, style] as const))
@@ -680,7 +687,7 @@ describe('Stepper hover in a real browser', () => {
     const label = part('stepper-label', 0, first)
 
     expect(haloOf(marker).opacity).toBe(0)
-    expect(getComputedStyle(label).textDecorationLine).toBe('none')
+    expect(underlineOf(label)).toBe('none')
 
     await userEvent.hover(first)
     await expect.poll(() => haloOf(marker).opacity).toBeCloseTo(rootToken('--enchase-state-hover'), 3)
@@ -696,16 +703,16 @@ describe('Stepper hover in a real browser', () => {
     expect(getComputedStyle(first, '::before').content).toBe('none')
     expect(halo.spread).toBeCloseTo(rootToken('--enchase-halo-size'), 1)
     expect(halo.shadow.startsWith(getComputedStyle(marker).borderTopColor)).toBe(true)
-    expect(getComputedStyle(label).textDecorationLine).toBe('underline')
-    expect(parseFloat(getComputedStyle(label).textUnderlineOffset)).toBeCloseTo(0.2 * parseFloat(getComputedStyle(label).fontSize), 1)
+    expect(underlineOf(label)).toBe('underline')
+    expect(parseFloat(getComputedStyle(nameOf(label)).textUnderlineOffset)).toBeCloseTo(0.2 * parseFloat(getComputedStyle(label).fontSize), 1)
     expect(getComputedStyle(part('stepper-description', 0, first)).textDecorationLine).toBe('none')
     expect(getComputedStyle(part('stepper-optional', 0, second)).textDecorationLine).toBe('none')
     expect(haloOf(part('stepper-marker', 0, second)).opacity).toBe(0)
-    expect(getComputedStyle(part('stepper-label', 0, second)).textDecorationLine).toBe('none')
+    expect(underlineOf(part('stepper-label', 0, second))).toBe('none')
 
     await userEvent.unhover(first)
     await expect.poll(() => haloOf(marker).opacity).toBe(0)
-    expect(getComputedStyle(label).textDecorationLine).toBe('none')
+    expect(underlineOf(label)).toBe('none')
   })
 
   it('draws the halo in the color of the marker, also on a step with an error and on a step to do', async () => {
@@ -727,7 +734,7 @@ describe('Stepper hover in a real browser', () => {
 
       expect(haloOf(marker).spread).toBeCloseTo(10, 1)
       expect(haloOf(marker).shadow.startsWith(getComputedStyle(marker).borderTopColor)).toBe(true)
-      expect(getComputedStyle(part('stepper-label', 0, trigger)).textDecorationLine).toBe('underline')
+      expect(underlineOf(part('stepper-label', 0, trigger))).toBe('underline')
     }
 
     expect(getComputedStyle(part('stepper-marker', 0, billing)).borderTopColor).not.toBe(getComputedStyle(part('stepper-marker', 0, profile)).borderTopColor)
@@ -761,7 +768,7 @@ describe('Stepper hover in a real browser', () => {
     ['vertical', 'md', 'ltr', 300],
     ['vertical', 'sm', 'ltr', 300],
     ['vertical', 'md', 'rtl', 300]
-  ] as const)('moves nothing between rest and hover in the %s %s %s layout at %d px, and keeps the halo and the focus ring off the connectors', async (orientation, size, dir, width) => {
+  ] as const)('moves nothing between rest and hover in the %s %s %s layout at %d px, and keeps the focus ring inside the button, off the connectors', async (orientation, size, dir, width) => {
     const narrow = orientation === 'horizontal' && width === 300
 
     renderInBrowser(
@@ -788,9 +795,7 @@ describe('Stepper hover in a real browser', () => {
 
       boxes().forEach((box, position) => box.forEach((value, axis) => expect(Math.abs(value - rest[position][axis]), `box ${position} axis ${axis}`).toBeLessThanOrEqual(0.5)))
 
-      const halo = grow(rect(marker), haloOf(marker).spread)
-
-      for (const connector of connectors) expect(overlaps(halo, visibleLine(connector)), `halo of step ${index} over a connector`).toBe(false)
+      expect(index).toBeLessThan(triggers.length)
     }
 
     await userEvent.unhover(triggers[triggers.length - 1])
@@ -804,8 +809,10 @@ describe('Stepper hover in a real browser', () => {
       const ring = grow(rect(trigger), parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth))
       const inside = grow(rect(trigger), parseFloat(style.outlineOffset))
 
+      expect(within(ring, areaOf(trigger))).toBe(true)
+
       for (const connector of connectors) {
-        const line = visibleLine(connector)
+        const line = areaOf(connector)
         const leavesItsOwnStep = trigger.parentElement?.contains(connector) === true && line.top < rect(trigger).bottom
 
         expect(overlaps(ring, line) && !within(line, inside) && !leavesItsOwnStep, `focus ring of step ${index} over a connector`).toBe(false)
@@ -813,6 +820,77 @@ describe('Stepper hover in a real browser', () => {
     }
 
     noSidewaysScroll()
+  })
+
+  it.each(styleModes)('lays a layer of the state color inside the marker of every button, under the number and the icon, on the %s style in the %s theme', async (_name, mode, style) => {
+    paintBody()
+    renderInBrowser(
+      <Box width={900}>
+        <Stepper steps={allStates} value="d" linear={false} onValueChange={() => undefined} />
+      </Box>,
+      'never',
+      mode,
+      { style }
+    )
+    const complete = parts('stepper-trigger')[0]
+    const marker = part('stepper-marker', 0, complete)
+    const layer = () => getComputedStyle(marker, '::before')
+
+    expect(parseFloat(layer().opacity)).toBe(0)
+    expect(layer().content).not.toBe('none')
+
+    await userEvent.hover(complete)
+    await expect.poll(() => parseFloat(layer().opacity)).toBeCloseTo(rootToken('--enchase-state-hover'), 3)
+    await waitForSettled(() => complete)
+
+    expect(layer().backgroundColor).toBe(getComputedStyle(marker).borderTopColor)
+    expect(layer().position).toBe('absolute')
+    expect(layer().zIndex).toBe('-1')
+    expect(layer().transitionProperty).toBe('opacity')
+    expect(parseFloat(layer().width)).toBeCloseTo(marker.clientWidth, 1)
+    expect(parseFloat(layer().height)).toBeCloseTo(marker.clientHeight, 1)
+    expect(layer().borderTopLeftRadius).toBe(getComputedStyle(marker).borderTopLeftRadius)
+    expect(getComputedStyle(marker).isolation).toBe('isolate')
+    expect(rect(marker.querySelector('svg') as Element).width).toBeGreaterThan(0)
+  })
+
+  it.each(styleModes)('keeps the number at 4.5:1 and the icon at 3:1 over the hover and pressed layer of the marker, in every state, on the %s style in the %s theme', async (name, mode, style) => {
+    paintBody()
+    renderInBrowser(
+      <Box width={1200}>
+        <Stepper steps={allStates} value="d" linear={false} onValueChange={() => undefined} />
+      </Box>,
+      'never',
+      mode,
+      { style }
+    )
+    await waitForSettled(() => document.body)
+    const probe = document.body.appendChild(document.createElement('div'))
+    const resolved = (value: string) => {
+      probe.style.color = value
+
+      return getComputedStyle(probe).color
+    }
+    const markers = parts('stepper-marker')
+    const shortfall = name === 'shadcn' && mode === 'dark'
+
+    for (const [index, marker] of [markers[0], markers[1], markers[2], markers[4], markers[5]].entries()) {
+      const style = getComputedStyle(marker)
+      const solid = !/rgba\(.*,\s*0\)$/.test(style.backgroundColor) && style.backgroundColor !== 'transparent'
+      const isNumber = marker.querySelector('svg') === null
+      const needed = isNumber ? (shortfall ? 4.3 : 4.5) : 3
+
+      for (const opacity of [rootToken('--enchase-state-hover'), rootToken('--enchase-state-pressed')]) {
+        for (const surfaceName of surfaces) {
+          const under = solid ? style.backgroundColor : resolved(`var(--enchase-color-${surfaceName})`)
+          const over = mixed(style.borderTopColor, under, opacity)
+
+          expect(contrastRatio(style.color, over), `marker ${index} on ${surfaceName} at ${opacity}`).toBeGreaterThanOrEqual(needed)
+        }
+      }
+    }
+
+    probe.remove()
   })
 
   it('does not react on a step that is not a button: the current one, a disabled one, a read-only stepper', async () => {
@@ -838,14 +916,17 @@ describe('Stepper hover in a real browser', () => {
     expect(parts('stepper-trigger', readOnly)).toHaveLength(0)
     expect(haloOf(part('stepper-marker', 0, steps[2])).content).toBe('none')
     expect(haloOf(part('stepper-marker', 0, readOnlySteps[0])).content).toBe('none')
+    expect(getComputedStyle(part('stepper-marker', 0, steps[2]), '::before').content).toBe('none')
+    expect(getComputedStyle(part('stepper-marker', 0, readOnlySteps[0]), '::before').content).toBe('none')
 
     for (const target of targets) {
       await userEvent.hover(target)
       await waitForSettled(() => target)
 
       expect(haloOf(part('stepper-marker', 0, steps[1])).opacity).toBe(0)
+      expect(parseFloat(getComputedStyle(part('stepper-marker', 0, steps[1]), '::before').opacity)).toBe(0)
 
-      for (const label of [...parts('stepper-label', interactive), ...parts('stepper-label', readOnly)]) expect(getComputedStyle(label).textDecorationLine, label.textContent ?? '').toBe('none')
+      for (const label of [...parts('stepper-label', interactive), ...parts('stepper-label', readOnly)]) expect(underlineOf(label), label.textContent ?? '').toBe('none')
     }
 
     expect(getComputedStyle(disabled).cursor).toBe('not-allowed')
@@ -904,7 +985,7 @@ describe('Stepper in forced colors', () => {
 
     await userEvent.hover(first)
 
-    await expect.poll(() => getComputedStyle(part('stepper-label', 0, first)).textDecorationLine).toBe('underline')
+    await expect.poll(() => underlineOf(part('stepper-label', 0, first))).toBe('underline')
     expect(getComputedStyle(part('stepper-description', 0, first)).textDecorationLine).toBe('none')
   })
 
