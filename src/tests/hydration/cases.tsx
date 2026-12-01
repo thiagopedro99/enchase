@@ -25,6 +25,7 @@ import { FileUpload } from '@components/common/FileUpload/index.tsx'
 import { Stepper } from '@components/common/Stepper/index.tsx'
 import { Timeline } from '@components/common/Timeline/index.tsx'
 import { CodeBlock } from '@components/common/CodeBlock/index.tsx'
+import { Tree } from '@components/common/Tree/index.tsx'
 import { Skeleton } from '@components/common/Skeleton/index.tsx'
 import { Slider } from '@components/common/Slider/index.tsx'
 import { Textarea } from '@components/common/Textarea/index.tsx'
@@ -95,6 +96,9 @@ export const hydrationCases: HydrationCase[] = [
   { name: 'Timeline that is split, small and with headings', element: <Timeline layout="split" size="sm" titleAs="h3" items={[{ title: 'Signed in', time: 'Today' }, { title: 'Password changed', time: 'Yesterday', tone: 'error', current: true }]} /> },
   { name: 'CodeBlock', element: <CodeBlock label="total.ts" language="TypeScript" code={'const total = 1\nconsole.log(total)'} /> },
   { name: 'CodeBlock with highlighted children, line numbers and wrapping', element: <CodeBlock code={'const a = 1\n// done'} showLineNumbers wrap copy={false} label="a.ts"><span data-token="keyword">const</span> a = <span data-token="number">1</span>{'\n'}<span data-token="comment">// done</span></CodeBlock> },
+  { name: 'Tree', element: <Tree ariaLabel="Files" defaultExpandedValues={['src']} items={[{ value: 'src', label: 'src', children: [{ value: 'index', label: 'index.ts' }, { value: 'locked', label: 'locked.ts', disabled: true }] }, { value: 'readme', label: 'README.md' }, { value: 'docs', label: 'docs', children: [] }]} /> },
+  { name: 'Tree with a selected item, small', element: <Tree ariaLabel="Files" size="sm" selectionMode="single" defaultSelectedValues={['index']} defaultExpandedValues={['src']} items={[{ value: 'src', label: 'src', icon: <svg width="16" height="16" aria-hidden="true" />, children: [{ value: 'index', label: 'index.ts' }] }, { value: 'readme', label: 'README.md' }]} /> },
+  { name: 'Tree with marks and a cascade', element: <Tree ariaLabel="Permissions" selectionMode="multiple" cascade defaultSelectedValues={['read', 'plans']} defaultExpandedValues={['projects', 'billing']} onAction={noop} items={[{ value: 'projects', label: 'Projects', children: [{ value: 'read', label: 'Read' }, { value: 'write', label: 'Write' }] }, { value: 'billing', label: 'Billing', children: [{ value: 'plans', label: 'Plans', disabled: true }] }]} /> },
   {
     name: 'Fields with the label at the start of the control, the variants and the required mark',
     element: (
