@@ -334,6 +334,32 @@ export const Permissions = () => {
   const [selected, setSelected] = useState<string[]>(['read'])
 
   return <Tree ariaLabel="Permissions" items={items} selectionMode="multiple" cascade selectedValues={selected} onSelectedValuesChange={setSelected} defaultExpandedValues={['projects']} />
+`useTableColumnResize`, from `enchase/experimental/table-column-resize`, lets the people who read a `Table` change the width of its columns. It is a hook and not a component, and it weighs only for those who import it: the `Table` itself only gained `headerExtra` on a column, a place in the header cell, after the header, that the hook fills with a handle and that is also the place for a filter or a menu button of the column. The hook takes the `columns` of the `Table`, each one with `resizable` (`true` by default), `minWidth` and `maxWidth` in px, the widths (`widths` in px by `key`, or `defaultWidths`, with `onWidthsChange`), and returns `columns` ready for the `Table`, `tableProps` (spread them on the `Table`), `widths` and `reset(key?)`, which takes one column, or all of them, back to the automatic width. A column with no width in the state stays automatic, and the width kept is the one that the browser really gave: a column does not get narrower than its content, and the table scrolls inside its box when the widths go past it. The handle is a `separator` that takes the focus: the arrows change the width by 16 px (64 px with Shift), Home and End go to the limits, Enter goes back to automatic and Escape cancels a drag. With the pointer, dragging changes the width, a double click goes back to automatic, and a click without moving waits for a second click anywhere in the table that says where the column ends, so that there is a way that does not drag (2.5.7 of WCAG 2.2). The table does not render again while it drags: the state is written when the pointer is released.
+
+```tsx
+'use client'
+
+import { Table } from 'enchase'
+import { useTableColumnResize } from 'enchase/experimental/table-column-resize'
+
+import type { TableResizeColumn } from 'enchase/experimental/table-column-resize'
+
+type Customer = { id: string; name: string; city: string }
+
+const columns: TableResizeColumn<Customer>[] = [
+  { key: 'name', header: 'Customer', rowHeader: true, minWidth: 96 },
+  { key: 'city', header: 'City', maxWidth: 320 }
+]
+
+const customers: Customer[] = [
+  { id: '1', name: 'Ana', city: 'Recife' },
+  { id: '2', name: 'Bruno', city: 'Curitiba' }
+]
+
+export const Customers = () => {
+  const resize = useTableColumnResize({ columns, defaultWidths: { name: 240 } })
+
+  return <Table caption="Customers" {...resize.tableProps} columns={resize.columns} rows={customers} getRowKey={(customer) => customer.id} />
 }
 ```
 
@@ -383,6 +409,7 @@ The Storybook has a Density item in the toolbar and a System/Density page with t
 | `enchase/experimental/timeline` | `Timeline`, the vertical list of events in order, new and not yet part of the stable API. See [Experimental](#experimental). |
 | `enchase/experimental/code-block` | `CodeBlock`, a block of code with a bar, a copy button and scroll, new and not yet part of the stable API. See [Experimental](#experimental). |
 | `enchase/experimental/tree` | `Tree`, a tree of items that open and close, new and not yet part of the stable API. See [Experimental](#experimental). |
+| `enchase/experimental/table-column-resize` | `useTableColumnResize`, the hook that lets the columns of a `Table` change their width, new and not yet part of the stable API. See [Experimental](#experimental). |
 | `enchase/styles.css` | The CSS of the components. |
 | `enchase/styles.layer.css` | The same CSS inside `@layer enchase`. |
 | `enchase/css/<name>.css` | The CSS of one component, cut from `enchase/styles.css`. `enchase/css/index.json` is the map: the file of each component and the files it needs. |

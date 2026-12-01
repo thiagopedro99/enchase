@@ -114,6 +114,7 @@ O `GlobalStyles` é opcional. Ele acrescenta uma folha pequena, em `@layer encha
 | `enchase/experimental/timeline` | `Timeline`, a lista vertical de acontecimentos em ordem, nova e ainda fora da API estável. Veja "Experimental". |
 | `enchase/experimental/code-block` | `CodeBlock`, um bloco de código com barra, botão de copiar e rolagem, novo e ainda fora da API estável. Veja "Experimental". |
 | `enchase/experimental/tree` | `Tree`, uma árvore de itens que abrem e fecham, nova e ainda fora da API estável. Veja "Experimental". |
+| `enchase/experimental/table-column-resize` | `useTableColumnResize`, o hook que deixa as colunas de uma `Table` mudarem de largura, novo e ainda fora da API estável. Veja "Experimental". |
 | `enchase/styles.css` | CSS dos componentes. |
 | `enchase/styles.layer.css` | O mesmo CSS dentro de `@layer enchase`. |
 | `enchase/css/<nome>.css` | O CSS de um componente, cortado de `enchase/styles.css`. O `enchase/css/index.json` é o mapa: o arquivo de cada componente e os arquivos de que ele precisa. |
@@ -1164,6 +1165,32 @@ export const Permissions = () => {
   const [selected, setSelected] = useState<string[]>(['read'])
 
   return <Tree ariaLabel="Permissões" items={items} selectionMode="multiple" cascade selectedValues={selected} onSelectedValuesChange={setSelected} defaultExpandedValues={['projects']} />
+O `useTableColumnResize`, de `enchase/experimental/table-column-resize`, deixa quem lê uma `Table` mudar a largura das colunas. É um hook e não um componente, e só pesa para quem o importa: a `Table` só ganhou o `headerExtra` na coluna, um lugar na célula do cabeçalho, depois do cabeçalho, que o hook preenche com uma alça e que serve também para um botão de filtro ou de menu da coluna. O hook recebe as `columns` da `Table`, cada uma com `resizable` (`true` por padrão), `minWidth` e `maxWidth` em px, as larguras (`widths` em px por `key`, ou `defaultWidths`, com `onWidthsChange`), e devolve `columns` prontas para a `Table`, `tableProps` (espalhe-as na `Table`), `widths` e `reset(key?)`, que volta uma coluna, ou todas, à largura automática. Uma coluna sem largura no estado fica automática, e a largura guardada é a que o navegador realmente deu: a coluna não fica mais estreita que o conteúdo, e a tabela rola dentro da caixa quando as larguras passam dela. A alça é um `separator` que recebe o foco: as setas mudam a largura de 16 em 16 px (64 px com Shift), Home e End vão aos limites, Enter volta ao automático e Escape cancela um arrasto. Com o ponteiro, arrastar muda a largura, o duplo clique volta ao automático, e um clique sem mover espera um segundo clique em qualquer ponto da tabela que diz onde a coluna termina, para haver um jeito que não arrasta (o 2.5.7 do WCAG 2.2). A tabela não é renderizada de novo enquanto arrasta: o estado é escrito quando o ponteiro é solto.
+
+```tsx
+'use client'
+
+import { Table } from 'enchase'
+import { useTableColumnResize } from 'enchase/experimental/table-column-resize'
+
+import type { TableResizeColumn } from 'enchase/experimental/table-column-resize'
+
+type Cliente = { id: string; nome: string; cidade: string }
+
+const colunas: TableResizeColumn<Cliente>[] = [
+  { key: 'nome', header: 'Cliente', rowHeader: true, minWidth: 96 },
+  { key: 'cidade', header: 'Cidade', maxWidth: 320 }
+]
+
+const clientes: Cliente[] = [
+  { id: '1', nome: 'Ana', cidade: 'Recife' },
+  { id: '2', nome: 'Bruno', cidade: 'Curitiba' }
+]
+
+export const Clientes = () => {
+  const resize = useTableColumnResize({ columns: colunas, defaultWidths: { nome: 240 } })
+
+  return <Table caption="Clientes" {...resize.tableProps} columns={resize.columns} rows={clientes} getRowKey={(cliente) => cliente.id} />
 }
 ```
 

@@ -2934,6 +2934,20 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-table-row-header-font-weight` | `500` (`--enchase-font-weight-medium`) | `font-weight` |
 | `--enchase-table-sort-gap` | `0.25rem` (`--enchase-space-xs`) | `gap` |
 
+### TableResizeHandle
+
+| Hook | Default | Property |
+| --- | --- | --- |
+| `--enchase-table-resize-handle-border-width` | `1px` (`--enchase-border-width-strong`) | `--table-resize-handle-line` |
+| `--enchase-table-resize-handle-color` | `var(--enchase-color-border-strong)` | `border-inline-start-color` |
+| `--enchase-table-resize-handle-color-active` | `var(--enchase-color-primary)` | `border-inline-start-color` |
+| `--enchase-table-resize-handle-color-focus` | `var(--enchase-color-primary)` | `border-inline-start-color` |
+| `--enchase-table-resize-handle-color-hover` | `var(--enchase-color-primary)` | `border-inline-start-color` |
+| `--enchase-table-resize-handle-duration` | `150ms` (`--enchase-motion-duration-fast`) | `transition` |
+| `--enchase-table-resize-handle-ease` | `cubic-bezier(0.2, 0, 0, 1)` (`--enchase-motion-ease-out`) | `transition` |
+| `--enchase-table-resize-handle-inset-block` | `25%` | `inset-block` |
+| `--enchase-table-resize-handle-size` | `24px` | `--table-resize-handle-size` |
+
 ### Tabs
 
 | Hook | Default | Property |
