@@ -98,7 +98,7 @@ describe('Source of an example', () => {
       const sources = files.flatMap(({ code }) => [...textOf(code).matchAll(/from '([^']+)'/g)].map((match) => match[1] ?? ''))
 
       expect(
-        sources.filter((source) => !['enchase', 'enchase/icons', 'enchase/experimental/empty-state', 'enchase/experimental/date-range-picker', 'enchase/experimental/file-upload', 'enchase/experimental/stepper', 'enchase/experimental/timeline', 'react'].includes(source) && !source.startsWith('./')),
+        sources.filter((source) => !['enchase', 'enchase/icons', 'enchase/experimental/empty-state', 'enchase/experimental/date-range-picker', 'enchase/experimental/file-upload', 'enchase/experimental/stepper', 'enchase/experimental/timeline', 'enchase/experimental/tree', 'enchase/experimental/table-column-resize', 'react'].includes(source) && !source.startsWith('./')),
         id
       ).toEqual([])
       expect(textOf(files.find(({ name }) => name === 'index.tsx')?.code)).toContain("from 'enchase'")
@@ -199,6 +199,13 @@ describe('Orders example', () => {
     expect(within(orders).queryByRole('list', { name: 'Histórico do pedido #4817' })).not.toBeInTheDocument()
   })
 
+  it('puts a handle to resize in every column but the one of the actions, named after its column', async () => {
+    const orders = open()
+
+    await waitFor(() => expect(within(orders).getAllByRole('separator').map((handle) => handle.getAttribute('aria-labelledby')?.split(' ').map((id) => document.getElementById(id)?.textContent).join(' '))).toEqual(['Redimensionar coluna Pedido', 'Redimensionar coluna Cliente', 'Redimensionar coluna Situação', 'Redimensionar coluna Data', 'Redimensionar coluna Total']))
+    expect(within(orders).getAllByRole('columnheader').map((header) => header.textContent)).toContain('Ações')
+  })
+
   it('filters by the search and by the status, and goes back to the first page', async () => {
     const user = userEvent.setup()
     const orders = open()
@@ -296,6 +303,31 @@ describe('Settings example', () => {
 
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     expect(screen.queryByText('Conta de demonstração: nada foi excluído.')).not.toBeInTheDocument()
+  })
+
+  it('grants a whole group of permissions at once, and leaves alone the branch that only the owner changes', async () => {
+    const user = userEvent.setup()
+    const settings = open()
+
+    await user.click(within(settings).getByRole('tab', { name: 'Permissões' }))
+
+    const tree = within(settings).getByRole('tree', { name: 'Permissões do perfil Atendimento' })
+    const item = (name: string) => within(tree).getByRole('treeitem', { name })
+
+    expect(within(settings).getByText('3 permissões concedidas')).toBeInTheDocument()
+    expect(item('Pedidos')).toHaveAttribute('aria-checked', 'mixed')
+
+    await user.click(item('Clientes').querySelector('[data-slot="tree-row"]') as HTMLElement)
+
+    expect(item('Clientes')).toHaveAttribute('aria-checked', 'true')
+    expect(item('Exportar a lista')).toHaveAttribute('aria-checked', 'true')
+    expect(within(settings).getByText('5 permissões concedidas')).toBeInTheDocument()
+
+    await user.click(item('Financeiro (só o dono da conta)').querySelector('[data-slot="tree-row"]') as HTMLElement)
+
+    expect(item('Financeiro (só o dono da conta)')).toHaveAttribute('aria-disabled', 'true')
+    expect(item('Financeiro (só o dono da conta)')).toHaveAttribute('aria-checked', 'false')
+    expect(within(settings).getByText('5 permissões concedidas')).toBeInTheDocument()
   })
 })
 

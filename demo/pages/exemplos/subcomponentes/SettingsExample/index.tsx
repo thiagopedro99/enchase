@@ -1,7 +1,8 @@
 import { Alert, Avatar, Button, Card, CheckboxGroup, ConfirmModal, Input, RadioGroup, Select, Switch, Tabs, Textarea, useToast } from 'enchase'
+import { Tree } from 'enchase/experimental/tree'
 import { useEffect, useRef, useState } from 'react'
 
-import { alerts, channels, frequencies, languages } from './defaultData.ts'
+import { alerts, channels, countGranted, frequencies, grantedAtFirst, languages, openAtFirst, permissions } from './defaultData.ts'
 import styles from './styles.module.css'
 
 import type { FormEvent } from 'react'
@@ -13,6 +14,7 @@ const SettingsExample = () => {
   const [problem, setProblem] = useState<string | undefined>(undefined)
   const [saving, setSaving] = useState(false)
   const [confirming, setConfirming] = useState(false)
+  const [granted, setGranted] = useState(grantedAtFirst)
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
@@ -76,6 +78,18 @@ const SettingsExample = () => {
     </div>
   )
 
+  const access = (
+    <div className={styles.form}>
+      <p className={styles.hint}>O que o perfil Atendimento pode fazer. Marcar um grupo marca tudo o que está dentro dele.</p>
+
+      <Tree ariaLabel="Permissões do perfil Atendimento" items={permissions} selectionMode="multiple" cascade defaultExpandedValues={openAtFirst} selectedValues={granted} onSelectedValuesChange={setGranted} />
+
+      <p className={styles.hint} role="status">
+        {countGranted(granted) === 1 ? '1 permissão concedida' : `${countGranted(granted)} permissões concedidas`}
+      </p>
+    </div>
+  )
+
   const security = (
     <div className={styles.form}>
       <div className={styles.fields}>
@@ -99,7 +113,7 @@ const SettingsExample = () => {
     <div className={styles.page}>
       <div className={styles.heading}>
         <h2 className={styles.title}>Configurações</h2>
-        <p className={styles.lead}>Seu perfil, seus avisos e a segurança da conta.</p>
+        <p className={styles.lead}>Seu perfil, seus avisos, as permissões do time e a segurança da conta.</p>
       </div>
 
       <Card>
@@ -108,6 +122,7 @@ const SettingsExample = () => {
           items={[
             { value: 'perfil', label: 'Perfil', content: profile },
             { value: 'avisos', label: 'Avisos', content: notifications },
+            { value: 'permissoes', label: 'Permissões', content: access },
             { value: 'seguranca', label: 'Segurança', content: security }
           ]}
         />

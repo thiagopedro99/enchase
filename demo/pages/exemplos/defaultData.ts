@@ -54,9 +54,9 @@ export const examples: Example[] = [
     id: 'tabela',
     label: 'Tabela com filtros',
     title: 'Tabela com filtros',
-    summary: 'Uma lista de pedidos com busca, filtro por situação e por período, ordenação pelas colunas, seleção de linhas, a linha que abre com o histórico do pedido, ações por linha, paginação e o estado de nenhum resultado. Na tela estreita, a coluna do pedido fica fixa enquanto o resto rola.',
+    summary: 'Uma lista de pedidos com busca, filtro por situação e por período, ordenação e redimensionamento das colunas, seleção de linhas, a linha que abre com o histórico do pedido, ações por linha, paginação e o estado de nenhum resultado. Na tela estreita, a coluna do pedido fica fixa enquanto o resto rola.',
     address: 'atlas.app/pedidos',
-    components: ['Input', 'Select', 'DateRangePicker', 'Table', 'Timeline', 'Badge', 'Menu', 'Pagination', 'EmptyState', 'Button', 'useToast'],
+    components: ['Input', 'Select', 'DateRangePicker', 'Table', 'useTableColumnResize', 'Timeline', 'Badge', 'Menu', 'Pagination', 'EmptyState', 'Button', 'useToast'],
     Screen: OrdersExample,
     files: [
       { name: 'index.tsx', language: 'tsx', code: ordersSource },
@@ -68,9 +68,9 @@ export const examples: Example[] = [
     id: 'configuracoes',
     label: 'Configurações',
     title: 'Configurações',
-    summary: 'Três abas de formulário: perfil com validação e botão em carregamento, avisos com chaves e grupos de opção, e segurança com uma confirmação antes da ação que não tem volta.',
+    summary: 'Quatro abas: perfil com validação e botão em carregamento, avisos com chaves e grupos de opção, permissões numa árvore em que marcar o grupo marca os itens, e segurança com uma confirmação antes da ação que não tem volta.',
     address: 'atlas.app/configuracoes',
-    components: ['Tabs', 'Input', 'Select', 'Textarea', 'Switch', 'RadioGroup', 'CheckboxGroup', 'Alert', 'ConfirmModal', 'Avatar'],
+    components: ['Tabs', 'Input', 'Select', 'Textarea', 'Switch', 'RadioGroup', 'CheckboxGroup', 'Tree', 'Alert', 'ConfirmModal', 'Avatar'],
     Screen: SettingsExample,
     files: [
       { name: 'index.tsx', language: 'tsx', code: settingsSource },

@@ -1,6 +1,7 @@
 import { Badge, Button, Card, Input, Menu, Pagination, Select, Table, useToast } from 'enchase'
 import { DateRangePicker } from 'enchase/experimental/date-range-picker'
 import { EmptyState } from 'enchase/experimental/empty-state'
+import { useTableColumnResize } from 'enchase/experimental/table-column-resize'
 import { Timeline } from 'enchase/experimental/timeline'
 import { ChevronDownIcon } from 'enchase/icons'
 import { useMemo, useState } from 'react'
@@ -8,8 +9,9 @@ import { useMemo, useState } from 'react'
 import { historyOf, orders, pageSize, statusOptions } from './defaultData.ts'
 import styles from './styles.module.css'
 
-import type { BadgeVariant, TableColumn, TableRowKey, TableSort } from 'enchase'
+import type { BadgeVariant, TableRowKey, TableSort } from 'enchase'
 import type { DateRange } from 'enchase/experimental/date-range-picker'
+import type { TableResizeColumn } from 'enchase/experimental/table-column-resize'
 import type { Order, Status } from './defaultData.ts'
 
 const statusVariants: Record<Status, BadgeVariant> = {
@@ -72,7 +74,7 @@ const OrdersExample = () => {
       setPeriod(noPeriod)
     })
 
-  const columns: TableColumn<Order>[] = [
+  const columns: TableResizeColumn<Order>[] = [
     { key: 'id', header: 'Pedido', rowHeader: true, sortable: true, sticky: 'start', cell: ({ id }) => `#${id}` },
     {
       key: 'customer',
@@ -91,6 +93,7 @@ const OrdersExample = () => {
       key: 'actions',
       header: 'Ações',
       align: 'end',
+      resizable: false,
       cell: ({ id }) => (
         <Menu
           ariaLabel={`Ações do pedido #${id}`}
@@ -110,11 +113,13 @@ const OrdersExample = () => {
     }
   ]
 
+  const resize = useTableColumnResize({ columns })
+
   return (
     <div className={styles.page}>
       <div className={styles.heading}>
         <h2 className={styles.title}>Pedidos</h2>
-        <p className={styles.lead}>Busque, filtre, ordene pelas colunas, abra uma linha para ver o histórico do pedido e selecione várias para agir de uma vez.</p>
+        <p className={styles.lead}>Busque, filtre, ordene e redimensione as colunas, abra uma linha para ver o histórico do pedido e selecione várias para agir de uma vez.</p>
       </div>
 
       <div className={styles.toolbar}>
@@ -144,8 +149,9 @@ const OrdersExample = () => {
       <Card padding="0">
         <Table
           ariaLabel="Pedidos"
+          {...resize.tableProps}
           className={styles.table}
-          columns={columns}
+          columns={resize.columns}
           rows={rows}
           getRowKey={({ id }) => id}
           sort={sort}
