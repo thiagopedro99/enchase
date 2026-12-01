@@ -288,7 +288,7 @@ describe('useTableColumnResize with the pointer', () => {
     fireEvent.pointerUp(target(), mouse(360))
 
     expect(onWidthsChange).toHaveBeenCalledTimes(1)
-    expect(onWidthsChange).toHaveBeenCalledWith({ customer: 260 })
+    expect(onWidthsChange).toHaveBeenCalledWith({ id: 200, customer: 260, total: 200 })
     expect(headerCells()[1].style.inlineSize).toBe('260px')
     expect(root()).not.toHaveAttribute('data-resizing')
     expect(target()).not.toHaveAttribute('data-state')
@@ -416,7 +416,7 @@ describe('useTableColumnResize with the pointer', () => {
     fireEvent.pointerDown(screen.getByText('Bruno'), mouse(400, 2))
 
     expect(latest.widths.customer).toBe(300)
-    expect(onWidthsChange).toHaveBeenCalledWith({ customer: 300 })
+    expect(onWidthsChange).toHaveBeenCalledWith({ id: 200, customer: 300, total: 200 })
     expect(target()).not.toHaveAttribute('data-state')
     expect(root()).not.toHaveAttribute('data-resizing')
 
@@ -495,5 +495,108 @@ describe('useTableColumnResize with the pointer', () => {
 
     expect(onWidthsChange).not.toHaveBeenCalled()
     expect(target()).toHaveAttribute('data-state', 'active')
+  })
+})
+
+describe('useTableColumnResize when the first interaction freezes the other columns', () => {
+  const target = () => handle('Cliente')
+  const sizes = () => headerCells().map((cell) => cell.style.inlineSize)
+
+  it('writes the width of every column and of the table while it drags, and gives all of them to the state at the end', () => {
+    layoutLike()
+    const onWidthsChange = vi.fn()
+
+    renderWithProviders(<Resizable onWidthsChange={onWidthsChange} />)
+
+    fireEvent.pointerDown(target(), mouse(300))
+    fireEvent.pointerMove(target(), mouse(340))
+
+    expect(sizes()).toEqual(['200px', '240px', '200px'])
+    expect(headerCells().map((cell) => cell.style.minInlineSize)).toEqual(['200px', '240px', '200px'])
+    expect(document.querySelector('table')?.style.inlineSize).toBe('auto')
+    expect(document.querySelector('table')?.style.minInlineSize).toBe('0px')
+
+    fireEvent.pointerUp(target(), mouse(340))
+
+    expect(onWidthsChange).toHaveBeenCalledTimes(1)
+    expect(onWidthsChange).toHaveBeenCalledWith({ id: 200, customer: 240, total: 200 })
+    expect(latest.widths).toEqual({ id: 200, customer: 240, total: 200 })
+    expect(latest.props).toEqual({ 'data-column-resize': 'fixed' })
+    expect(document.querySelector('table')?.style.inlineSize).toBe('')
+    expect(sizes()).toEqual(['200px', '240px', '200px'])
+  })
+
+  it('also freezes the columns that cannot be resized, and the one for the selection', () => {
+    layoutLike()
+
+    renderWithProviders(<Resizable tableColumns={columns.map((column) => (column.key === 'total' ? { ...column, resizable: false } : column))} />)
+
+    fireEvent.keyDown(handle('Cliente'), { key: 'ArrowRight' })
+
+    expect(latest.widths).toEqual({ id: 200, customer: 216, total: 200 })
+    expect(headerCells()[2].style.inlineSize).toBe('200px')
+  })
+
+  it('restores every column and the table on Escape, and the state does not change', () => {
+    layoutLike()
+    const onWidthsChange = vi.fn()
+
+    renderWithProviders(<Resizable onWidthsChange={onWidthsChange} />)
+
+    fireEvent.pointerDown(target(), mouse(300))
+    fireEvent.pointerMove(target(), mouse(380))
+    expect(sizes()).toEqual(['200px', '280px', '200px'])
+
+    fireEvent.keyDown(window, { key: 'Escape' })
+    fireEvent.pointerUp(target(), mouse(380))
+
+    expect(sizes()).toEqual(['', '', ''])
+    expect(headerCells().map((cell) => cell.style.minInlineSize)).toEqual(['', '', ''])
+    expect(document.querySelector('table')?.style.inlineSize).toBe('')
+    expect(onWidthsChange).not.toHaveBeenCalled()
+    expect(latest.widths).toEqual({})
+    expect(latest.props).toEqual({ 'data-column-resize': 'auto' })
+  })
+
+  it('freezes with a step of the keyboard and tells the app once', () => {
+    layoutLike()
+    const onWidthsChange = vi.fn()
+
+    renderWithProviders(<Resizable onWidthsChange={onWidthsChange} />)
+
+    fireEvent.keyDown(target(), { key: 'ArrowRight' })
+
+    expect(onWidthsChange).toHaveBeenCalledTimes(1)
+    expect(onWidthsChange).toHaveBeenCalledWith({ id: 200, customer: 216, total: 200 })
+
+    fireEvent.keyDown(target(), { key: 'ArrowRight' })
+
+    expect(onWidthsChange).toHaveBeenLastCalledWith({ id: 200, customer: 232, total: 200 })
+    expect(onWidthsChange).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not freeze in a layout without sizes, and only the column that is resized gets a width', () => {
+    renderWithProviders(<Resizable />)
+
+    fireEvent.keyDown(target(), { key: 'ArrowRight' })
+
+    expect(latest.widths).toEqual({ customer: 80 })
+  })
+
+  it('goes back to automatic for one column with reset(key) and for all of them with reset()', () => {
+    layoutLike()
+
+    renderWithProviders(<Resizable />)
+
+    fireEvent.keyDown(target(), { key: 'ArrowRight' })
+    fireEvent.keyDown(target(), { key: 'Enter' })
+
+    expect(latest.widths).toEqual({ id: 200, total: 200 })
+    expect(latest.props).toEqual({ 'data-column-resize': 'auto' })
+
+    act(() => latest.reset())
+
+    expect(latest.widths).toEqual({})
+    expect(sizes()).toEqual(['', '', ''])
   })
 })

@@ -27,3 +27,5 @@ export const withoutWidth = (widths: TableColumnWidths, key: string | undefined)
 
   return rest
 }
+
+export const withWidths = (widths: TableColumnWidths, next: TableColumnWidths) => (Object.keys(next).every((key) => widths[key] === next[key]) ? widths : { ...widths, ...next })

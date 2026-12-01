@@ -1,32 +1,32 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-import { cellOf, growsRightOf, isRtl, restore, rootOf, save, settle, widthOf, write } from '../../columnBox.ts'
+import { cellOf, close, growsRightOf, isRtl, leadingOf, open, outcome, rootOf, settle, write } from '../../columnBox.ts'
 import { clickGuard, mouseSlop, touchSlop } from '../../defaultData.ts'
 import { widthAfterKey } from '../../columnWidths.ts'
+import { useColumnFloor } from './useColumnFloor.ts'
 
 import type { KeyboardEvent, PointerEvent } from 'react'
-import type { SavedWidth } from '../../columnBox.ts'
+import type { Session } from '../../columnBox.ts'
 import type { HandleMode, Press, UseResizeHandleOptions, UseResizeHandleReturn } from './types.ts'
 
 const resizingKeys = ['ArrowRight', 'ArrowLeft', 'Home', 'End']
 
-export const useResizeHandle = ({ width, bounds, onCommit, onReset }: UseResizeHandleOptions): UseResizeHandleReturn => {
+export const useResizeHandle = ({ width, bounds, freeze, onCommit, onReset }: UseResizeHandleOptions): UseResizeHandleReturn => {
   const ref = useRef<HTMLDivElement>(null)
   const press = useRef<Press | null>(null)
-  const live = useRef({ bounds, onCommit, onReset })
+  const live = useRef({ bounds, freeze, onCommit, onReset })
   const [mode, setMode] = useState<HandleMode>('idle')
   const [pointerFocus, setPointerFocus] = useState(false)
   const [measured, setMeasured] = useState(0)
   const [labelId, setLabelId] = useState<string | undefined>(undefined)
   const now = measured > 0 ? measured : (width ?? bounds.min)
 
-  live.current = { bounds, onCommit, onReset }
+  live.current = { bounds, freeze, onCommit, onReset }
 
-  const finish = useCallback((cell: HTMLElement, saved: SavedWidth, requested: number) => {
-    const final = widthOf(cell, requested, live.current.bounds)
+  const finish = useCallback((session: Session, requested: number) => {
+    const { final, row } = outcome(session, requested, live.current.bounds)
 
-    restore(cell, saved)
-    live.current.onCommit(final)
+    live.current.onCommit(final, row)
   }, [])
 
   const cancel = useCallback(() => {
@@ -34,7 +34,7 @@ export const useResizeHandle = ({ width, bounds, onCommit, onReset }: UseResizeH
 
     press.current = null
 
-    if (active?.moved) restore(active.cell, active.saved)
+    if (active?.session) close(active.session)
 
     setMode('idle')
   }, [])
@@ -63,18 +63,18 @@ export const useResizeHandle = ({ width, bounds, onCommit, onReset }: UseResizeH
     }
   }, [])
 
+  useColumnFloor(ref, width)
+
   useLayoutEffect(() => {
     const cell = ref.current && cellOf(ref.current)
 
-    if (!cell) return undefined
+    if (!cell || !freeze) return
 
-    if (width === undefined) cell.style.removeProperty('min-inline-size')
-    else cell.style.minInlineSize = `${width}px`
-
-    return () => {
-      cell.style.removeProperty('min-inline-size')
+    for (const item of leadingOf(cell)) {
+      item.style.removeProperty('inline-size')
+      item.style.removeProperty('min-inline-size')
     }
-  }, [width])
+  }, [freeze])
 
   useLayoutEffect(() => {
     const root = ref.current && rootOf(ref.current)
@@ -121,10 +121,10 @@ export const useResizeHandle = ({ width, bounds, onCommit, onReset }: UseResizeH
         return
       }
 
-      const saved = save(cell)
+      const session = open(cell, live.current.freeze)
 
       swallow(event)
-      finish(cell, saved, settle(cell, event.clientX, live.current.bounds, growsRightOf(cell)))
+      finish(session, settle(cell, event.clientX, live.current.bounds, growsRightOf(cell)))
       setMode('idle')
       window.addEventListener('click', swallow, { capture: true, once: true })
       setTimeout(() => window.removeEventListener('click', swallow, true), clickGuard)
@@ -167,7 +167,7 @@ export const useResizeHandle = ({ width, bounds, onCommit, onReset }: UseResizeH
       border: growsRight ? box.right : box.left,
       cell,
       growsRight,
-      saved: save(cell),
+      session: undefined,
       moved: false,
       armed: mode === 'pick',
       slop: event.pointerType === 'touch' ? touchSlop : mouseSlop,
@@ -188,6 +188,7 @@ export const useResizeHandle = ({ width, bounds, onCommit, onReset }: UseResizeH
       if (Math.abs(shift) < active.slop) return
 
       active.moved = true
+      active.session = open(active.cell, live.current.freeze)
       setMode('drag')
     }
 
@@ -205,7 +206,7 @@ export const useResizeHandle = ({ width, bounds, onCommit, onReset }: UseResizeH
 
     press.current = null
 
-    if (active.moved) finish(active.cell, active.saved, active.requested)
+    if (active.session) finish(active.session, active.requested)
 
     setMode(active.moved || active.armed ? 'idle' : 'pick')
   }
@@ -234,10 +235,10 @@ export const useResizeHandle = ({ width, bounds, onCommit, onReset }: UseResizeH
 
     if (target === undefined) return
 
-    const saved = save(cell)
+    const session = open(cell, live.current.freeze)
 
     write(cell, target)
-    finish(cell, saved, target)
+    finish(session, target)
   }
 
   const handleDoubleClick = () => {

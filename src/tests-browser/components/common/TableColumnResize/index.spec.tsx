@@ -65,6 +65,8 @@ const widthOf = (index: number) => rect(headers()[index]).width
 
 const widthsOfAll = () => headers().map((cell) => rect(cell).width)
 
+const rowWidths = () => [...document.querySelectorAll<HTMLElement>('thead th')].map((cell) => rect(cell).width)
+
 const selectorOf = (index: number) => `css=[data-slot="table-resize-handle"] >> nth=${index}`
 
 const grab = (index: number) => pressMouse(selectorOf(index))
@@ -157,7 +159,8 @@ describe('useTableColumnResize with the pointer in a real browser', () => {
     expect(Math.abs(widthOf(1) - seen.widths.customer)).toBeLessThanOrEqual(1)
     expect(seen.widths.customer).toBeGreaterThan(before + 85)
     expect(onWidthsChange).toHaveBeenCalledTimes(1)
-    expect(onWidthsChange).toHaveBeenCalledWith({ customer: seen.widths.customer })
+    expect(onWidthsChange).toHaveBeenCalledWith(seen.widths)
+    expect(Object.keys(seen.widths).sort()).toEqual(['city', 'customer', 'id', 'status', 'total'])
   })
 
   it('leaves the columns that already have a width where they were', async () => {
@@ -180,17 +183,19 @@ describe('useTableColumnResize with the pointer in a real browser', () => {
     expect(Math.abs(last[0] - after[0])).toBeLessThanOrEqual(1)
     expect(Math.abs(last[1] - after[1])).toBeLessThanOrEqual(1)
     expect(Math.abs(last[2] - after[2] + 40)).toBeLessThanOrEqual(1)
-    expect(Object.keys(seen.widths).sort()).toEqual(['city', 'customer', 'id'])
+    expect(Object.keys(seen.widths).sort()).toEqual(['city', 'customer', 'id', 'status', 'total'])
   })
 
-  it('only gives a width to the column that is resized, and leaves the others automatic', async () => {
+  it('gives a width to every column on the first resize, the width that each one had', async () => {
     renderInBrowser(<Resizable />)
     await frames(2)
+    const before = widthsOfAll()
 
     await drag(2, 60)
 
-    expect(Object.keys(seen.widths)).toEqual(['city'])
-    expect(headers().map((cell) => cell.style.inlineSize)).toEqual(['', '', `${seen.widths.city}px`, '', ''])
+    expect(Object.keys(seen.widths)).toEqual(['id', 'customer', 'city', 'status', 'total'])
+    expect(headers().map((cell) => cell.style.inlineSize)).toEqual(Object.values(seen.widths).map((width) => `${width}px`))
+    widthsOfAll().forEach((width, index) => expect(Math.abs(width - before[index] - (index === 2 ? 60 : 0))).toBeLessThanOrEqual(1))
   })
 
   it('follows the pointer when the table grows past the box, which then scrolls inside the root', async () => {
@@ -689,5 +694,163 @@ describe('the name of the handle of useTableColumnResize', () => {
     await frames(2)
 
     expect(page.getByRole('separator', { name: 'Resize column Pedido' }).elements()).toHaveLength(1)
+  })
+})
+
+describe('useTableColumnResize freezes the other columns on the first interaction', () => {
+  const variants = {
+    plain: {},
+    'with the selection and the rows that open': { table: { selectedKeys: [], onSelectedKeysChange: () => undefined, renderExpandedRow: () => 'Detalhe' } },
+    'with fixed columns': { tableColumns: columns.map((column, index) => ({ ...column, sticky: index === 0 ? ('start' as const) : index === columns.length - 1 ? ('end' as const) : undefined })) },
+    'with everything': {
+      tableColumns: columns.map((column, index) => ({ ...column, sticky: index === 0 ? ('start' as const) : undefined })),
+      table: { selectedKeys: [], onSelectedKeysChange: () => undefined, renderExpandedRow: () => 'Detalhe', stickyHeader: true }
+    }
+  } satisfies Record<string, Harness>
+
+  const cases = Object.entries(variants).flatMap(([name, variant]) => (['ltr', 'rtl'] as const).map((dir) => [name, variant, dir] as const))
+
+  const expectOthersStill = (before: number[], dragged: number, change: number) => {
+    rowWidths().forEach((width, index) => expect(Math.abs(width - before[index] - (index === dragged ? change : 0)), `column ${index}: ${before.map(Math.round)} to ${rowWidths().map(Math.round)}`).toBeLessThanOrEqual(1))
+  }
+
+  it.each(cases)('keeps every column where it was, %s, in %s: the pointer moves only the column that it drags', async (_name, variant, dir) => {
+    document.documentElement.setAttribute('dir', dir)
+    const sign = dir === 'rtl' ? -1 : 1
+
+    renderInBrowser(<Resizable width={1000} {...variant} />)
+    await frames(2)
+
+    const index = 1
+    const leading = rowWidths().length - columns.length
+    const before = rowWidths()
+
+    await dragBy(index, sign * 120)
+    expectOthersStill(before, leading + index, 120)
+    await drop()
+    expectOthersStill(before, leading + index, 120)
+    expect(Object.keys(seen.widths)).toEqual(columns.map((column) => column.key))
+
+    const afterFirst = rowWidths()
+
+    await dragBy(index, sign * -60 - sign * 0)
+    await drop()
+    expectOthersStill(afterFirst, leading + index, -60)
+  })
+
+  it('stays the same with a step of the keyboard, which widens only its column by 16 px', async () => {
+    renderInBrowser(<Resizable width={1000} {...variants['with the selection and the rows that open']} />)
+    await frames(2)
+
+    const leading = rowWidths().length - columns.length
+    const before = rowWidths()
+
+    await keyboardOn(1)
+    await userEvent.keyboard('{ArrowRight}')
+
+    expectOthersStill(before, leading + 1, 16)
+    expect(Object.keys(seen.widths)).toEqual(columns.map((column) => column.key))
+
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}')
+
+    expectOthersStill(before, leading + 1, -16)
+  })
+
+  it('stays the same with the two clicks, and the click that picks the border does not move another column', async () => {
+    renderInBrowser(<Resizable width={1000} {...variants.plain} />)
+    await frames(2)
+    const before = rowWidths()
+    const row = document.querySelectorAll<HTMLElement>('[data-slot="table-row"]')[2]
+
+    await userEvent.click(handles()[1])
+    await frames(2)
+
+    const target = borderOf(1) + 120
+
+    await userEvent.click(row, { position: { x: Math.round(target - rect(row).left), y: 8 } })
+    await frames(2)
+
+    expectOthersStill(before, 1, 120)
+  })
+
+  it('does not stretch any column, the selection and the rows that open ones included, when the table gets smaller than the box', async () => {
+    renderInBrowser(<Resizable width={1000} {...variants['with the selection and the rows that open']} />)
+    await frames(2)
+    const before = rowWidths()
+
+    await drag(1, -60)
+
+    expectOthersStill(before, before.length - columns.length + 1, -60)
+    expect(rect(document.querySelector('table') as Element).width).toBeLessThan(root().clientWidth - 40)
+  })
+
+  it('does not stretch the columns to fill the box when the table gets smaller than it', async () => {
+    renderInBrowser(<Resizable width={1000} />)
+    await frames(2)
+
+    expect(Math.abs(rect(document.querySelector('table') as Element).width - root().clientWidth)).toBeLessThanOrEqual(1)
+
+    await drag(1, -60)
+
+    const table = rect(document.querySelector('table') as Element).width
+    const sum = rowWidths().reduce((total, width) => total + width, 0)
+
+    expect(Math.abs(table - sum)).toBeLessThanOrEqual(3)
+    expect(table).toBeLessThan(rect(root()).width - 40)
+  })
+
+  it('ignores the minimum width that the app asks of the table once every column has a width', async () => {
+    renderInBrowser(<Resizable width={1000} table={{ style: { '--enchase-table-element-min-width': '60rem' } }} />)
+    await frames(2)
+
+    expect(rect(document.querySelector('table') as Element).width).toBeGreaterThanOrEqual(959)
+
+    await drag(1, -60)
+
+    const table = rect(document.querySelector('table') as Element).width
+    const sum = rowWidths().reduce((total, width) => total + width, 0)
+
+    expect(Math.abs(table - sum)).toBeLessThanOrEqual(3)
+    expect(table).toBeLessThan(950)
+  })
+
+  it('goes back to filling the box after reset(), and reset(key) leaves the other widths alone', async () => {
+    renderInBrowser(<Resizable width={1000} />)
+    await frames(2)
+    await drag(1, -60)
+
+    const widths = rowWidths()
+
+    await keyboardOn(2)
+    await userEvent.keyboard('{Enter}')
+    await frames(2)
+
+    expect(Object.keys(seen.widths)).toEqual(['id', 'customer', 'status', 'total'])
+    expect(Math.abs(widthOf(0) - widths[0])).toBeLessThanOrEqual(1)
+    expect(Math.abs(widthOf(1) - widths[1])).toBeLessThanOrEqual(1)
+    expect(Math.abs(rect(document.querySelector('table') as Element).width - 1000)).toBeLessThanOrEqual(3)
+
+    seen.reset()
+    await frames(2)
+
+    expect(seen.widths).toEqual({})
+    expect(Math.abs(rect(document.querySelector('table') as Element).width - 1000)).toBeLessThanOrEqual(3)
+    expect(headers().map((cell) => cell.style.inlineSize)).toEqual(['', '', '', '', ''])
+  })
+
+  it('restores the columns that were frozen only for the gesture when Escape cancels it', async () => {
+    renderInBrowser(<Resizable width={1000} />)
+    await frames(2)
+    const before = rowWidths()
+
+    await dragBy(1, 120)
+    await userEvent.keyboard('{Escape}')
+    await drop()
+
+    expect(headers().map((cell) => cell.style.inlineSize)).toEqual(['', '', '', '', ''])
+    expect(headers().map((cell) => cell.style.minInlineSize)).toEqual(['', '', '', '', ''])
+    expect(document.querySelector('table')?.style.inlineSize).toBe('')
+    expect(seen.widths).toEqual({})
+    rowWidths().forEach((width, index) => expect(Math.abs(width - before[index])).toBeLessThanOrEqual(1))
   })
 })

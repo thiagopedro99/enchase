@@ -1,5 +1,5 @@
 import type { KeyboardEvent, PointerEvent, RefObject } from 'react'
-import type { SavedWidth } from '../../columnBox.ts'
+import type { Session } from '../../columnBox.ts'
 import type { TableColumnResizeLabels } from '../../locales.ts'
 import type { WidthBounds } from '../../types.ts'
 
@@ -11,7 +11,7 @@ export interface Press {
   border: number
   cell: HTMLElement
   growsRight: boolean
-  saved: SavedWidth
+  session: Session | undefined
   moved: boolean
   armed: boolean
   slop: number
@@ -22,14 +22,20 @@ export interface TableResizeHandleProps {
   width: number | undefined
   bounds: WidthBounds
   labels: TableColumnResizeLabels
-  onCommit: (width: number) => void
+  freeze: boolean
+  onCommit: (width: number, row?: number[]) => void
   onReset: () => void
+}
+
+export interface TableColumnFloorProps {
+  width: number | undefined
 }
 
 export interface UseResizeHandleOptions {
   width: number | undefined
   bounds: WidthBounds
-  onCommit: (width: number) => void
+  freeze: boolean
+  onCommit: (width: number, row?: number[]) => void
   onReset: () => void
 }
 

@@ -1,16 +1,25 @@
-import { useId } from 'react'
+import { useId, useRef } from 'react'
 
 import { VisuallyHidden } from '../../../VisuallyHidden/index.tsx'
+import { useColumnFloor } from './useColumnFloor.ts'
 import { useResizeHandle } from './useResizeHandle.ts'
 import { slot } from '@utils/mergeProps.ts'
 import styles from './styles.module.css'
 
-import type { TableResizeHandleProps } from './types.ts'
+import type { TableColumnFloorProps, TableResizeHandleProps } from './types.ts'
 
-export const TableResizeHandle = ({ width, bounds, labels, onCommit, onReset }: TableResizeHandleProps) => {
+export const TableColumnFloor = ({ width }: TableColumnFloorProps) => {
+  const ref = useRef<HTMLSpanElement>(null)
+
+  useColumnFloor(ref, width)
+
+  return <span ref={ref} hidden {...slot('table-resize-floor')} />
+}
+
+export const TableResizeHandle = ({ width, bounds, labels, freeze, onCommit, onReset }: TableResizeHandleProps) => {
   const nameId = useId()
   const hintId = useId()
-  const handle = useResizeHandle({ width, bounds, onCommit, onReset })
+  const handle = useResizeHandle({ width, bounds, freeze, onCommit, onReset })
   const picking = handle.mode === 'pick'
 
   return (

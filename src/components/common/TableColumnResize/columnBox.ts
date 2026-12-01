@@ -8,6 +8,22 @@ export interface SavedWidth {
   minInlineSize: string
 }
 
+export interface Session {
+  cell: HTMLElement
+  row: HTMLElement[]
+  widths: number[]
+  saved: SavedWidth[]
+  frozen: boolean
+  table: HTMLElement | null
+  tableSaved: SavedWidth | undefined
+  root: HTMLElement | null
+}
+
+export interface Outcome {
+  final: number
+  row: number[] | undefined
+}
+
 export const cellOf = (handle: Element) => handle.closest<HTMLElement>('th')
 
 export const rootOf = (handle: Element) => handle.closest<HTMLElement>('[data-slot="table"]')
@@ -65,4 +81,48 @@ export const widthOf = (cell: HTMLElement, requested: number, bounds: WidthBound
   const real = cell.getBoundingClientRect().width
 
   return clampWidth(Math.round(real > 0 ? real : requested), bounds)
+}
+
+export const open = (cell: HTMLElement, freeze: boolean): Session => {
+  const all = freeze ? ([...(cell.parentElement?.children ?? [])] as HTMLElement[]) : [cell]
+  const measured = all.map((item) => item.getBoundingClientRect().width)
+  const frozen = freeze && measured.every((width) => width > 0)
+  const row = frozen ? all : [cell]
+  const widths = frozen ? measured : [measured[all.indexOf(cell)]]
+  const table = frozen ? cell.closest<HTMLElement>('table') : null
+  const frame = frozen ? cell.closest<HTMLElement>('[data-slot="table"]') : null
+  const session = { cell, row, widths, saved: row.map(save), frozen, table, tableSaved: table ? save(table) : undefined, root: frame }
+
+  frame?.setAttribute('data-freezing', '')
+
+  if (table) {
+    row.forEach((item, index) => write(item, widths[index]))
+    table.style.inlineSize = 'auto'
+    table.style.minInlineSize = '0px'
+  }
+
+  return session
+}
+
+const isLeading = (item: HTMLElement) => item.dataset.slot !== 'table-header'
+
+export const leadingOf = (cell: HTMLElement) => ([...(cell.parentElement?.children ?? [])] as HTMLElement[]).filter(isLeading)
+
+export const close = ({ row, saved, table, tableSaved, root }: Session, keepLeading = false) => {
+  root?.removeAttribute('data-freezing')
+
+  row.forEach((item, index) => {
+    if (!(keepLeading && isLeading(item))) restore(item, saved[index])
+  })
+
+  if (table && tableSaved) restore(table, tableSaved)
+}
+
+export const outcome = (session: Session, requested: number, bounds: WidthBounds): Outcome => {
+  const final = widthOf(session.cell, requested, bounds)
+  const row = session.frozen ? session.row.map((item, index) => (item === session.cell ? final : Math.round(session.widths[index]))) : undefined
+
+  close(session, true)
+
+  return { final, row }
 }

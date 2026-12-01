@@ -90,6 +90,15 @@
 
 [data-column-resize='fixed'] [data-slot='table-element'] {
   inline-size: auto;
+  min-inline-size: 0;
+}
+
+:is([data-column-resize='fixed'], [data-column-resize][data-freezing]) :is([data-slot='table-select-header'], [data-slot='table-expand-header'], [data-slot='table-select'], [data-slot='table-expand']) {
+  inline-size: auto;
+}
+
+[data-slot='table-header-extra']:has(> [data-slot='table-resize-floor']) {
+  display: none;
 }
 
 [data-column-resize][data-resizing],

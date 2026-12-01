@@ -506,7 +506,7 @@ export const ResizableColumns: Story = {
     controls: { disable: true },
     docs: {
       description: {
-        story: '`useTableColumnResize`, from `enchase/experimental/table-column-resize`, gives the columns a handle in `headerExtra` and the widths in `width`. Drag the line at the end of a header, or press Tab to reach it and use the arrows (16 px, 64 px with Shift, Home and End for the limits, Enter for the automatic width). A click on the handle, without moving, waits for a second click anywhere in the table that says where the column ends, for those who cannot drag; Escape or a click outside leaves it. A double click goes back to the automatic width. The status column is not resizable and the customer one stops at 360 px. The widths that the browser really gave are the ones kept, so a column does not go below what its content needs.'
+        story: '`useTableColumnResize`, from `enchase/experimental/table-column-resize`, gives the columns a handle in `headerExtra` and the widths in `width`. Drag the line at the end of a header, or press Tab to reach it and use the arrows (16 px, 64 px with Shift, Home and End for the limits, Enter for the automatic width). A click on the handle, without moving, waits for a second click anywhere in the table that says where the column ends, for those who cannot drag; Escape or a click outside leaves it. A double click goes back to the automatic width. The status column is not resizable and the customer one stops at 360 px. The first resize gives a width to every column, the one that each had, and only the column that is resized changes: the others do not move, the table grows or shrinks (it scrolls inside its box when it is wider, and leaves empty space at the end when it is narrower), and from then on its width is the sum of the columns. The widths that the browser really gave are the ones kept, so a column does not go below what its content needs.'
       }
     }
   },
@@ -530,7 +530,7 @@ export const ControlledResize: Story = {
     controls: { disable: true },
     docs: {
       description: {
-        story: '`widths` and `onWidthsChange` make the widths the app\'s. The callback runs when a drag ends and at every step of the keyboard, never at every pixel of a drag. `reset(key)` takes one column back to the automatic width and `reset()` takes them all. The line next to the buttons is the `widths` that the hook returns.'
+        story: '`widths` and `onWidthsChange` make the widths the app\'s. The callback runs when a drag ends and at every step of the keyboard, never at every pixel of a drag, and the first call carries the width of every column, because the first resize freezes them all. `reset(key)` takes one column back to the automatic width and `reset()` takes them all. The line next to the buttons is the `widths` that the hook returns.'
       }
     }
   },

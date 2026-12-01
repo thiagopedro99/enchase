@@ -91,12 +91,26 @@ describe('useTableColumnResize state', () => {
     expect(headerCells()[1].style.inlineSize).toBe('86px')
   })
 
-  it('clamps the widths of the state to the limits of the column', () => {
+  it('shows the widths of the state as they are, because the limits are for what the user does', () => {
     renderWithProviders(<Resizable widths={{ id: 10, customer: 900 }} maxWidth={400} />)
 
-    expect(headerCells()[0].style.inlineSize).toBe('64px')
-    expect(headerCells()[1].style.inlineSize).toBe('400px')
+    expect(headerCells()[0].style.inlineSize).toBe('10px')
+    expect(headerCells()[1].style.inlineSize).toBe('900px')
     expect(latest.widths).toEqual({ id: 10, customer: 900 })
+  })
+
+  it('says fixed only when every column has a width, and puts a floor under a column that cannot be resized', () => {
+    const { unmount } = renderWithProviders(<Resizable defaultWidths={{ id: 100 }} tableColumns={columns.map((column) => (column.key === 'total' ? { ...column, resizable: false } : column))} />)
+
+    expect(latest.props).toEqual({ 'data-column-resize': 'auto' })
+    expect(document.querySelectorAll('[data-slot="table-resize-floor"]')).toHaveLength(0)
+
+    unmount()
+    renderWithProviders(<Resizable widths={{ id: 100, customer: 200, total: 90 }} tableColumns={columns.map((column) => (column.key === 'total' ? { ...column, resizable: false } : column))} />)
+
+    expect(latest.props).toEqual({ 'data-column-resize': 'fixed' })
+    expect(document.querySelectorAll('[data-slot="table-resize-floor"]')).toHaveLength(1)
+    expect(headerCells()[2].style.minInlineSize).toBe('90px')
   })
 
   it('goes back to automatic with reset(key) and reset(), and tells the app each time', () => {
