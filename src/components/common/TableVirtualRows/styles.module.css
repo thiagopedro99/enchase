@@ -41,7 +41,7 @@
 }
 
 [data-slot='table'][data-virtual-rows] :is([data-slot='table-select-header'], [data-slot='table-select']) {
-  inline-size: calc(var(--enchase-hit-size, 40px) + 2 * var(--enchase-table-cell-padding-inline, var(--enchase-space-md)));
+  inline-size: calc(max(24px, var(--enchase-checkbox-box-size, 18px)) + 2 * var(--enchase-table-cell-padding-inline, var(--enchase-space-md)));
 }
 
 [data-slot='table'][data-virtual-rows] :is([data-slot='table-expand-header'], [data-slot='table-expand']) {
@@ -49,7 +49,7 @@
 }
 
 [data-slot='table'][data-virtual-rows][data-size='sm'] :is([data-slot='table-select-header'], [data-slot='table-select']) {
-  inline-size: calc(var(--enchase-hit-size, 40px) + 2 * var(--enchase-table-cell-padding-inline-sm, var(--enchase-space-sm)));
+  inline-size: calc(max(24px, var(--enchase-checkbox-box-size, 18px)) + 2 * var(--enchase-table-cell-padding-inline-sm, var(--enchase-space-sm)));
 }
 
 [data-slot='table'][data-virtual-rows][data-size='sm'] :is([data-slot='table-expand-header'], [data-slot='table-expand']) {
