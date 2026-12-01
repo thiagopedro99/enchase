@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Badge, Button, Icon, Pagination, Table } from 'enchase'
 import { useTableColumnResize } from 'enchase/experimental/table-column-resize'
-import { compareOrders, defaultBordered, defaultSize, defaultStickyHeader, defaultStriped, hasShipmentDetails, orders, pageSize, shipments, statusLabels, statusVariants, wideTableWidth } from './defaultData.ts'
+import { compareOrders, defaultBordered, defaultRowOffset, defaultSize, defaultStickyHeader, defaultStriped, hasShipmentDetails, orders, pageSize, serverKeys, serverOrderAt, serverPageSize, serverTotal, shipments, statusLabels, statusVariants, wideTableWidth } from './defaultData.ts'
 
 import type { TableColumn, TableRowKey, TableSort } from 'enchase'
 import type { TableColumnWidths, TableResizeColumn } from 'enchase/experimental/table-column-resize'
@@ -216,6 +216,28 @@ const PaginatedDemo = () => {
   )
 }
 
+const ServerPagesDemo = () => {
+  const [page, setPage] = useState(3)
+  const [selected, setSelected] = useState<TableRowKey[]>(['#2025'])
+  const first = (page - 1) * serverPageSize
+  const rows = Array.from({ length: serverPageSize }, (_, index) => serverOrderAt(first + index))
+
+  return (
+    <div style={{ display: 'grid', gap: '1rem', inlineSize: 'min(48rem, 100%)' }}>
+      <div style={{ fontSize: '0.875rem', color: 'var(--enchase-color-text-secondary)' }}>
+        {selected.length} of {serverTotal} selected
+      </div>
+      <Table caption="Orders" columns={columns} rows={rows} getRowKey={(row) => row.id} striped rowCount={serverTotal} rowOffset={first} allRowKeys={serverKeys} selectedKeys={selected} onSelectedKeysChange={setSelected} />
+      <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+        <div style={{ fontSize: '0.875rem', color: 'var(--enchase-color-text-secondary)' }}>
+          Showing {first + 1} to {first + serverPageSize} of {serverTotal}
+        </div>
+        <Pagination ariaLabel="Order pages" pageCount={serverTotal / serverPageSize} page={page} onPageChange={setPage} size="sm" />
+      </div>
+    </div>
+  )
+}
+
 const FilterDemo = () => {
   const [onlyPending, setOnlyPending] = useState(false)
   const [sort, setSort] = useState<TableSort>({ key: 'customer', direction: 'ascending' })
@@ -402,6 +424,19 @@ const meta = {
       description: 'Says whether a row has a detail row. A row that returns `false` gets no button and an empty cell, and never opens, even if its key is in `expandedKeys`. Without it, every row expands.',
       control: false
     },
+    rowCount: {
+      description: 'The number of rows of the whole set, when `rows` holds only a part of it: a page that comes from the server, or a window of a long list. With it, the `<table>` gets `aria-rowcount` (the count plus the header row) and each row gets `aria-rowindex` (the header is 1 and the data row at position `i` of `rows` is `rowOffset + i + 2`), so a screen reader says "row 23 of 101". A detail row takes the number of the row it opens from, so the count stays the count of records. Without it, nothing is written. See the Pages from the server story.',
+      control: false
+    },
+    rowOffset: {
+      description: 'The position, in the whole set, of the first row of `rows`. It moves the `aria-rowindex` of the rows and the stripes: with `striped`, the row at position `p` of the whole set is striped when `p` is odd, wherever the part starts. The index that `cell`, `getRowKey`, `isRowExpandable` and `renderExpandedRow` receive stays the position in `rows`, not in the set.',
+      control: false,
+      table: { defaultValue: { summary: String(defaultRowOffset) } }
+    },
+    allRowKeys: {
+      description: 'The keys of every row of the whole set, in order, when `rows` holds only a part of it. The select all box in the header then reads and toggles the whole set: it is checked when every key is in `selectedKeys` and mixed when only some are, and it asks for every key, or takes them all out, instead of the keys of the rows on screen. A row box still toggles its own key.',
+      control: false
+    },
     loading: {
       description: 'Swaps the rows for placeholder rows, as many as the rows or five when there are none, marks the table `aria-busy` and announces the loading label. The `empty` content waits until it stops loading. Pass a boolean always, even false, so the announcement works: the status region is created when the prop is not undefined.',
       control: 'boolean',
@@ -540,6 +575,18 @@ export const ControlledResize: Story = {
 export const WithPagination: Story = {
   parameters: { controls: { disable: true } },
   render: () => <PaginatedDemo />
+}
+
+export const PagesFromTheServer: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: 'Page 3 of 10 of a set that stays on the server: `rows` holds the ten rows of the page, `rowCount` says there are 100 in all, `rowOffset` says the page starts at row 20 and `allRowKeys` lists the keys of the whole set. A screen reader hears "row 22 of 101" on the first row of the page (the header counts as row 1), the stripes follow the position in the whole set, so they do not flip when a page starts on an odd row, and the box in the header selects the 100 orders, not the ten on screen, and shows mixed when only some of them are selected. The selection survives the change of page.'
+      }
+    }
+  },
+  render: () => <ServerPagesDemo />
 }
 
 export const Selectable: Story = {

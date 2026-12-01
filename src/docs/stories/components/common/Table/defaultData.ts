@@ -6,6 +6,8 @@ export const defaultBordered = false
 
 export const defaultStickyHeader = false
 
+export const defaultRowOffset = 0
+
 export type Order = {
   id: string
   customer: string
@@ -19,6 +21,24 @@ export const statusLabels = { paid: 'Paid', pending: 'Pending', late: 'Late' } a
 export const statusVariants = { paid: 'success', pending: 'warning', late: 'error' } as const
 
 export const pageSize = 5
+
+export const serverTotal = 100
+
+export const serverPageSize = 10
+
+const serverNames = ['Alice Johnson', 'Ben Carter', 'Chloe Martin', 'Daniel Foster', 'Emma Brooks', 'Felix Hayes', 'Grace Bennett', 'Henry Walsh', 'Isla Morgan', 'Jack Turner']
+
+const serverStatuses = ['paid', 'pending', 'late'] as const
+
+export const serverOrderAt = (index: number): Order => ({
+  id: `#${2000 + index}`,
+  customer: serverNames[index % serverNames.length],
+  status: serverStatuses[index % serverStatuses.length],
+  date: `2026-09-${String(1 + (index % 28)).padStart(2, '0')}`,
+  total: 40 + ((index * 137) % 1900)
+})
+
+export const serverKeys = Array.from({ length: serverTotal }, (_, index) => serverOrderAt(index).id)
 
 export const compareOrders = (a: Order, b: Order, key: string) => (key === 'total' ? a.total - b.total : String(a[key as keyof Order]).localeCompare(String(b[key as keyof Order])))
 
