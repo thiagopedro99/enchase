@@ -12,6 +12,7 @@ export type TableRowKey = string | number
 export interface TableColumn<Row> {
   key: string
   header: ReactNode
+  headerExtra?: ReactNode | undefined
   cell?: ((row: Row, index: number) => ReactNode) | undefined
   align?: 'start' | 'center' | 'end' | undefined
   width?: string | undefined

@@ -91,18 +91,28 @@ export const Table = forwardRef(function Table<Row>(
 
   const header = (column: TableColumn<Row>, position: number) => {
     const direction = sort && sort.key === column.key ? sort.direction : undefined
+    const extra = column.headerExtra
+    const labelId = extra ? `${tableId}-h${position}` : undefined
+    const name = column.sortable || extra ? <span id={labelId} className={styles.label} {...(column.sortable && slot('table', 'sort-label'))}>{column.header}</span> : column.header
+
+    const label = column.sortable ? (
+      <button type="button" className={styles.sort} onClick={() => onSortChange?.({ key: column.key, direction: direction === 'ascending' ? 'descending' : 'ascending' })} {...slot('table', 'sort')}>
+        {name}
+        <SortIndicator direction={direction} />
+      </button>
+    ) : (
+      name
+    )
 
     return (
-      <th key={column.key} scope="col" className={styles.header} data-align={column.align} data-sortable={column.sortable ? '' : undefined} aria-sort={direction} {...stickyProps(sticky.column(position), column.width ? { inlineSize: column.width } : undefined)} {...slot('table', 'header')}>
-        {column.sortable ? (
-          <button type="button" className={styles.sort} onClick={() => onSortChange?.({ key: column.key, direction: direction === 'ascending' ? 'descending' : 'ascending' })} {...slot('table', 'sort')}>
-            <span className={styles.label} {...slot('table', 'sort-label')}>
-              {column.header}
-            </span>
-            <SortIndicator direction={direction} />
-          </button>
+      <th key={column.key} scope="col" className={styles.header} data-align={column.align} data-sortable={column.sortable ? '' : undefined} aria-sort={direction} aria-labelledby={labelId} {...stickyProps(sticky.column(position), column.width ? { inlineSize: column.width } : undefined)} {...slot('table', 'header')}>
+        {extra ? (
+          <div>
+            {label}
+            <span {...slot('table', 'header-extra')}>{extra}</span>
+          </div>
         ) : (
-          column.header
+          label
         )}
       </th>
     )
