@@ -236,7 +236,7 @@ describe('useTableColumnResize with the pointer in a real browser', () => {
     renderInBrowser(<Resizable width={900} defaultWidths={{ customer: 240 }} tableColumns={columns.map((column) => (column.key === 'customer' ? { ...column, cell: () => 'Transportadorainternacional' } : column))} />)
     await frames(2)
 
-    await drag(1, -400)
+    await drag(1, -200)
     await frames(2)
 
     const real = widthOf(1)

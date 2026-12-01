@@ -274,7 +274,7 @@ describe('Tree keyboard in a real browser', () => {
     const many = Array.from({ length: 80 }, (_, index) => ({ value: `item${index}`, label: `Item ${index}` }))
 
     renderInBrowser(
-      <div data-testid="box" style={{ blockSize: 160, overflow: 'auto' }}>
+      <div data-testid="box" tabIndex={-1} style={{ blockSize: 160, overflow: 'auto' }}>
         <Tree items={many} ariaLabel="Many" />
       </div>
     )
@@ -894,7 +894,7 @@ describe('Tree performance with 2000 visible items', () => {
     const { items, renders, commits, onRender } = setup()
 
     renderInBrowser(
-      <div style={{ blockSize: 400, overflow: 'auto' }}>
+      <div tabIndex={-1} style={{ blockSize: 400, overflow: 'auto' }}>
         <Profiler id="tree" onRender={onRender}>
           <Tree items={items} ariaLabel="Many" />
         </Profiler>
@@ -926,7 +926,7 @@ describe('Tree performance with 2000 visible items', () => {
     const { items, renders, commits, onRender } = setup()
 
     renderInBrowser(
-      <div style={{ blockSize: 400, overflow: 'auto' }}>
+      <div tabIndex={-1} style={{ blockSize: 400, overflow: 'auto' }}>
         <Profiler id="tree" onRender={onRender}>
           <Tree items={items} ariaLabel="Many" />
         </Profiler>
