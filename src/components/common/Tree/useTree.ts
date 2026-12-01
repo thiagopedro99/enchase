@@ -100,7 +100,7 @@ export const useTree = ({
 
         if (next) state.setSelected(next)
       } else {
-        if (!node.item.disabled) state.onAction?.(value)
+        if (!node.disabled) state.onAction?.(value)
 
         toggleOpen(value)
       }

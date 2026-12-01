@@ -36,6 +36,7 @@ export interface TreeNodeInfo {
   parent: string | undefined
   level: number
   opens: boolean
+  disabled: boolean
   childValues: string[]
 }
 

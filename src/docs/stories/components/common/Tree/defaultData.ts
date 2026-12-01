@@ -65,7 +65,15 @@ export const permissionItems: TreeItem[] = [
 
 export const disabledItems: TreeItem[] = [
   { value: 'public', label: 'Public pages', children: [{ value: 'home', label: 'Home page' }, { value: 'pricing', label: 'Pricing' }] },
-  { value: 'locked', label: 'Locked section (disabled, but it opens)', disabled: true, children: [{ value: 'locked.draft', label: 'Draft that anyone can pick' }, { value: 'locked.secret', label: 'Secret page', disabled: true }] },
+  {
+    value: 'legal',
+    label: 'Legal (disabled branch, open to be read)',
+    disabled: true,
+    children: [
+      { value: 'legal.terms', label: 'Terms of use' },
+      { value: 'legal.privacy', label: 'Privacy', children: [{ value: 'legal.privacy.cookies', label: 'Cookies' }, { value: 'legal.privacy.data', label: 'Your data' }] }
+    ]
+  },
   { value: 'archive', label: 'Archive (disabled)', disabled: true },
   { value: 'contact', label: 'Contact' }
 ]

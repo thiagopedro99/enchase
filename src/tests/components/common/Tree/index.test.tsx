@@ -1249,3 +1249,99 @@ describe('Tree rendering', () => {
     expect(changed(before).sort()).toEqual(['item0', 'item5'])
   })
 })
+
+describe('Tree disabled subtree', () => {
+  const branch: TreeItem[] = [
+    { value: 'free', label: 'Free' },
+    {
+      value: 'locked',
+      label: 'Locked',
+      disabled: true,
+      children: [{ value: 'inner', label: 'Inner', children: [{ value: 'deep', label: 'Deep' }] }, { value: 'leaf', label: 'Leaf' }]
+    }
+  ]
+
+  const open = ['locked', 'inner']
+
+  it('marks every item of a disabled branch as disabled, however deep, and leaves the others alone', () => {
+    renderWithProviders(<Tree items={branch} ariaLabel="Files" defaultExpandedValues={open} />)
+
+    for (const name of ['Locked', 'Inner', 'Deep', 'Leaf']) {
+      expect(item(name)).toHaveAttribute('aria-disabled', 'true')
+      expect(item(name)).toHaveAttribute('data-disabled', '')
+    }
+
+    expect(item('Free')).not.toHaveAttribute('aria-disabled')
+  })
+
+  it('opens, closes and focuses the items of the branch with the keyboard, so the content can be read', async () => {
+    const user = userEvent.setup()
+
+    renderWithProviders(<Tree items={branch} ariaLabel="Files" />)
+
+    await user.tab()
+    await user.keyboard('{ArrowDown}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}')
+
+    expect(item('Inner')).toHaveAttribute('aria-expanded', 'true')
+    expect(item('Deep')).toHaveFocus()
+
+    await user.keyboard('{ArrowLeft}{ArrowLeft}')
+
+    expect(item('Inner')).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('never runs onAction for anything in the branch, by click, Enter or Space', async () => {
+    const user = userEvent.setup()
+    const onAction = vi.fn()
+
+    renderWithProviders(<Tree items={branch} ariaLabel="Files" defaultExpandedValues={open} onAction={onAction} />)
+
+    await user.click(item('Leaf'))
+    await user.click(item('Deep'))
+    await user.keyboard('{Enter} ')
+
+    expect(onAction).not.toHaveBeenCalled()
+
+    await user.click(item('Free'))
+
+    expect(onAction).toHaveBeenCalledWith('free')
+  })
+
+  it('selects nothing in the branch in single mode', async () => {
+    const user = userEvent.setup()
+    const onSelectedValuesChange = vi.fn()
+
+    renderWithProviders(<Tree items={branch} ariaLabel="Files" selectionMode="single" defaultExpandedValues={open} onSelectedValuesChange={onSelectedValuesChange} />)
+
+    await user.click(item('Leaf'))
+    await user.click(item('Deep'))
+    await user.keyboard('{Enter} ')
+
+    expect(onSelectedValuesChange).not.toHaveBeenCalled()
+  })
+
+  it('marks nothing in the branch in multiple mode, and the cascade of a parent skips it', async () => {
+    const user = userEvent.setup()
+    const onSelectedValuesChange = vi.fn()
+    const items: TreeItem[] = [{ value: 'top', label: 'Top', children: [{ value: 'free', label: 'Free' }, ...branch.slice(1)] }]
+
+    renderWithProviders(<Tree items={items} ariaLabel="Files" selectionMode="multiple" cascade defaultExpandedValues={['top', ...open]} onSelectedValuesChange={onSelectedValuesChange} />)
+
+    await user.click(item('Leaf'))
+    await user.click(item('Locked'))
+
+    expect(onSelectedValuesChange).not.toHaveBeenCalled()
+
+    await user.click(item('Top'))
+
+    expect(onSelectedValuesChange).toHaveBeenLastCalledWith(['top', 'free'])
+    expect(item('Leaf')).toHaveAttribute('aria-checked', 'false')
+    expect(item('Top')).toHaveAttribute('aria-checked', 'true')
+  })
+
+  it('has no accessibility violations', async () => {
+    const { container } = renderWithProviders(<Tree items={branch} ariaLabel="Files" selectionMode="multiple" defaultExpandedValues={open} />)
+
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})

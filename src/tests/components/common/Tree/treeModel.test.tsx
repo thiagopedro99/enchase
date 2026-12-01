@@ -42,6 +42,12 @@ describe('buildTreeModel', () => {
     expect(duplicated.nodes.get('a')?.item.label).toBe('first')
   })
 
+  it('makes an item disabled when it, or any of its ancestors, is', () => {
+    const locked = buildTreeModel([{ value: 'a', label: 'a', children: [{ value: 'b', label: 'b', disabled: true, children: [{ value: 'c', label: 'c', children: [{ value: 'd', label: 'd' }] }] }, { value: 'e', label: 'e' }] }])
+
+    expect([...locked.nodes].map(([value, node]) => [value, node.disabled])).toEqual([['a', false], ['b', true], ['c', true], ['d', true], ['e', false]])
+  })
+
   it('builds an empty model for no items', () => {
     expect(buildTreeModel([])).toEqual({ nodes: new Map(), roots: [] })
   })

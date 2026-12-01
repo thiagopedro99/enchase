@@ -39,7 +39,7 @@ export const Tree = ({
   return (
     <ul {...mergeProps(own, props)}>
       {items.map((item, index) => (
-        <TreeNode key={item.value} item={item} level={1} posinset={index + 1} setsize={items.length} context={tree.context} />
+        <TreeNode key={item.value} item={item} level={1} posinset={index + 1} setsize={items.length} inheritedDisabled={false} context={tree.context} />
       ))}
     </ul>
   )

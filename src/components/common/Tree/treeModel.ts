@@ -1,6 +1,6 @@
 import type { TreeItem, TreeMark, TreeModel, TreeNodeInfo, TreeSelectionMode } from './types.ts'
 
-const visit = (nodes: Map<string, TreeNodeInfo>, list: readonly TreeItem[], parent: string | undefined, level: number) => {
+const visit = (nodes: Map<string, TreeNodeInfo>, list: readonly TreeItem[], parent: string | undefined, level: number, inherited: boolean) => {
   const values: string[] = []
 
   for (const item of list) {
@@ -10,8 +10,10 @@ const visit = (nodes: Map<string, TreeNodeInfo>, list: readonly TreeItem[], pare
 
     const childValues: string[] = []
 
-    nodes.set(item.value, { item, parent, level, opens: item.children !== undefined, childValues })
-    childValues.push(...visit(nodes, item.children ?? [], item.value, level + 1))
+    const disabled = inherited || item.disabled === true
+
+    nodes.set(item.value, { item, parent, level, opens: item.children !== undefined, disabled, childValues })
+    childValues.push(...visit(nodes, item.children ?? [], item.value, level + 1, disabled))
   }
 
   return values
@@ -19,7 +21,7 @@ const visit = (nodes: Map<string, TreeNodeInfo>, list: readonly TreeItem[], pare
 
 export const buildTreeModel = (items: readonly TreeItem[]): TreeModel => {
   const nodes = new Map<string, TreeNodeInfo>()
-  const roots = visit(nodes, items, undefined, 1)
+  const roots = visit(nodes, items, undefined, 1, false)
 
   return { nodes, roots }
 }

@@ -28,7 +28,7 @@ const countBelow = (model: TreeModel, selected: ReadonlySet<string>, value: stri
 
       total += below.total
       checked += below.checked
-    } else if (!info.item.disabled) {
+    } else if (!info.disabled) {
       total += 1
       checked += selected.has(child) ? 1 : 0
     }
@@ -43,7 +43,7 @@ const enabledBelow = (model: TreeModel, value: string): string[] =>
 
     if (!info) return []
 
-    return [...(info.item.disabled ? [] : [child]), ...enabledBelow(model, child)]
+    return [...(info.disabled ? [] : [child]), ...enabledBelow(model, child)]
   })
 
 export const computeMarks = (model: TreeModel, mode: TreeSelectionMode, selectedValues: readonly string[], cascade: boolean) => {
@@ -74,7 +74,7 @@ export const computeMarks = (model: TreeModel, mode: TreeSelectionMode, selected
 
       if (own) marks.set(value, 'true')
 
-      return node.item.disabled ? nothing : { total: 1, checked: own ? 1 : 0 }
+      return node.disabled ? nothing : { total: 1, checked: own ? 1 : 0 }
     }
 
     let total = 0
@@ -87,7 +87,7 @@ export const computeMarks = (model: TreeModel, mode: TreeSelectionMode, selected
       checked += below.checked
     }
 
-    const mark = derive(selected.has(value), node.item.disabled === true, { total, checked })
+    const mark = derive(selected.has(value), node.disabled, { total, checked })
 
     if (mark !== 'false') marks.set(value, mark)
 
@@ -102,7 +102,7 @@ export const computeMarks = (model: TreeModel, mode: TreeSelectionMode, selected
 export const toggleMark = (model: TreeModel, selectedValues: readonly string[], value: string, cascade: boolean) => {
   const node = model.nodes.get(value)
 
-  if (!node || node.item.disabled) return undefined
+  if (!node || node.disabled) return undefined
 
   const selected = new Set(selectedValues)
   const set = (target: string, on: boolean) => (on ? selected.add(target) : selected.delete(target))
@@ -121,7 +121,7 @@ export const toggleMark = (model: TreeModel, selectedValues: readonly string[], 
       const info = model.nodes.get(parent)
       const count = countBelow(model, selected, parent)
 
-      if (info && !info.item.disabled && count.total > 0) set(parent, count.checked === count.total)
+      if (info && !info.disabled && count.total > 0) set(parent, count.checked === count.total)
     }
   }
 
@@ -131,7 +131,7 @@ export const toggleMark = (model: TreeModel, selectedValues: readonly string[], 
 export const selectSingle = (model: TreeModel, selectedValues: readonly string[], value: string) => {
   const node = model.nodes.get(value)
 
-  if (!node || node.item.disabled) return undefined
+  if (!node || node.disabled) return undefined
   if (selectedValues.length === 1 && selectedValues[0] === value) return undefined
 
   return [value]

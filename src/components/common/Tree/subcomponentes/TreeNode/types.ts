@@ -5,5 +5,6 @@ export interface TreeNodeProps {
   level: number
   posinset: number
   setsize: number
+  inheritedDisabled: boolean
   context: TreeContext
 }

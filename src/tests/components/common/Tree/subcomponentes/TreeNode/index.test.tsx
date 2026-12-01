@@ -9,7 +9,7 @@ import { createTreeStore } from '@components/common/Tree/treeStore.ts'
 
 import type { TreeContext, TreeItem, TreeMark, TreeSelectionMode } from '@components/common/Tree/types.ts'
 
-const setup = (item: TreeItem, { mode = 'none', expanded = [], marks = [], active }: { mode?: TreeSelectionMode; expanded?: string[]; marks?: [string, TreeMark][]; active?: string } = {}) => {
+const setup = (item: TreeItem, { mode = 'none', expanded = [], marks = [], active, inherited = false }: { mode?: TreeSelectionMode; expanded?: string[]; marks?: [string, TreeMark][]; active?: string; inherited?: boolean } = {}) => {
   const store = createTreeStore({ expanded: new Set(expanded), marks: new Map(marks), active })
   const toggleOpen = vi.fn()
   const activate = vi.fn()
@@ -23,7 +23,7 @@ const setup = (item: TreeItem, { mode = 'none', expanded = [], marks = [], activ
     register,
     ...renderWithProviders(
       <ul role="tree" aria-label="Tree">
-        <TreeNode item={item} level={2} posinset={3} setsize={5} context={context} />
+        <TreeNode item={item} level={2} posinset={3} setsize={5} inheritedDisabled={inherited} context={context} />
       </ul>
     )
   }
@@ -138,6 +138,21 @@ describe('TreeNode', () => {
 
     expect(container.querySelector('[data-slot="tree-toggle"]')).toBeNull()
     expect(container.querySelector('[data-slot="tree-row"]')?.firstElementChild).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('is disabled when its parent is, and passes that on to its children', () => {
+    setup(folder, { expanded: ['folder'], inherited: true })
+
+    for (const name of ['Folder', 'File']) {
+      expect(screen.getByRole('treeitem', { name })).toHaveAttribute('aria-disabled', 'true')
+      expect(screen.getByRole('treeitem', { name })).toHaveAttribute('data-disabled', '')
+    }
+  })
+
+  it('passes its own disabled state on to its children', () => {
+    setup({ ...folder, disabled: true }, { expanded: ['folder'] })
+
+    expect(screen.getByRole('treeitem', { name: 'File' })).toHaveAttribute('aria-disabled', 'true')
   })
 
   it('has no accessibility violations open, with a mark and disabled', async () => {

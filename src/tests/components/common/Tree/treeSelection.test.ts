@@ -62,10 +62,11 @@ describe('computeMarks', () => {
     expect(entries(computeMarks(only, 'multiple', [], true))).toEqual({})
   })
 
-  it('derives a disabled parent from nothing, but lets its enabled children count for the ancestors', () => {
+  it('counts nothing below a disabled item, so its children keep their own marks and do not count for the ancestors', () => {
     const nested = buildTreeModel([{ value: 'top', label: 'top', children: [{ value: 'locked', label: 'locked', disabled: true, children: [{ value: 'inside', label: 'inside' }] }] }])
 
-    expect(entries(computeMarks(nested, 'multiple', ['inside'], true))).toEqual({ inside: 'true', top: 'true' })
+    expect(entries(computeMarks(nested, 'multiple', ['inside'], true))).toEqual({ inside: 'true' })
+    expect(entries(computeMarks(nested, 'multiple', ['top'], true))).toEqual({ top: 'true' })
   })
 })
 
@@ -105,10 +106,20 @@ describe('toggleMark', () => {
     expect(toggleMark(model, ['projects', 'read', 'write', 'admin', 'invite', 'remove'], 'invite', true)).toEqual(['read', 'write', 'remove'])
   })
 
-  it('passes over a disabled ancestor without changing it and keeps going up', () => {
+  it('does nothing for an item below a disabled one, enabled as it may be', () => {
     const nested = buildTreeModel([{ value: 'top', label: 'top', children: [{ value: 'locked', label: 'locked', disabled: true, children: [{ value: 'inside', label: 'inside' }] }] }])
 
-    expect(toggleMark(nested, [], 'inside', true)).toEqual(['inside', 'top'])
+    expect(toggleMark(nested, [], 'inside', true)).toBeUndefined()
+    expect(toggleMark(nested, [], 'locked', true)).toBeUndefined()
+  })
+
+  it('never changes anything below a disabled item by the cascade of an ancestor, and the ancestor counts only what is enabled', () => {
+    const nested = buildTreeModel([{ value: 'top', label: 'top', children: [{ value: 'free', label: 'free' }, { value: 'locked', label: 'locked', disabled: true, children: [{ value: 'inside', label: 'inside' }] }] }])
+
+    expect(toggleMark(nested, [], 'top', true)).toEqual(['top', 'free'])
+    expect(toggleMark(nested, ['inside'], 'top', true)).toEqual(['inside', 'top', 'free'])
+    expect(toggleMark(nested, ['top', 'free', 'inside'], 'top', true)).toEqual(['inside'])
+    expect(toggleMark(nested, [], 'free', true)).toEqual(['free', 'top'])
   })
 
   it('does not touch the ancestors without cascade', () => {
@@ -132,6 +143,12 @@ describe('selectSingle', () => {
 
   it('collapses a longer list to the value', () => {
     expect(selectSingle(model, ['read', 'write'], 'read')).toEqual(['read'])
+  })
+
+  it('does nothing for an item below a disabled one', () => {
+    const nested = buildTreeModel([{ value: 'locked', label: 'locked', disabled: true, children: [{ value: 'inside', label: 'inside' }] }])
+
+    expect(selectSingle(nested, [], 'inside')).toBeUndefined()
   })
 
   it('does nothing for a disabled item or one that does not exist', () => {

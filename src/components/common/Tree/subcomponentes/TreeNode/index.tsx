@@ -10,7 +10,7 @@ import type { CSSProperties, MouseEvent } from 'react'
 
 const filled = (node: unknown) => node !== undefined && node !== null && node !== false && node !== ''
 
-export const TreeNode = memo(({ item, level, posinset, setsize, context }: TreeNodeProps) => {
+export const TreeNode = memo(({ item, level, posinset, setsize, inheritedDisabled, context }: TreeNodeProps) => {
   const { store, mode, register, toggleOpen, activate } = context
   const { value, children } = item
   const snapshot = () => itemStateOf(store.get(), value)
@@ -20,7 +20,7 @@ export const TreeNode = memo(({ item, level, posinset, setsize, context }: TreeN
   const opens = children !== undefined
   const open = (state & openBit) !== 0
   const mark = (state & checkedBit) !== 0 ? 'true' : (state & mixedBit) !== 0 ? 'mixed' : 'false'
-  const disabled = item.disabled === true
+  const disabled = inheritedDisabled || item.disabled === true
 
   const click = (event: MouseEvent<HTMLLIElement>) => {
     const target = event.target as Element
@@ -86,7 +86,7 @@ export const TreeNode = memo(({ item, level, posinset, setsize, context }: TreeN
       {open && children !== undefined && children.length > 0 && (
         <ul role="group" {...slot('tree', 'group')} className={styles.group}>
           {children.map((child, index) => (
-            <TreeNode key={child.value} item={child} level={level + 1} posinset={index + 1} setsize={children.length} context={context} />
+            <TreeNode key={child.value} item={child} level={level + 1} posinset={index + 1} setsize={children.length} inheritedDisabled={disabled} context={context} />
           ))}
         </ul>
       )}
