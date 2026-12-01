@@ -5,6 +5,11 @@ import { page } from 'vitest/browser'
 import { Table } from '@components/common/Table/index.tsx'
 import { useTableColumnResize } from '@components/common/TableColumnResize/useTableColumnResize.tsx'
 import { useTableVirtualRows } from '@components/common/TableVirtualRows/useTableVirtualRows.ts'
+import { enchase } from '@styles/presets/enchase.ts'
+import { material2 } from '@styles/presets/material2.ts'
+import { material3 } from '@styles/presets/material3.ts'
+import { shadcn } from '@styles/presets/shadcn.ts'
+import { workbench } from '@styles/presets/workbench.ts'
 import { accessibilityViolations } from '../../../support/axe.ts'
 import { renderInBrowser } from '../../../support/harness.tsx'
 import { part, parts } from '../../../support/hookProbes.ts'
@@ -14,6 +19,7 @@ import { Demo } from './support.tsx'
 import { blankPoints, brief, columns, dataRows, indexes, items, makeItems, maxScroll, rect, root, rootBand, rowIndexOf, seen, variedItems, waitFrames } from './probes.tsx'
 
 import type { TableResizeColumn } from '@components/common/TableColumnResize/types.ts'
+import type { ThemeInput } from '@styles/theme/createTheme.ts'
 import type { Item } from './probes.tsx'
 
 afterEach(async () => {
@@ -111,6 +117,36 @@ describe('useTableVirtualRows and useTableColumnResize on the same table', () =>
 
     widths().forEach((width, index) => expect(Math.abs(width - after[index]), brief({ after, now: widths() })).toBeLessThanOrEqual(1))
     expect(root().getAttribute('data-column-resize')).toBe('fixed')
+  })
+})
+
+describe('useTableVirtualRows and the columns of selection and detail', () => {
+  const lead = (selector: string) => rect(document.querySelector(selector) as Element).width
+
+  it.each([
+    ['enchase', enchase],
+    ['material2', material2],
+    ['material3', material3],
+    ['shadcn', shadcn],
+    ['workbench', workbench]
+  ])('gives the column of the boxes and the one of the buttons the width that they have without the hook, in the %s style', async (_name, style) => {
+    for (const size of ['md', 'sm'] as const) {
+      const table = { size, selectedKeys: [], onSelectedKeysChange: () => undefined, renderExpandedRow: () => <p>detalhe</p> }
+      const plain = renderInBrowser(<Table caption="Linhas" columns={columns} rows={makeItems(20)} getRowKey={(row) => row.id} {...table} />, 'never', 'light', { style } as ThemeInput)
+
+      await waitFrames(2)
+
+      const natural = [lead('[data-slot="table-select-header"]'), lead('[data-slot="table-expand-header"]')]
+
+      plain.unmount()
+      renderInBrowser(<Demo rows={makeItems(20)} table={table} />, 'never', 'light', { style } as ThemeInput)
+      await waitFrames(3)
+
+      const virtual = [lead('[data-slot="table-select-header"]'), lead('[data-slot="table-expand-header"]')]
+
+      expect(virtual.map((width, index) => Math.abs(width - natural[index])).every((difference) => difference <= 1), brief({ size, natural, virtual })).toBe(true)
+      document.body.innerHTML = ''
+    }
   })
 })
 

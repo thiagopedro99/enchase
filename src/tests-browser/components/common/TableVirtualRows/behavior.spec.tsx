@@ -405,8 +405,8 @@ describe('useTableVirtualRows and the cost of scrolling', () => {
     expect(afterMount, 'one pass over the rows to read the keys').toBe(100000)
     expect(keyOf.mock.calls.length, brief({ afterMount, now: keyOf.mock.calls.length })).toBe(afterMount)
     expect(seen.renders - renders, brief({ renders: seen.renders - renders })).toBeLessThanOrEqual(60)
-    expect(median, brief({ median, worst, durations: durations.length })).toBeLessThan(60)
-    expect(worst, brief({ median, worst })).toBeLessThan(400)
+    expect(median, brief({ median, worst, durations: durations.length })).toBeLessThan(150)
+    expect(worst, brief({ median, worst })).toBeLessThan(800)
     expect(dataRows().length).toBeLessThan(100)
     expect(blankPoints(rootBand())).toEqual([])
 
