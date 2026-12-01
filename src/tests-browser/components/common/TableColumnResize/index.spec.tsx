@@ -233,16 +233,18 @@ describe('useTableColumnResize with the pointer in a real browser', () => {
   })
 
   it('stores the floor that the content gives when the column cannot get as narrow as the pointer', async () => {
-    renderInBrowser(<Resizable width={900} defaultWidths={{ customer: 240 }} />)
+    renderInBrowser(<Resizable width={900} defaultWidths={{ customer: 240 }} tableColumns={columns.map((column) => (column.key === 'customer' ? { ...column, cell: () => 'Transportadorainternacional' } : column))} />)
     await frames(2)
 
     await drag(1, -400)
+    await frames(2)
 
     const real = widthOf(1)
+    const state = JSON.stringify({ real, stored: seen.widths, row: rowWidths(), now: handles()[1].getAttribute('aria-valuenow') })
 
-    expect(real).toBeGreaterThan(64)
-    expect(Math.abs(real - seen.widths.customer)).toBeLessThanOrEqual(1)
-    expect(handles()[1].getAttribute('aria-valuenow')).toBe(String(Math.round(real)))
+    expect(real, state).toBeGreaterThan(64)
+    expect(Math.abs(real - seen.widths.customer), state).toBeLessThanOrEqual(1)
+    expect(handles()[1].getAttribute('aria-valuenow'), state).toBe(String(Math.round(real)))
   })
 
   it('keeps a column at its width when the box gets narrower than all the widths together', async () => {
