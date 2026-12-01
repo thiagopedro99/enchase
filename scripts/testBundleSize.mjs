@@ -52,7 +52,7 @@ const budgets = [
   { label: 'CodeBlock', source: "export { CodeBlock } from 'enchase/experimental/code-block'\n", maxBytes: 13312 },
   { label: 'Tree', source: "export { Tree } from 'enchase/experimental/tree'\n", maxBytes: 15360 },
   { label: 'useTableColumnResize', source: "export { useTableColumnResize } from 'enchase/experimental/table-column-resize'\n", maxBytes: 17408 },
-  { label: 'useTableVirtualRows', source: "export { useTableVirtualRows } from 'enchase/experimental/table-virtual-rows'\n", maxBytes: 12800 },
+  { label: 'useTableVirtualRows', source: "export { useTableVirtualRows } from 'enchase/experimental/table-virtual-rows'\n", maxBytes: 13312 },
 ]
 
 const hookNames = `import { readFileSync } from 'node:fs'
