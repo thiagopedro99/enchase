@@ -827,7 +827,7 @@ A semantic data table, built from `columns` and `rows`: a `<table>` with a capti
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `columns` | `TableColumn<Row>[]` | *required* | Columns of the table, in the order they appear on screen. Each one has `key` (the field of the row that it shows), `header` (text or nodes, such as an abbreviation or a unit in small type) and, optionally, `cell` (a function that returns the content of the cell of a row), `align` (`start`, `center` or `end`), `width` (CSS width, such as `8rem`), `rowHeader` (its cells become row headers), `sortable` (puts a button in the header, which holds the header, so it cannot hold a button or a link) and `sticky` (`start` or `end`: keeps the column against that edge while the table scrolls sideways; see the Sticky columns story). Without `cell`, the column shows `row[key]` as text. |
+| `columns` | `TableColumn<Row>[]` | *required* | Columns of the table, in the order they appear on screen. Each one has `key` (the field of the row that it shows), `header` (text or nodes, such as an abbreviation or a unit in small type) and, optionally, `cell` (a function that returns the content of the cell of a row), `align` (`start`, `center` or `end`), `width` (CSS width, such as `8rem`), `rowHeader` (its cells become row headers), `sortable` (puts a button in the header, which holds the header, so it cannot hold a button or a link), `sticky` (`start` or `end`: keeps the column against that edge while the table scrolls sideways; see the Sticky columns story) and `headerExtra` (nodes after the header, such as a filter or a menu button; see the With header extra story). Without `cell`, the column shows `row[key]` as text. |
 | `rows` | `Row[]` | *required* | Rows of the table, one object per row. The row type links the columns to the rows: `TableColumn<Order>[]` with `rows` of `Order`. |
 | `getRowKey` | `(row: Row, index: number) => string \| number` | — | Returns the stable key of a row, such as the id, so React can reuse the row when the order changes. Without it, the position is used. |
 | `caption` | `string` | — | Title of the table, rendered as a `<caption>` above it, which also gives the accessible name. For a name that is not shown, pass ariaLabel. |
@@ -2925,6 +2925,7 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-table-header-border-style-end` | `none` | `border-inline-end` |
 | `--enchase-table-header-border-width-end` | `0` | `border-inline-end` |
 | `--enchase-table-header-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-table-header-extra-gap` | `0.25rem` (`--enchase-space-xs`) | `margin-inline-start`, `margin-inline` |
 | `--enchase-table-header-font-weight` | `600` (`--enchase-font-weight-semibold`) | `font-weight` |
 | `--enchase-table-radius` | `0.5rem` (`--enchase-radius-md`) | `border-radius` |
 | `--enchase-table-row-background-selected` | `var(--enchase-color-surface-container-high)` | `background-color`, `background-image` |
