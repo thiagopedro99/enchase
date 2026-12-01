@@ -10,6 +10,43 @@ export const anchorOf = (version: string) => `v-${version.replace(/\./g, '-')}`
 
 export const releases: ReleaseNote[] = [
   {
+    version: '0.34.0',
+    previous: '0.33.0',
+    date: '1 de dezembro de 2026',
+    shortDate: '1 dez',
+    title: 'Tabelas com milhares de linhas',
+    summary: 'Chega o `useTableVirtualRows`, um hook experimental que faz a `Table` desenhar só as linhas que estão à vista, e a `Table` ganha três props para quem mostra uma parte de uma lista maior, como uma página que vem do servidor. Nada do que já existia mudou.',
+    behavior: false,
+    groups: [
+      {
+        kind: 'novo',
+        items: [
+          '`useTableVirtualRows`, em `enchase/experimental/table-virtual-rows`: com dez mil linhas, a tabela desenha só as que estão à vista, e a rolagem se comporta como se todas estivessem lá. Fora da `Table`, o hook só pesa para quem o importa.',
+          'O hook funciona sem configuração com a tabela rolando, com a página rolando ou com um contêiner pai rolando. As linhas podem ter alturas diferentes e abrir um detalhe, e o que está à vista não pula enquanto as linhas de cima são medidas.',
+          '`scrollToIndex` leva a uma linha pelo índice, alinhada ao começo, ao centro ou ao fim.',
+          '`Table`: `rowCount` e `rowOffset` dizem ao leitor de tela o tamanho da lista inteira e a posição de cada linha, e mantêm as listras nas mesmas linhas de uma página para a outra.',
+          '`Table`: `allRowKeys` faz a caixa do cabeçalho selecionar a lista inteira, e não só as linhas da página.',
+          'Página de Exemplos: uma tela nova, a lista longa, com dez mil registros, e a tela de pedidos seleciona os pedidos de todas as páginas.'
+        ]
+      }
+    ],
+    migration: {
+      text: 'Nada a mudar. Ao ligar o hook, a tabela passa a usar o layout fixo: as colunas sem `width` dividem o espaço por igual, então defina a largura das colunas estreitas. A busca do navegador, a impressão e o leitor de tela em modo de leitura só alcançam as linhas desenhadas: quando isso pesar, prefira a paginação. O hook é experimental: a API dele pode mudar numa versão minor, e as notas avisam.',
+      blocks: [
+        {
+          label: 'Lista longa',
+          language: 'tsx',
+          code: "import { Table } from 'enchase'\nimport { useTableVirtualRows } from 'enchase/experimental/table-virtual-rows'\n\nconst virtual = useTableVirtualRows({\n  rows: registros,\n  getRowKey: (registro) => registro.id,\n  style: { maxBlockSize: 480 }\n})\n\n<Table caption=\"Registros\" columns={colunas} stickyHeader {...virtual.tableProps} />"
+        },
+        {
+          label: 'Página que vem do servidor',
+          language: 'tsx',
+          code: "<Table\n  caption=\"Pedidos\"\n  columns={colunas}\n  rows={pagina.pedidos}\n  rowCount={pagina.total}\n  rowOffset={(pagina.numero - 1) * pagina.tamanho}\n  allRowKeys={todosOsIds}\n  selectedKeys={selecionados}\n  onSelectedKeysChange={setSelecionados}\n/>"
+        }
+      ]
+    }
+  },
+  {
     version: '0.33.0',
     previous: '0.32.0',
     date: '1 de dezembro de 2026',
