@@ -29,15 +29,6 @@
   border-radius: var(--enchase-tree-row-radius, var(--enchase-radius-button));
 }
 
-.row::before {
-  content: '';
-  position: absolute;
-  inset-block: 30%;
-  inset-inline-start: 0;
-  border-inline-start: var(--enchase-border-width-strong, 2px) solid transparent;
-  pointer-events: none;
-}
-
 .row::after {
   content: '';
   position: absolute;
@@ -69,12 +60,24 @@
   background-color: var(--enchase-tree-row-background-selected, var(--enchase-color-primary-container));
 }
 
-.node[data-selected] > .row::before {
-  border-inline-start-color: var(--enchase-tree-row-border-color-selected, var(--enchase-color-primary));
-}
-
 .node[data-disabled] > .row {
   cursor: default;
+}
+
+.indicator {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--enchase-tree-indicator-offset, 0.375rem);
+  box-sizing: border-box;
+  margin-block: auto;
+  background-color: var(--enchase-tree-indicator-background, var(--enchase-color-primary));
+  pointer-events: none;
+}
+
+:where(.indicator) {
+  inline-size: var(--enchase-tree-indicator-width, 3px);
+  block-size: var(--enchase-tree-indicator-height, max(12px, 60%));
+  border-radius: var(--enchase-tree-indicator-radius, var(--enchase-radius-full));
 }
 
 .spacer,
@@ -272,8 +275,8 @@
     background-color: Highlight;
   }
 
-  .node[data-selected] > .row::before {
-    border-inline-start-color: HighlightText;
+  .node[data-selected] > .row .indicator {
+    background-color: HighlightText;
   }
 
   .node[data-selected] > .row :is(.toggle, .icon, .label) {

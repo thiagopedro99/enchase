@@ -231,7 +231,7 @@ export const FileExplorer: Story = {
 export const SingleSelection: Story = {
   parameters: {
     controls: { disable: true },
-    docs: { description: { story: 'With `selectionMode="single"` the selected row has a highlight and a bar at its start, and `aria-selected="true"`. Selecting a folder does not open it: the chevron and the arrows do that. Moving the focus never changes the selection.' } }
+    docs: { description: { story: 'With `selectionMode="single"` the selected row has a highlight and a small rounded indicator near its start, and `aria-selected="true"`. Selecting a folder does not open it: the chevron and the arrows do that. Moving the focus never changes the selection.' } }
   },
   render: () => <SingleDemo />
 }
@@ -323,7 +323,7 @@ export const CustomHooks: Story = {
     docs: {
       description: {
         story:
-          'The measures and the colors come from hooks named after the part and the property: `--enchase-tree-indent`, `--enchase-tree-row-min-height-md`, `--enchase-tree-row-radius`, `--enchase-tree-row-background-selected`, `--enchase-tree-row-color-selected`, `--enchase-tree-row-border-color-selected`, `--enchase-tree-label-font-size-md`, `--enchase-tree-toggle-color` and `--enchase-tree-icon-color`. The box of `multiple` uses the hooks of the `Checkbox` (`--enchase-checkbox-box-size`, `-box-radius` and the colors), so a checkbox restyled with them is restyled here too. Here the indent is wider, the rows are taller and square, and the selected row is dark.'
+          'The measures and the colors come from hooks named after the part and the property: `--enchase-tree-indent`, `--enchase-tree-row-min-height-md`, `--enchase-tree-row-radius`, `--enchase-tree-row-background-selected`, `--enchase-tree-row-color-selected`, `--enchase-tree-indicator-background`, `--enchase-tree-indicator-width`, `--enchase-tree-label-font-size-md`, `--enchase-tree-toggle-color` and `--enchase-tree-icon-color`. The box of `multiple` uses the hooks of the `Checkbox` (`--enchase-checkbox-box-size`, `-box-radius` and the colors), so a checkbox restyled with them is restyled here too. Here the indent is wider, the rows are taller and square, and the selected row is dark.'
       }
     }
   },
@@ -339,7 +339,7 @@ export const CustomHooks: Story = {
           '--enchase-tree-label-color-selected': 'var(--enchase-color-background)',
           '--enchase-tree-toggle-color-selected': 'var(--enchase-color-background)',
           '--enchase-tree-icon-color-selected': 'var(--enchase-color-background)',
-          '--enchase-tree-row-border-color-selected': 'var(--enchase-color-background)',
+          '--enchase-tree-indicator-background': 'var(--enchase-color-background)',
           '--enchase-tree-toggle-color': 'var(--enchase-color-text-primary)',
           '--enchase-tree-label-font-size-md': 'var(--enchase-font-size-lg)',
           maxInlineSize: '26rem'

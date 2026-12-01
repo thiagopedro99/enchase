@@ -416,16 +416,17 @@ describe('Tree in right to left in a real browser', () => {
     expect(inner.right).toBeLessThan(outer.right)
   })
 
-  it('draws the selected bar on the side where the row starts', () => {
+  it('draws the selected indicator on the side where the row starts', () => {
     renderInBrowser(
       <Box width={400} dir="rtl">
         <Tree items={files} ariaLabel="Files" selectionMode="single" defaultSelectedValues={['docs']} />
       </Box>
     )
-    const bar = getComputedStyle(row('docs'), '::before')
+    const box = rect(row('docs'))
+    const mark = rect(part('tree-indicator'))
 
-    expect(bar.borderRightWidth).not.toBe('0px')
-    expect(bar.borderLeftWidth).toBe('0px')
+    expect(mark.left).toBeGreaterThan(box.left + box.width / 2)
+    expect(box.right - mark.right).toBeGreaterThanOrEqual(4)
   })
 })
 
@@ -594,6 +595,72 @@ describe('Tree pointer in a real browser', () => {
   })
 })
 
+describe('Tree selected indicator in a real browser', () => {
+  const styled = builtInStyleEntries.map(([name, style]) => [name, style] as const)
+
+  it.each(styled)('is a rounded pill of at least 3 px by 12 px, centered, inside the corners of the row, on the %s style', (_name, style) => {
+    renderInBrowser(<Tree items={withIcons(files)} ariaLabel="Files" selectionMode="single" defaultSelectedValues={['docs']} />, 'never', 'light', { style })
+    const box = rect(row('docs'))
+    const mark = rect(part('tree-indicator'))
+    const computed = getComputedStyle(part('tree-indicator'))
+    const radius = Math.min(parseFloat(getComputedStyle(row('docs')).borderTopLeftRadius), box.height / 2)
+    const gap = (box.height - mark.height) / 2
+    const cut = gap < radius ? radius - Math.sqrt(radius * radius - (radius - gap) ** 2) : 0
+
+    expect(mark.width).toBeGreaterThanOrEqual(3)
+    expect(mark.height).toBeGreaterThanOrEqual(12)
+    expect(mark.height / box.height).toBeGreaterThanOrEqual(0.5)
+    expect(mark.height / box.height).toBeLessThanOrEqual(0.67)
+    expect(Math.abs(middleY(mark) - middleY(box))).toBeLessThanOrEqual(0.5)
+    expect(parseFloat(computed.borderTopLeftRadius)).toBeGreaterThanOrEqual(mark.width / 2)
+    expect(mark.left - box.left).toBeGreaterThan(cut)
+  })
+
+  it('does not move the content of the row between selected and not selected', () => {
+    renderInBrowser(
+      <Box width={400}>
+        <Tree items={withIcons(files)} ariaLabel="Selected" selectionMode="single" defaultSelectedValues={['docs']} />
+        <Tree items={withIcons(files)} ariaLabel="Plain" selectionMode="single" />
+      </Box>
+    )
+    const [selectedRow, plainRow] = parts('tree-row').filter((node) => node.textContent === 'docs')
+
+    for (const name of ['tree-toggle', 'tree-icon', 'tree-label']) {
+      expect(rect(selectedRow.querySelector(`[data-slot="${name}"]`) as Element).left, name).toBe(rect(plainRow.querySelector(`[data-slot="${name}"]`) as Element).left)
+    }
+
+    expect(rect(selectedRow).height).toBe(rect(plainRow).height)
+    expect(parts('tree-indicator')).toHaveLength(1)
+  })
+
+  it('takes its width, height, offset and color from the hooks', () => {
+    const style = { '--enchase-tree-indicator-width': '6px', '--enchase-tree-indicator-height': '20px', '--enchase-tree-indicator-offset': '10px', '--enchase-tree-indicator-background': 'rgb(1, 2, 3)' } as CSSProperties
+
+    renderInBrowser(
+      <div style={style}>
+        <Tree items={files} ariaLabel="Files" selectionMode="single" defaultSelectedValues={['docs']} />
+      </div>
+    )
+    const mark = rect(part('tree-indicator'))
+
+    expect(mark.width).toBe(6)
+    expect(mark.height).toBe(20)
+    expect(mark.left - rect(row('docs')).left).toBe(10)
+    expect(getComputedStyle(part('tree-indicator')).backgroundColor).toBe('rgb(1, 2, 3)')
+  })
+
+  it('only exists on the selected item of the single mode', () => {
+    renderInBrowser(
+      <>
+        <Tree items={files} ariaLabel="Plain" />
+        <Tree items={files} ariaLabel="Multiple" selectionMode="multiple" defaultSelectedValues={['docs']} />
+      </>
+    )
+
+    expect(parts('tree-indicator')).toHaveLength(0)
+  })
+})
+
 describe('Tree layout in a real browser', () => {
   it('lines the chevron, the box, the icon and the label up in a row, with the label starting at the first line', () => {
     renderInBrowser(
@@ -759,7 +826,8 @@ describe('Tree in forced colors', () => {
     expect(selected.backgroundColor).not.toBe(plain.backgroundColor)
     expect(selected.color).not.toBe(plain.color)
     expect(getComputedStyle(within('docs', 'tree-label')).color).toBe(selected.color)
-    expect(getComputedStyle(row('docs'), '::before').borderInlineStartColor).not.toBe('rgba(0, 0, 0, 0)')
+    expect(getComputedStyle(part('tree-indicator')).backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
+    expect(getComputedStyle(part('tree-indicator')).backgroundColor).not.toBe(selected.backgroundColor)
     expect(focused()).toBe(item('docs'))
     expect(getComputedStyle(row('docs')).outlineStyle).toBe('solid')
     expect(parseFloat(getComputedStyle(row('docs')).outlineWidth)).toBeGreaterThan(0)
@@ -959,9 +1027,9 @@ describe('Tree colors in a real browser', () => {
 
         if (toggle) expect(ratio(colorOf(toggle), rowFill), `${name} selected chevron on its row`).toBeGreaterThanOrEqual(3)
 
-        const bar = getComputedStyle(element.firstElementChild as Element, '::before').borderInlineStartColor
+        const indicator = element.querySelector('[data-slot="tree-indicator"]') as HTMLElement
 
-        for (const surfaceName of surfaces) expect(ratio(bar, surface(surfaceName)), `${name} selected bar on ${surfaceName}`).toBeGreaterThanOrEqual(3)
+        expect(ratio(fillOf(indicator), rowFill), `${name} selected indicator on its row`).toBeGreaterThanOrEqual(3)
 
         continue
       }

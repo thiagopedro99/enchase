@@ -3151,6 +3151,11 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-tree-icon-color-selected` | `var(--enchase-color-on-primary-container)` | `color` |
 | `--enchase-tree-icon-size` | `1.25rem` | `inline-size`, `block-size` |
 | `--enchase-tree-indent` | `1.5rem` (`--enchase-space-lg`) | `padding-inline-start` |
+| `--enchase-tree-indicator-background` | `var(--enchase-color-primary)` | `background-color` |
+| `--enchase-tree-indicator-height` | `max(12px, 60%)` | `block-size` |
+| `--enchase-tree-indicator-offset` | `0.375rem` | `inset-inline-start` |
+| `--enchase-tree-indicator-radius` | `9999px` (`--enchase-radius-full`) | `border-radius` |
+| `--enchase-tree-indicator-width` | `3px` | `inline-size` |
 | `--enchase-tree-label-color` | `var(--enchase-color-text-primary)` | `color` |
 | `--enchase-tree-label-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
 | `--enchase-tree-label-color-selected` | `var(--enchase-color-on-primary-container)` | `color` |
@@ -3159,7 +3164,6 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-tree-label-font-weight` | `400` (`--enchase-font-weight-regular`) | `font-weight` |
 | `--enchase-tree-label-line-height` | `1.5` (`--enchase-line-height-normal`) | `line-height` |
 | `--enchase-tree-row-background-selected` | `var(--enchase-color-primary-container)` | `background-color` |
-| `--enchase-tree-row-border-color-selected` | `var(--enchase-color-primary)` | `border-inline-start-color` |
 | `--enchase-tree-row-color` | `var(--enchase-color-text-primary)` | `color` |
 | `--enchase-tree-row-color-selected` | `var(--enchase-color-on-primary-container)` | `color` |
 | `--enchase-tree-row-gap` | `0.5rem` (`--enchase-space-sm`) | `gap` |

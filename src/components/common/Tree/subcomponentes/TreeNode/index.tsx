@@ -81,6 +81,8 @@ export const TreeNode = memo(({ item, level, posinset, setsize, inheritedDisable
         <span {...slot('tree', 'label')} id={labelId} className={styles.label}>
           {item.label}
         </span>
+
+        {mode === 'single' && mark === 'true' && <span {...slot('tree', 'indicator')} className={styles.indicator} aria-hidden="true" />}
       </div>
 
       {open && children !== undefined && children.length > 0 && (
