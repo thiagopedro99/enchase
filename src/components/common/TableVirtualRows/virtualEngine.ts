@@ -51,15 +51,18 @@ export const createVirtualEngine = (setRange: (range: WindowRange) => void) => {
   let scroller: HTMLElement | undefined
   let observer: ResizeObserver | undefined
   let mutations: MutationObserver | undefined
-  let watchingRoot = false
+  let laidOut = false
   let anchor: Anchor | undefined
   let ownScroll = Number.NaN
   let pending: Pending | undefined
   let scrollFrame = 0
   let stepFrame = 0
+  let wakeFrame = 0
+  let watchFrame = 0
   let committing = false
   let lastFocused: Element | undefined
   const observed = new Set<Element>()
+  const watched = new Set<Element>()
   const elements = new Map<number, RowElements>()
   const indexes = new WeakMap<Element, number>()
 
@@ -178,19 +181,39 @@ export const createVirtualEngine = (setRange: (range: WindowRange) => void) => {
     anchor = { index, top: top(index)?.top ?? bodyTop + positions.offsetOf(index) }
   }
 
-  const watchRoot = () => {
-    const wanted = scroller === root
+  const watch = () => {
+    if (!observer || !root) return
 
-    if (!observer || !root || wanted === watchingRoot) return
+    const wanted = new Set<Element>()
 
-    if (wanted) observer.observe(root)
-    else observer.unobserve(root)
+    if (!laidOut || scroller === root) wanted.add(root)
+    else if (scroller && scroller !== document.scrollingElement && scroller !== document.documentElement && scroller !== document.body) wanted.add(scroller)
 
-    watchingRoot = wanted
+    watched.forEach((element) => {
+      if (wanted.has(element)) return
+
+      observer?.unobserve(element)
+      watched.delete(element)
+    })
+
+    wanted.forEach((element) => {
+      if (watched.has(element)) return
+
+      observer?.observe(element)
+      watched.add(element)
+    })
   }
 
   const update = (mode: Mode) => {
-    if (!enabled || !root || !body || !model || !hasLayout()) return
+    if (!enabled || !root || !body || !model) return
+
+    laidOut = hasLayout()
+
+    if (!laidOut) {
+      watch()
+
+      return
+    }
 
     const { positions } = model
     const header = () => (scroller === root ? stickyHeaderSize(root) : 0)
@@ -202,7 +225,7 @@ export const createVirtualEngine = (setRange: (range: WindowRange) => void) => {
     }
 
     scroller = scrollerOf(clippers)
-    watchRoot()
+    watch()
 
     let { bodyTop, band } = read()
 
@@ -284,25 +307,59 @@ export const createVirtualEngine = (setRange: (range: WindowRange) => void) => {
     update('resize')
   }
 
+  const arrive = () => {
+    wakeFrame = 0
+
+    if (!enabled || !root || !body || !model || !hasLayout()) return
+
+    clippers = clippersOf(root)
+    scroller = scrollerOf(clippers)
+    watch()
+    anchor = undefined
+    collect()
+    absorb()
+    correct()
+    update('resize')
+  }
+
   const onResize = (entries: ResizeObserverEntry[]) => {
     const changed = new Set<number>()
-    let rootChanged = false
+    let outerChanged = false
 
     for (const entry of entries) {
-      if (entry.target === root) rootChanged = true
-      else {
-        const index = indexes.get(entry.target)
+      const index = indexes.get(entry.target)
 
-        if (index !== undefined) changed.add(index)
-      }
+      if (index === undefined) outerChanged = true
+      else changed.add(index)
     }
+
+    if (!enabled || !root || !body || !model) return
+
+    const was = laidOut
+
+    laidOut = hasLayout()
+
+    if (!laidOut) {
+      if (watchFrame === 0) {
+        watchFrame = requestAnimationFrame(() => {
+          watchFrame = 0
+          watch()
+        })
+      }
+
+      return
+    }
+
+    if (!was && wakeFrame === 0) wakeFrame = requestAnimationFrame(arrive)
+
+    if (wakeFrame !== 0) return
 
     if (changed.size > 0 && absorb(changed)) {
       correct()
       update('sync')
     }
 
-    if (!rootChanged || !root) return
+    if (!outerChanged) return
 
     clippers = clippersOf(root)
     update('resize')
@@ -371,9 +428,14 @@ export const createVirtualEngine = (setRange: (range: WindowRange) => void) => {
     mutations = undefined
     observed.clear()
     elements.clear()
-    watchingRoot = false
+    watched.clear()
+    laidOut = false
     cancelAnimationFrame(scrollFrame)
     cancelAnimationFrame(stepFrame)
+    cancelAnimationFrame(wakeFrame)
+    cancelAnimationFrame(watchFrame)
+    watchFrame = 0
+    wakeFrame = 0
     scrollFrame = 0
     stepFrame = 0
     pending = undefined
@@ -420,7 +482,14 @@ export const createVirtualEngine = (setRange: (range: WindowRange) => void) => {
 
       keepFocus()
 
-      if (!hasLayout()) return
+      laidOut = hasLayout()
+
+      if (!laidOut) {
+        collect()
+        watch()
+
+        return
+      }
 
       collect()
       absorb()
