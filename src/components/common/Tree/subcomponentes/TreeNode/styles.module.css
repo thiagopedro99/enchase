@@ -32,7 +32,7 @@
 .row::before {
   content: '';
   position: absolute;
-  inset-block: 20%;
+  inset-block: 30%;
   inset-inline-start: 0;
   border-inline-start: var(--enchase-border-width-strong, 2px) solid transparent;
   pointer-events: none;
