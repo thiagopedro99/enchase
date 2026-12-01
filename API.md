@@ -1742,7 +1742,7 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-checkbox-box-border-color-hover` | `var(--enchase-checkbox-box-border-color, var(--enchase-color-border-strong))` | `border-color` |
 | `--enchase-checkbox-box-check-width` | `2px` | `border-width` (also in TreeNode) |
 | `--enchase-checkbox-box-radius` | `2px` | `border-radius` (also in TreeNode) |
-| `--enchase-checkbox-box-size` | `18px` | `inline-size`, `block-size`, `margin-block-start`, `margin-inline-start`, `margin-block` (also in TreeNode) |
+| `--enchase-checkbox-box-size` | `18px` | `inline-size`, `block-size`, `margin-block-start`, `margin-inline-start`, `margin-block` (also in TableVirtualRows, TreeNode) |
 | `--enchase-checkbox-duration` | `150ms` (`--enchase-motion-duration-fast`) | `transition` |
 | `--enchase-checkbox-ease` | `cubic-bezier(0.2, 0, 0, 1)` (`--enchase-motion-ease-out`) | `transition` |
 | `--enchase-checkbox-error-font-size` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` |
@@ -2909,21 +2909,21 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-table-caption-font-weight` | `600` (`--enchase-font-weight-semibold`) | `font-weight` |
 | `--enchase-table-caption-padding` | `1rem` (`--enchase-space-md`) | `padding` |
 | `--enchase-table-cell-background-sticky` | `var(--enchase-color-background)` | `background-color` |
-| `--enchase-table-cell-border-color` | `var(--enchase-color-border)` | `border-block-end`, `border-inline-end` (also in DetailRow) |
+| `--enchase-table-cell-border-color` | `var(--enchase-color-border)` | `border-block-end`, `border-inline-end` (also in DetailRow, TableVirtualRows) |
 | `--enchase-table-cell-border-color-end` | `var(--enchase-table-cell-border-color, var(--enchase-color-border))` | `border-inline-end` |
 | `--enchase-table-cell-border-color-sticky` | `var(--enchase-color-border-strong)` | `border-inline-end`, `border-inline-start` |
 | `--enchase-table-cell-border-width-sticky` | `1px` (`--enchase-border-width`) | `border-inline-end`, `border-inline-start` |
 | `--enchase-table-cell-padding-block` | `0.5rem` (`--enchase-space-sm`) | `padding-block` |
 | `--enchase-table-cell-padding-block-sm` | `0.25rem` (`--enchase-space-xs`) | `padding-block` |
-| `--enchase-table-cell-padding-inline` | `1rem` (`--enchase-space-md`) | `padding-inline`, `min-inline-size` |
-| `--enchase-table-cell-padding-inline-sm` | `0.5rem` (`--enchase-space-sm`) | `padding-inline`, `min-inline-size` |
+| `--enchase-table-cell-padding-inline` | `1rem` (`--enchase-space-md`) | `padding-inline`, `min-inline-size`, `inline-size` (also in TableVirtualRows) |
+| `--enchase-table-cell-padding-inline-sm` | `0.5rem` (`--enchase-space-sm`) | `padding-inline`, `min-inline-size`, `inline-size` (also in TableVirtualRows) |
 | `--enchase-table-element-color` | `var(--enchase-color-text-primary)` | `color` |
 | `--enchase-table-element-font-size-md` | `1rem` (`--enchase-font-size-base`) | `font-size` |
 | `--enchase-table-element-font-size-sm` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` |
 | `--enchase-table-element-min-width` | `auto` | `min-inline-size` |
 | `--enchase-table-empty-color` | `var(--enchase-color-text-secondary)` | `color` |
 | `--enchase-table-empty-padding` | `1.5rem` (`--enchase-space-lg`) | `padding` |
-| `--enchase-table-expand-toggle-size` | `max(24px, var(--enchase-hit-size, 40px))` | `min-inline-size`, `inline-size`, `block-size` (also in ExpandToggle) |
+| `--enchase-table-expand-toggle-size` | `max(24px, var(--enchase-hit-size, 40px))` | `min-inline-size`, `inline-size`, `block-size` (also in ExpandToggle, TableVirtualRows) |
 | `--enchase-table-header-background` | `var(--enchase-color-surface-container-low)` | `background-color`, `background-image` |
 | `--enchase-table-header-background-sticky` | `var(--enchase-table-header-background, var(--enchase-color-surface-container-low))` | `background-color`, `background-image` |
 | `--enchase-table-header-border-color-end` | `currentColor` | `border-inline-end` |
