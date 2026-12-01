@@ -26,6 +26,7 @@ import { Stepper } from '@components/common/Stepper/index.tsx'
 import { Timeline } from '@components/common/Timeline/index.tsx'
 import { CodeBlock } from '@components/common/CodeBlock/index.tsx'
 import { Tree } from '@components/common/Tree/index.tsx'
+import { ResizableTableCase } from '@tests/components/common/TableColumnResize/hydrationCase.tsx'
 import { Skeleton } from '@components/common/Skeleton/index.tsx'
 import { Slider } from '@components/common/Slider/index.tsx'
 import { Textarea } from '@components/common/Textarea/index.tsx'
@@ -99,6 +100,7 @@ export const hydrationCases: HydrationCase[] = [
   { name: 'Tree', element: <Tree ariaLabel="Files" defaultExpandedValues={['src']} items={[{ value: 'src', label: 'src', children: [{ value: 'index', label: 'index.ts' }, { value: 'locked', label: 'locked.ts', disabled: true }] }, { value: 'readme', label: 'README.md' }, { value: 'docs', label: 'docs', children: [] }]} /> },
   { name: 'Tree with a selected item, small', element: <Tree ariaLabel="Files" size="sm" selectionMode="single" defaultSelectedValues={['index']} defaultExpandedValues={['src']} items={[{ value: 'src', label: 'src', icon: <svg width="16" height="16" aria-hidden="true" />, children: [{ value: 'index', label: 'index.ts' }] }, { value: 'readme', label: 'README.md' }]} /> },
   { name: 'Tree with marks and a cascade', element: <Tree ariaLabel="Permissions" selectionMode="multiple" cascade defaultSelectedValues={['read', 'plans']} defaultExpandedValues={['projects', 'billing']} onAction={noop} items={[{ value: 'projects', label: 'Projects', children: [{ value: 'read', label: 'Read' }, { value: 'write', label: 'Write' }] }, { value: 'billing', label: 'Billing', children: [{ value: 'plans', label: 'Plans', disabled: true }] }]} /> },
+  { name: 'Table with resizable columns', element: <ResizableTableCase /> },
   {
     name: 'Fields with the label at the start of the control, the variants and the required mark',
     element: (
