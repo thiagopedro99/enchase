@@ -115,6 +115,7 @@ O `GlobalStyles` é opcional. Ele acrescenta uma folha pequena, em `@layer encha
 | `enchase/experimental/code-block` | `CodeBlock`, um bloco de código com barra, botão de copiar e rolagem, novo e ainda fora da API estável. Veja "Experimental". |
 | `enchase/experimental/tree` | `Tree`, uma árvore de itens que abrem e fecham, nova e ainda fora da API estável. Veja "Experimental". |
 | `enchase/experimental/table-column-resize` | `useTableColumnResize`, o hook que deixa as colunas de uma `Table` mudarem de largura, novo e ainda fora da API estável. Veja "Experimental". |
+| `enchase/experimental/table-virtual-rows` | `useTableVirtualRows`, o hook que desenha só as linhas de uma `Table` longa que estão à vista, novo e ainda fora da API estável. Veja "Experimental". |
 | `enchase/styles.css` | CSS dos componentes. |
 | `enchase/styles.layer.css` | O mesmo CSS dentro de `@layer enchase`. |
 | `enchase/css/<nome>.css` | O CSS de um componente, cortado de `enchase/styles.css`. O `enchase/css/index.json` é o mapa: o arquivo de cada componente e os arquivos de que ele precisa. |
@@ -1194,6 +1195,31 @@ export const Clientes = () => {
   const resize = useTableColumnResize({ columns: colunas, defaultWidths: { nome: 240 } })
 
   return <Table caption="Clientes" {...resize.tableProps} columns={resize.columns} rows={clientes} getRowKey={(cliente) => cliente.id} />
+}
+```
+
+O `useTableVirtualRows`, de `enchase/experimental/table-virtual-rows`, desenha só as linhas de uma `Table` longa que estão à vista, e a rolagem se comporta como se todas estivessem lá. Como o redimensionamento das colunas, é um hook e não um componente, e só pesa para quem o importa: a `Table` só ganhou três props pequenas que também servem a uma página que vem do servidor, `rowCount` (quantas linhas o conjunto inteiro tem, que escreve o `aria-rowcount` e o `aria-rowindex` de cada linha), `rowOffset` (a posição, no conjunto, da primeira linha de `rows`, que também mantém as listras pela posição) e `allRowKeys` (as chaves do conjunto inteiro, que fazem a caixa do cabeçalho ler e alternar todas). O hook recebe `rows`, todas, e `getRowKey`, obrigatória, que recebe o índice no conjunto inteiro, e devolve `tableProps` (espalhe na `Table`: a janela em `rows`, `getRowKey`, `rowCount`, `rowOffset`, `allRowKeys`, a `ref` da raiz e um `style` com o espaço das linhas que não estão desenhadas), `range` (`{ start, end }` da janela, sem incluir o `end`) e `scrollToIndex(index, { align })`, com `align` `start` (o padrão), `center`, `end` ou `nearest`. As opções são `estimatedRowHeight` (em px, para as linhas que nunca foram desenhadas; sem ela, a média das linhas fechadas que foram medidas, a partir de 44), `overscan` (as linhas a desenhar de cada lado, 10 por padrão), `enabled` (`true` por padrão; com `false` devolve todas as linhas e não mede nem escuta nada) e `ref`, `style` e `className`. Passe essas três ao hook e não à `Table`: uma `ref` depois do espalhamento toma o lugar da do hook, que então não acha raiz e não faz nada, enquanto um `style` ou um `className` depois dele só faz o hook escrever as variáveis na raiz à medida que mede as linhas, e perdê-las na renderização do servidor. Funciona sem configuração onde a raiz da `Table` rola, porque o app limitou a altura dela (`style={{ maxBlockSize: 480 }}` com `stickyHeader`), e onde a página rola e a tabela é só um trecho longo dela, ou um ancestral qualquer rola: a janela é a parte do corpo que está à vista dentro de todas as caixas que o recortam. As linhas desenhadas são medidas pela chave, as que nunca foram desenhadas usam a estimativa, a linha de detalhe aberta conta junto com a linha dela, e quando uma linha acima da que está à vista é medida a rolagem anda o mesmo tanto, então a linha à vista não pula. O espaço das linhas que não estão desenhadas é um pseudoelemento antes e outro depois do `<tbody>`, que não são linhas para um leitor de tela, e por isso as listras seguem o `rowOffset`. Ligado, a tabela usa `table-layout: fixed`, para a largura de uma coluna não pular quando a janela troca de linhas: as colunas sem `width` dividem o espaço por igual, dê `width` às que precisam de mais, e as colunas fixas e o `useTableColumnResize` (espalhe o `tableProps` dos dois hooks) funcionam como antes. Se um controle que tem o foco sai da janela, o foco vai para a raiz da `Table`, que pode recebê-lo por código, e não volta sozinho para a linha. Sem layout (o servidor, a primeira renderização, o jsdom) desenha as 24 primeiras linhas, iguais no servidor e no cliente, e ajusta depois de medir. O que ele tira: a busca do navegador (Ctrl+F) só acha as linhas desenhadas, um leitor de tela em modo de leitura só as percorre (o `aria-rowcount` diz quantas são), o Tab só passa pelos controles das linhas desenhadas, a impressão só leva a janela, e um navegador para de crescer um elemento em cerca de 17 milhões de pixels no Firefox e 33 milhões no Chromium e no Safari, o que dá umas 400.000 e 800.000 linhas de 40 px. Quando esses limites pesarem, use a paginação, com `rowCount`, `rowOffset` e `allRowKeys`.
+
+```tsx
+'use client'
+
+import { Table } from 'enchase'
+import { useTableVirtualRows } from 'enchase/experimental/table-virtual-rows'
+
+import type { TableColumn } from 'enchase'
+
+type Lancamento = { id: string; nome: string; valor: number }
+
+const colunas: TableColumn<Lancamento>[] = [
+  { key: 'id', header: 'Código', rowHeader: true, width: '6rem' },
+  { key: 'nome', header: 'Nome' },
+  { key: 'valor', header: 'Valor', align: 'end', width: '8rem' }
+]
+
+export const Lancamentos = ({ lancamentos }: { lancamentos: Lancamento[] }) => {
+  const virtual = useTableVirtualRows({ rows: lancamentos, getRowKey: (lancamento) => lancamento.id, style: { maxBlockSize: 480 } })
+
+  return <Table caption="Lançamentos" columns={colunas} stickyHeader {...virtual.tableProps} />
 }
 ```
 

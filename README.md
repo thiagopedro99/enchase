@@ -366,6 +366,31 @@ export const Customers = () => {
 }
 ```
 
+`useTableVirtualRows`, from `enchase/experimental/table-virtual-rows`, draws only the rows of a long `Table` that are in view, and the scroll behaves as if all of them were there. Like the column resize, it is a hook and not a component, and it weighs only for those who import it: the `Table` itself only gained three small props that also serve a page that comes from the server, `rowCount` (how many rows the whole set has, which writes `aria-rowcount` and the `aria-rowindex` of each row), `rowOffset` (the position, in the whole set, of the first row of `rows`, which also keeps the stripes by position) and `allRowKeys` (the keys of the whole set, which make the box in the header read and toggle all of them). The hook takes `rows`, all of them, and `getRowKey`, which is required and gets the index in the whole set, and returns `tableProps` (spread them on the `Table`: the window in `rows`, `getRowKey`, `rowCount`, `rowOffset`, `allRowKeys`, the `ref` of the root and a `style` that holds the room of the rows that are not drawn), `range` (`{ start, end }` of the window, `end` not included) and `scrollToIndex(index, { align })`, with `align` `start` (the default), `center`, `end` or `nearest`. The options are `estimatedRowHeight` (in px, for the rows that were never drawn; without it, the average of the closed rows that were measured, starting from 44), `overscan` (the rows to draw on each side, 10 by default), `enabled` (`true` by default; with `false` it returns all the rows and measures and listens to nothing) and `ref`, `style` and `className`. Give these three to the hook and not to the `Table`: a `ref` after the spread takes the place of the one of the hook, which then finds no root and does nothing, while a `style` or a `className` after it only makes the hook write its variables on the root as the rows are measured, and lose them for the render of the server. It works with no setup where the root of the `Table` scrolls, because the app limited its height (`style={{ maxBlockSize: 480 }}` with `stickyHeader`), and where the page scrolls and the table is only a long stretch of it, or any ancestor does: the window is the part of the body that is in view inside every box that clips it. The rows that are drawn are measured by their key, the rows that were never drawn use the estimate, an open detail row counts with its row, and when a row above the one in view is measured the scroll moves by the same amount, so the row in view does not jump. The room of the rows that are not drawn is a pseudo-element before and another after the `<tbody>`, which are not rows to a screen reader, and so the stripes follow `rowOffset`. While it is on, the table uses `table-layout: fixed`, so that the width of a column does not jump when the window changes rows: the columns without a `width` share the space equally, give a `width` to those that need more, and the fixed columns and `useTableColumnResize` (spread the `tableProps` of both hooks) work as before. If a control that has the focus leaves the window, the focus goes to the root of the `Table`, which can take it by code, and it does not come back to the row by itself. Without layout (the server, the first render, jsdom) it draws the first 24 rows, the same on the server and in the client, and adjusts after it measures. What it takes away: the search of the browser (Ctrl+F) only finds the rows that are drawn, a screen reader in browse mode only walks them (`aria-rowcount` says how many there are), Tab only reaches the controls of the rows that are drawn, printing only prints the window, and a browser stops growing an element at about 17 million pixels in Firefox and 33 million in Chromium and Safari, which is some 400,000 and 800,000 rows of 40 px. When those limits matter, use pagination with `rowCount`, `rowOffset` and `allRowKeys`.
+
+```tsx
+'use client'
+
+import { Table } from 'enchase'
+import { useTableVirtualRows } from 'enchase/experimental/table-virtual-rows'
+
+import type { TableColumn } from 'enchase'
+
+type Entry = { id: string; name: string; amount: number }
+
+const columns: TableColumn<Entry>[] = [
+  { key: 'id', header: 'Id', rowHeader: true, width: '6rem' },
+  { key: 'name', header: 'Name' },
+  { key: 'amount', header: 'Amount', align: 'end', width: '8rem' }
+]
+
+export const Entries = ({ entries }: { entries: Entry[] }) => {
+  const virtual = useTableVirtualRows({ rows: entries, getRowKey: (entry) => entry.id, style: { maxBlockSize: 480 } })
+
+  return <Table caption="Entries" columns={columns} stickyHeader {...virtual.tableProps} />
+}
+```
+
 ## Density
 
 `data-density="compact"` on `<html>` tightens the whole kit: shorter controls and bars, 32 px targets and a tighter space scale. It is plain CSS, with no prop and no API of its own.
@@ -413,6 +438,7 @@ The Storybook has a Density item in the toolbar and a System/Density page with t
 | `enchase/experimental/code-block` | `CodeBlock`, a block of code with a bar, a copy button and scroll, new and not yet part of the stable API. See [Experimental](#experimental). |
 | `enchase/experimental/tree` | `Tree`, a tree of items that open and close, new and not yet part of the stable API. See [Experimental](#experimental). |
 | `enchase/experimental/table-column-resize` | `useTableColumnResize`, the hook that lets the columns of a `Table` change their width, new and not yet part of the stable API. See [Experimental](#experimental). |
+| `enchase/experimental/table-virtual-rows` | `useTableVirtualRows`, the hook that draws only the rows of a long `Table` that are in view, new and not yet part of the stable API. See [Experimental](#experimental). |
 | `enchase/styles.css` | The CSS of the components. |
 | `enchase/styles.layer.css` | The same CSS inside `@layer enchase`. |
 | `enchase/css/<name>.css` | The CSS of one component, cut from `enchase/styles.css`. `enchase/css/index.json` is the map: the file of each component and the files it needs. |
