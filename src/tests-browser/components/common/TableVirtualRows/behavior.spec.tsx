@@ -210,12 +210,12 @@ describe('useTableVirtualRows and the focus', () => {
     const button = document.querySelector('button[data-slot="button"]:not([data-slot="table-expand-toggle"])') as HTMLElement
 
     button.focus()
+    await waitFrames(3)
 
     expect(document.activeElement).toBe(button)
 
     await scrollTo(150000)
-
-    expect(button.isConnected).toBe(false)
+    await expect.poll(() => brief({ connected: button.isConnected, scrolled: root().scrollTop > 100000, moved: (indexes()[0] ?? 0) > 100 }), { timeout: 4000 }).toBe(brief({ connected: false, scrolled: true, moved: true }))
     expect(document.activeElement, brief({ active: document.activeElement?.tagName })).toBe(root())
 
     await scrollTo(0)
