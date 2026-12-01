@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Badge, Button, Pagination, Table } from 'enchase'
+import { Badge, Button, Icon, Pagination, Table } from 'enchase'
 import { compareOrders, defaultBordered, defaultSize, defaultStickyHeader, defaultStriped, hasShipmentDetails, orders, pageSize, shipments, statusLabels, statusVariants, wideTableWidth } from './defaultData.ts'
 
 import type { TableColumn, TableRowKey, TableSort } from 'enchase'
@@ -214,6 +214,34 @@ const PaginatedDemo = () => {
   )
 }
 
+const FilterDemo = () => {
+  const [onlyPending, setOnlyPending] = useState(false)
+  const [sort, setSort] = useState<TableSort>({ key: 'customer', direction: 'ascending' })
+  const rows = orders.filter((order) => !onlyPending || order.status === 'pending').sort((a, b) => (sort.direction === 'ascending' ? 1 : -1) * compareOrders(a, b, sort.key))
+
+  const filterColumns = columns.map((column) =>
+    column.key === 'customer'
+      ? {
+          ...column,
+          sortable: true,
+          headerExtra: (
+            <Button size="sm" variant={onlyPending ? 'secondary' : 'ghost'} iconOnly aria-label="Show only pending orders" aria-pressed={onlyPending} onClick={() => setOnlyPending(!onlyPending)} style={{ '--enchase-control-height-sm': '1.5rem' } as CSSProperties}>
+              <Icon size={14}>
+                <path d="M3 5h18l-7 8v6l-4-2v-4z" />
+              </Icon>
+            </Button>
+          )
+        }
+      : column
+  )
+
+  return (
+    <div style={{ inlineSize: 'min(48rem, 100%)' }}>
+      <Table caption="Orders" columns={filterColumns} rows={rows.slice(0, 6)} getRowKey={(row) => row.id} sort={sort} onSortChange={setSort} empty="No pending orders" />
+    </div>
+  )
+}
+
 const meta = {
   title: 'Components/Table',
   component: Table<Order>,
@@ -245,7 +273,7 @@ const meta = {
   argTypes: {
     columns: {
       description:
-        'Columns of the table, in the order they appear on screen. Each one has `key` (the field of the row that it shows), `header` (text or nodes, such as an abbreviation or a unit in small type) and, optionally, `cell` (a function that returns the content of the cell of a row), `align` (`start`, `center` or `end`), `width` (CSS width, such as `8rem`), `rowHeader` (its cells become row headers), `sortable` (puts a button in the header, which holds the header, so it cannot hold a button or a link) and `sticky` (`start` or `end`: keeps the column against that edge while the table scrolls sideways; see the Sticky columns story). Without `cell`, the column shows `row[key]` as text.',
+        'Columns of the table, in the order they appear on screen. Each one has `key` (the field of the row that it shows), `header` (text or nodes, such as an abbreviation or a unit in small type) and, optionally, `cell` (a function that returns the content of the cell of a row), `align` (`start`, `center` or `end`), `width` (CSS width, such as `8rem`), `rowHeader` (its cells become row headers), `sortable` (puts a button in the header, which holds the header, so it cannot hold a button or a link), `sticky` (`start` or `end`: keeps the column against that edge while the table scrolls sideways; see the Sticky columns story) and `headerExtra` (nodes after the header, such as a filter or a menu button; see the With header extra story). Without `cell`, the column shows `row[key]` as text.',
       control: false
     },
     rows: {
@@ -410,6 +438,18 @@ export const Reloading: Story = {
 export const WithHeaderNodes: Story = {
   args: { columns: nodeColumns },
   parameters: { docs: { description: { story: 'A `header` can be nodes, such as an abbreviation with its meaning or a unit in small type.' } } }
+}
+
+export const WithHeaderExtra: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: '`headerExtra` on a column puts nodes in the header cell, after the header, in a `table-header-extra` element that sits on the same line and does not make the cell taller (keep the control at 24 px, as the sort button is). With `sortable` it is a sibling of the sort button, never inside it, so the filter below can be a button of its own. The accessible name of the column header stays the header alone: the cell points `aria-labelledby` at the header text, so "Filter" is not read as part of "Customer" in every cell of the column. In an `align: "end"` column the extra goes before the header, so the header text stays flush with the numbers.'
+      }
+    }
+  },
+  render: () => <FilterDemo />
 }
 
 export const WithPagination: Story = {
