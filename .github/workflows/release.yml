@@ -53,6 +53,9 @@ jobs:
   browsers:
     needs: decide
     if: needs.decide.outputs.action == 'publish' && needs.decide.outputs.tested != 'true'
+    permissions:
+      contents: read
+      actions: read
     uses: ./.github/workflows/browser-tests.yml
 
   publish:
