@@ -10,6 +10,49 @@ export const anchorOf = (version: string) => `v-${version.replace(/\./g, '-')}`
 
 export const releases: ReleaseNote[] = [
   {
+    version: '0.33.0',
+    previous: '0.32.0',
+    date: '1 de dezembro de 2026',
+    shortDate: '1 dez',
+    title: 'Árvore e colunas redimensionáveis',
+    summary: 'Chegam a `Tree`, uma árvore de itens que abrem e fecham, e o `useTableColumnResize`, um hook para redimensionar as colunas da `Table`, os dois experimentais. As colunas da `Table` ganham um espaço no cabeçalho, e o `Stepper` troca o destaque de uma etapa clicável. Nada do que é estável mudou.',
+    behavior: true,
+    groups: [
+      {
+        kind: 'novo',
+        items: [
+          '`Tree`, em `enchase/experimental/tree`: itens que abrem e fecham, seleção única ou múltipla, e `cascade` para marcar um grupo inteiro, como numa lista de permissões. Um item `disabled` desabilita o ramo todo, que ainda abre para leitura.',
+          'Na `Tree`, o teclado completo: setas, Home e End, `*` para abrir os irmãos e busca digitando o começo do nome. É um ponto só da tecla Tab.',
+          '`useTableColumnResize`, em `enchase/experimental/table-column-resize`: devolve as colunas com uma alça de redimensionar. Dá para arrastar, usar as setas ou, sem arrastar, clicar na alça e depois onde a coluna deve terminar.',
+          'No primeiro redimensionamento as outras colunas ficam com a largura que têm, e só a da alça muda. Fora da `Table`, o hook só pesa para quem o importa.',
+          'Colunas da `Table`: `headerExtra`, um espaço no cabeçalho para um botão de filtro ou de menu, sem entrar no nome da coluna que o leitor de tela lê.',
+          'Página de Exemplos: a tela de pedidos redimensiona as colunas, e a de configurações tem uma aba de permissões em árvore.'
+        ]
+      },
+      {
+        kind: 'mudou',
+        items: [
+          '`Stepper` (experimental): numa etapa clicável, sai a placa que cobria a etapa inteira. Agora o marcador ganha um realce e o rótulo ganha sublinhado. O anel de foco passa a ser desenhado por dentro da etapa. Em repouso nada muda.'
+        ]
+      }
+    ],
+    migration: {
+      text: 'Nada a mudar no que é estável. Se você estiliza o hover de uma etapa do `Stepper` pela camada do botão, passe a estilizar o marcador e o rótulo. A `Tree` e o hook são experimentais: a API deles pode mudar numa versão minor, e as notas avisam.',
+      blocks: [
+        {
+          label: 'Redimensionar colunas',
+          language: 'tsx',
+          code: "import { Table } from 'enchase'\nimport { useTableColumnResize } from 'enchase/experimental/table-column-resize'\n\nconst resize = useTableColumnResize({ columns: colunas })\n\n<Table {...resize.tableProps} columns={resize.columns} rows={pedidos} />"
+        },
+        {
+          label: 'Árvore de permissões',
+          language: 'tsx',
+          code: "import { Tree } from 'enchase/experimental/tree'\n\n<Tree\n  ariaLabel=\"Permissões\"\n  items={permissoes}\n  selectionMode=\"multiple\"\n  cascade\n  selectedValues={concedidas}\n  onSelectedValuesChange={setConcedidas}\n/>"
+        }
+      ]
+    }
+  },
+  {
     version: '0.32.0',
     previous: '0.31.0',
     date: '30 de novembro de 2026',

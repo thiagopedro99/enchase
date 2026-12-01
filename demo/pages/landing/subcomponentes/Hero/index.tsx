@@ -43,7 +43,7 @@ const Hero = ({ look, onLookChange }: HeroProps) => {
             <Badge variant="primary" size="sm">
               Novo na {version}
             </Badge>
-            <span>Colunas fixas e detalhe na tabela</span>
+            <span>Árvore e colunas redimensionáveis</span>
             <ChevronRightIcon size={16} />
           </Link>
 
