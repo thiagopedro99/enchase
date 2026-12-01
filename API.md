@@ -2806,7 +2806,7 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | --- | --- | --- |
 | `--enchase-stepper-connector-background` | `var(--enchase-color-border-strong)` | `background-color` |
 | `--enchase-stepper-connector-background-complete` | `var(--enchase-color-primary)` | `background-color` |
-| `--enchase-stepper-connector-gap` | `0.25rem` (`--enchase-space-xs`) | `inset-block-start`, `inset-block-end` |
+| `--enchase-stepper-connector-gap` | `0.25rem` (`--enchase-space-xs`) | `--stepper-connector-clear` |
 | `--enchase-stepper-description-color` | `var(--enchase-color-text-secondary)` | `color` |
 | `--enchase-stepper-description-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
 | `--enchase-stepper-description-font-size-md` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` |
@@ -2824,17 +2824,18 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-stepper-label-font-weight` | `500` (`--enchase-font-weight-medium`) | `font-weight` |
 | `--enchase-stepper-label-font-weight-current` | `600` (`--enchase-font-weight-semibold`) | `font-weight` |
 | `--enchase-stepper-label-line-height` | `1.4` (`--enchase-line-height-snug`) | `line-height` |
+| `--enchase-stepper-label-underline-offset` | `0.2em` | `text-underline-offset` |
 | `--enchase-stepper-marker-background-complete` | `var(--enchase-color-primary-container)` | `background-color` |
 | `--enchase-stepper-marker-background-current` | `var(--enchase-color-primary)` | `background-color` |
 | `--enchase-stepper-marker-background-disabled` | `transparent` | `background-color` |
 | `--enchase-stepper-marker-background-error` | `var(--enchase-color-error-container)` | `background-color` |
 | `--enchase-stepper-marker-background-upcoming` | `transparent` | `background-color` |
-| `--enchase-stepper-marker-border-color-complete` | `var(--enchase-color-primary)` | `border-color` |
+| `--enchase-stepper-marker-border-color-complete` | `var(--enchase-color-primary)` | `--stepper-marker-accent`, `border-color` |
 | `--enchase-stepper-marker-border-color-current` | `var(--enchase-color-primary)` | `border-color` |
 | `--enchase-stepper-marker-border-color-disabled` | `var(--enchase-color-border)` | `border-color` |
-| `--enchase-stepper-marker-border-color-error` | `var(--enchase-color-error)` | `border-color` |
-| `--enchase-stepper-marker-border-color-upcoming` | `var(--enchase-color-border-strong)` | `border-color` |
-| `--enchase-stepper-marker-border-width` | `1px` (`--enchase-border-width`) | `border-width` |
+| `--enchase-stepper-marker-border-color-error` | `var(--enchase-color-error)` | `--stepper-marker-accent`, `border-color` |
+| `--enchase-stepper-marker-border-color-upcoming` | `var(--enchase-color-border-strong)` | `--stepper-marker-accent`, `border-color` |
+| `--enchase-stepper-marker-border-width` | `1px` (`--enchase-border-width`) | `inset`, `border-width` |
 | `--enchase-stepper-marker-border-width-current` | `1px` (`--enchase-border-width-strong`) | `border-width` |
 | `--enchase-stepper-marker-color-complete` | `var(--enchase-color-primary)` | `color` |
 | `--enchase-stepper-marker-color-current` | `var(--enchase-color-on-primary)` | `color` |
@@ -2848,8 +2849,8 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-stepper-marker-radius` | `9999px` (`--enchase-radius-full`) | `border-radius` |
 | `--enchase-stepper-optional-color` | `var(--enchase-color-text-secondary)` | `color` |
 | `--enchase-stepper-optional-font-weight` | `400` (`--enchase-font-weight-regular`) | `font-weight` |
-| `--enchase-stepper-step-padding-block-end` | `1rem` (`--enchase-space-md`) | `padding-block-end` |
-| `--enchase-stepper-trigger-padding-block` | `0.25rem` (`--enchase-space-xs`) | `padding-block`, `margin-block-start`, `inset-block-start`, `inset-block-end` |
+| `--enchase-stepper-step-padding-block-end` | `2rem` (`--enchase-space-xl`) | `padding-block-end` |
+| `--enchase-stepper-trigger-padding-block` | `0.25rem` (`--enchase-space-xs`) | `padding-block`, `margin-block-start`, `inset-block-start` |
 | `--enchase-stepper-trigger-padding-inline` | `0.25rem` (`--enchase-space-xs`) | `padding-inline`, `inset-inline-start` |
 | `--enchase-stepper-trigger-radius` | `0.625rem` (`--enchase-radius-button`) | `border-radius` |
 

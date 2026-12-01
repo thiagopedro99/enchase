@@ -23,12 +23,9 @@ export const StepperItem = ({ view, labels, last }: StepperItemProps) => {
         <span {...slot('stepper', 'label')} className={styles.label}>
           {step.label}
           {step.optional && (
-            <>
-              {' '}
-              <span {...slot('stepper', 'optional')} className={styles.optional}>
-                ({labels.optional})
-              </span>
-            </>
+            <span {...slot('stepper', 'optional')} className={styles.optional}>
+              {' '}({labels.optional})
+            </span>
           )}
           <VisuallyHidden>, {statuses.join(', ')}</VisuallyHidden>
         </span>

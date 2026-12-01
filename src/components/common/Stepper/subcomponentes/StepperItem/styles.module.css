@@ -1,4 +1,6 @@
 .step {
+  --stepper-connector-clear: calc(var(--enchase-focus-width, 2px) + var(--enchase-focus-offset, 2px) + var(--enchase-stepper-connector-gap, var(--enchase-space-xs)));
+
   position: relative;
   display: flex;
   box-sizing: border-box;
@@ -16,7 +18,7 @@
 }
 
 [data-slot='stepper'][data-orientation='vertical'] .step:not(:last-child) {
-  padding-block-end: var(--enchase-stepper-step-padding-block-end, var(--enchase-space-md));
+  padding-block-end: var(--enchase-stepper-step-padding-block-end, var(--enchase-space-xl));
 }
 
 .item {
@@ -52,17 +54,6 @@ button.item {
   touch-action: manipulation;
 }
 
-button.item::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-color: currentColor;
-  border-radius: inherit;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--enchase-stepper-duration, var(--enchase-motion-duration-fast)) var(--enchase-stepper-ease, var(--enchase-motion-ease-out));
-}
-
 button.item:disabled {
   cursor: not-allowed;
 }
@@ -73,14 +64,34 @@ button.item:focus-visible {
   scroll-margin: calc(var(--enchase-focus-width, 2px) + var(--enchase-focus-offset, 2px));
 }
 
+button.item .marker {
+  position: relative;
+}
+
+button.item .marker::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--enchase-stepper-marker-border-width, var(--enchase-border-width, 1px)) * -1);
+  border-radius: inherit;
+  box-shadow: 0 0 0 var(--enchase-halo-size, 10px) var(--stepper-marker-accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--enchase-stepper-duration, var(--enchase-motion-duration-fast)) var(--enchase-stepper-ease, var(--enchase-motion-ease-out));
+}
+
 @media (hover: hover) and (pointer: fine) {
-  button.item:hover:not(:disabled)::after {
-    opacity: var(--enchase-state-hover);
+  button.item:hover:not(:disabled) .marker::after {
+    opacity: var(--enchase-state-hover, 0.08);
+  }
+
+  button.item:hover:not(:disabled) .label {
+    text-decoration: underline;
+    text-underline-offset: var(--enchase-stepper-label-underline-offset, 0.2em);
   }
 }
 
-button.item:active:not(:disabled)::after {
-  opacity: var(--enchase-state-pressed);
+button.item:active:not(:disabled) .marker::after {
+  opacity: var(--enchase-state-pressed, 0.1);
 }
 
 .marker {
@@ -102,6 +113,8 @@ button.item:active:not(:disabled)::after {
   line-height: var(--enchase-stepper-marker-line-height, var(--enchase-line-height-none, 1));
   color: var(--enchase-stepper-marker-color-upcoming, var(--enchase-color-text-secondary));
   background-color: var(--enchase-stepper-marker-background-upcoming, transparent);
+  --stepper-marker-accent: var(--enchase-stepper-marker-border-color-upcoming, var(--enchase-color-border-strong));
+
   border-color: var(--enchase-stepper-marker-border-color-upcoming, var(--enchase-color-border-strong));
   border-radius: var(--enchase-stepper-marker-radius, var(--enchase-radius-full));
 }
@@ -118,6 +131,8 @@ button.item:active:not(:disabled)::after {
 .step[data-state='complete'] .marker {
   color: var(--enchase-stepper-marker-color-complete, var(--enchase-color-primary));
   background-color: var(--enchase-stepper-marker-background-complete, var(--enchase-color-primary-container));
+  --stepper-marker-accent: var(--enchase-stepper-marker-border-color-complete, var(--enchase-color-primary));
+
   border-color: var(--enchase-stepper-marker-border-color-complete, var(--enchase-color-primary));
 }
 
@@ -131,6 +146,8 @@ button.item:active:not(:disabled)::after {
 .step[data-error] .marker {
   color: var(--enchase-stepper-marker-color-error, var(--enchase-color-on-error-container));
   background-color: var(--enchase-stepper-marker-background-error, var(--enchase-color-error-container));
+  --stepper-marker-accent: var(--enchase-stepper-marker-border-color-error, var(--enchase-color-error));
+
   border-color: var(--enchase-stepper-marker-border-color-error, var(--enchase-color-error));
 }
 
@@ -223,7 +240,8 @@ button.item:active:not(:disabled)::after {
 }
 
 .optional {
-  white-space: nowrap;
+  display: inline-block;
+  white-space: pre;
 }
 
 :where(.optional) {
@@ -271,6 +289,7 @@ button.item:active:not(:disabled)::after {
 }
 
 [data-slot='stepper'][data-orientation='horizontal'] .connector {
+  clip-path: inset(0 var(--stepper-connector-clear));
   flex: 1 1 0;
   min-inline-size: var(--stepper-connector-min);
   block-size: var(--stepper-connector-size);
@@ -281,8 +300,8 @@ button.item:active:not(:disabled)::after {
   position: absolute;
   inline-size: var(--stepper-connector-size);
   inset-inline-start: calc(var(--enchase-stepper-trigger-padding-inline, var(--enchase-space-xs)) + var(--stepper-marker-size) / 2 - var(--stepper-connector-size) / 2);
-  inset-block-start: calc(var(--enchase-stepper-trigger-padding-block, var(--enchase-space-xs)) + var(--stepper-marker-size) + var(--enchase-stepper-connector-gap, var(--enchase-space-xs)));
-  inset-block-end: calc(var(--enchase-stepper-connector-gap, var(--enchase-space-xs)) - var(--enchase-stepper-trigger-padding-block, var(--enchase-space-xs)));
+  inset-block-start: calc(var(--enchase-stepper-trigger-padding-block, var(--enchase-space-xs)) * 2 + var(--stepper-marker-size) + var(--stepper-connector-clear));
+  inset-block-end: var(--stepper-connector-clear);
 }
 
 @media (forced-colors: active) {

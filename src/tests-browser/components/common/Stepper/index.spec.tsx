@@ -4,9 +4,10 @@ import { useState } from 'react'
 
 import { Stepper } from '@components/common/Stepper/index.tsx'
 import { contrastRatio } from '@styles/theme/contrast.ts'
-import { builtInStyleEntries } from '@tests/shared/fixtures/styles.ts'
+import { builtInStyleEntries, builtInStyles } from '@tests/shared/fixtures/styles.ts'
 import { accessibilityViolations } from '../../../support/axe.ts'
 import { renderInBrowser } from '../../../support/harness.tsx'
+import { letGoOfTheMouse, pressMouse } from '../../../support/pointer.ts'
 import { setForcedColors, setReducedMotion } from '../../../support/media.ts'
 import { unlessWebkit } from '../../../support/browserSkips.ts'
 import { waitForSettled } from '../../../support/settle.ts'
@@ -600,33 +601,17 @@ describe('Stepper navigation in a real browser', () => {
     }
   })
 
-  it('lightens the button under the pointer, and not the disabled one nor the current step', async () => {
-    renderInBrowser(
-      <Box width={800}>
-        <Stepper steps={four.map((step) => (step.value === 'profile' ? { ...step, disabled: true } : step))} value="review" onValueChange={() => undefined} />
-      </Box>
-    )
-    const layer = (element: HTMLElement) => parseFloat(getComputedStyle(element, '::after').opacity)
-    const [first, disabled] = parts('stepper-trigger')
-
-    expect(layer(first)).toBe(0)
-
-    await userEvent.hover(first)
-    await expect.poll(() => layer(first)).toBeGreaterThan(0)
-
-    await userEvent.hover(disabled)
-    await expect.poll(() => layer(disabled)).toBe(0)
-    expect(getComputedStyle(disabled).cursor).toBe('not-allowed')
-  })
-
-  it('only fades the layer of the state, with no movement', () => {
+  it('only fades the halo of the marker, and draws the underline of the label with no transition', () => {
     renderInBrowser(
       <Box width={800}>
         <Stepper steps={four} value="review" onValueChange={() => undefined} />
       </Box>
     )
+    const trigger = parts('stepper-trigger')[0]
 
-    expect(getComputedStyle(parts('stepper-trigger')[0], '::after').transitionProperty).toBe('opacity')
+    expect(getComputedStyle(part('stepper-marker', 0, trigger), '::after').transitionProperty).toBe('opacity')
+    expect(parseFloat(getComputedStyle(part('stepper-label', 0, trigger)).transitionDuration)).toBe(0)
+    expect(getComputedStyle(trigger).transitionProperty).not.toContain('background')
   })
 
   it('keeps no spatial motion with reduced motion on', async () => {
@@ -643,6 +628,227 @@ describe('Stepper navigation in a real browser', () => {
       expect(style.transform, element.getAttribute('data-slot') ?? '').toBe('none')
       expect(style.animationName).toBe('none')
     }
+  })
+})
+
+const haloOf = (marker: HTMLElement) => {
+  const style = getComputedStyle(marker, '::after')
+
+  return { opacity: parseFloat(style.opacity), shadow: style.boxShadow, spread: parseFloat(style.boxShadow.match(/(-?[\d.]+)px$/)?.[1] ?? '0'), content: style.content }
+}
+
+const rootToken = (name: string) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name))
+
+const boxOf = (element: Element) => {
+  const { left, top, width, height } = rect(element)
+
+  return [left, top, width, height]
+}
+
+type Area = { left: number; right: number; top: number; bottom: number }
+
+const overlaps = (a: Area, b: Area) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.01 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.01
+
+const within = (inner: Area, outer: Area) => inner.left >= outer.left && inner.right <= outer.right && inner.top >= outer.top && inner.bottom <= outer.bottom
+
+const grow = (box: DOMRect, by: number): Area => ({ left: box.left - by, right: box.right + by, top: box.top - by, bottom: box.bottom + by })
+
+const visibleLine = (connector: HTMLElement): Area => {
+  const box = rect(connector)
+  const clip = getComputedStyle(connector).clipPath.match(/inset\(([^)]*)\)/)
+  const inset = clip ? (clip[1].match(/-?[\d.]+/g) ?? []).map(Number) : []
+  const along = inset.length > 1 ? inset[1] : 0
+
+  return { left: box.left + along, right: box.right - along, top: box.top, bottom: box.bottom }
+}
+
+describe('Stepper hover in a real browser', () => {
+  const styleModes = builtInStyleEntries.flatMap(([name, style]) => (['light', 'dark'] as const).map((mode) => [name, mode, style] as const))
+
+  it.each(styleModes)('marks a complete step under the pointer on its marker and label, with no plate behind the button, on the %s style in the %s theme', async (_name, mode, style) => {
+    paintBody()
+    renderInBrowser(
+      <Box width={900}>
+        <Stepper steps={four} value="review" onValueChange={() => undefined} />
+      </Box>,
+      'never',
+      mode,
+      { style }
+    )
+    const [first, second] = parts('stepper-trigger')
+    const marker = part('stepper-marker', 0, first)
+    const label = part('stepper-label', 0, first)
+
+    expect(haloOf(marker).opacity).toBe(0)
+    expect(getComputedStyle(label).textDecorationLine).toBe('none')
+
+    await userEvent.hover(first)
+    await expect.poll(() => haloOf(marker).opacity).toBeCloseTo(rootToken('--enchase-state-hover'), 3)
+    await waitForSettled(() => first)
+
+    const trigger = getComputedStyle(first)
+    const halo = haloOf(marker)
+
+    expect(trigger.backgroundColor).toBe('rgba(0, 0, 0, 0)')
+    expect(trigger.backgroundImage).toBe('none')
+    expect(trigger.boxShadow).toBe('none')
+    expect(getComputedStyle(first, '::after').content).toBe('none')
+    expect(getComputedStyle(first, '::before').content).toBe('none')
+    expect(halo.spread).toBeCloseTo(rootToken('--enchase-halo-size'), 1)
+    expect(halo.shadow.startsWith(getComputedStyle(marker).borderTopColor)).toBe(true)
+    expect(getComputedStyle(label).textDecorationLine).toBe('underline')
+    expect(parseFloat(getComputedStyle(label).textUnderlineOffset)).toBeCloseTo(0.2 * parseFloat(getComputedStyle(label).fontSize), 1)
+    expect(getComputedStyle(part('stepper-description', 0, first)).textDecorationLine).toBe('none')
+    expect(getComputedStyle(part('stepper-optional', 0, second)).textDecorationLine).toBe('none')
+    expect(haloOf(part('stepper-marker', 0, second)).opacity).toBe(0)
+    expect(getComputedStyle(part('stepper-label', 0, second)).textDecorationLine).toBe('none')
+
+    await userEvent.unhover(first)
+    await expect.poll(() => haloOf(marker).opacity).toBe(0)
+    expect(getComputedStyle(label).textDecorationLine).toBe('none')
+  })
+
+  it('draws the halo in the color of the marker, also on a step with an error and on a step to do', async () => {
+    renderInBrowser(
+      <Box width={900}>
+        <Stepper steps={four} value="account" linear={false} onValueChange={() => undefined} />
+      </Box>,
+      'never',
+      'light',
+      { style: builtInStyles.material3 }
+    )
+    const [profile, billing] = parts('stepper-trigger')
+
+    for (const trigger of [profile, billing]) {
+      const marker = part('stepper-marker', 0, trigger)
+
+      await userEvent.hover(trigger)
+      await expect.poll(() => haloOf(marker).opacity).toBeGreaterThan(0)
+
+      expect(haloOf(marker).spread).toBeCloseTo(10, 1)
+      expect(haloOf(marker).shadow.startsWith(getComputedStyle(marker).borderTopColor)).toBe(true)
+      expect(getComputedStyle(part('stepper-label', 0, trigger)).textDecorationLine).toBe('underline')
+    }
+
+    expect(getComputedStyle(part('stepper-marker', 0, billing)).borderTopColor).not.toBe(getComputedStyle(part('stepper-marker', 0, profile)).borderTopColor)
+  })
+
+  it('lays the pressed halo of the state token over the marker while the mouse is down, with no movement of the button', async () => {
+    renderInBrowser(
+      <Box width={900}>
+        <Stepper steps={four} defaultValue="review" onValueChange={() => undefined} />
+      </Box>,
+      'never',
+      'light',
+      { style: builtInStyles.material3 }
+    )
+    const trigger = parts('stepper-trigger')[0]
+    const before = boxOf(trigger)
+
+    await pressMouse('[data-slot="stepper-trigger"]')
+    await expect.poll(() => haloOf(part('stepper-marker', 0, trigger)).opacity).toBeCloseTo(rootToken('--enchase-state-pressed'), 3)
+    expect(getComputedStyle(trigger).transform).toBe('none')
+    expect(boxOf(trigger)).toEqual(before)
+
+    await letGoOfTheMouse()
+  })
+
+  it.each([
+    ['horizontal', 'md', 'ltr', 900],
+    ['horizontal', 'sm', 'ltr', 900],
+    ['horizontal', 'md', 'rtl', 900],
+    ['horizontal', 'md', 'ltr', 300],
+    ['vertical', 'md', 'ltr', 300],
+    ['vertical', 'sm', 'ltr', 300],
+    ['vertical', 'md', 'rtl', 300]
+  ] as const)('moves nothing between rest and hover in the %s %s %s layout at %d px, and keeps the halo and the focus ring off the connectors', async (orientation, size, dir, width) => {
+    const narrow = orientation === 'horizontal' && width === 300
+
+    renderInBrowser(
+      <Box width={width} dir={dir}>
+        <Stepper steps={narrow ? five : four} defaultValue={narrow ? 'confirmation' : 'review'} orientation={orientation} size={size} onValueChange={() => undefined} />
+      </Box>,
+      'never',
+      'light',
+      { style: builtInStyles.material3 }
+    )
+    const triggers = parts('stepper-trigger')
+    const connectors = parts('stepper-connector')
+    const boxes = () => ['stepper-trigger', 'stepper-marker', 'stepper-connector', 'stepper-label', 'stepper-step'].flatMap((name) => parts(name).map(boxOf))
+    const rest = boxes()
+
+    expect(triggers.length).toBeGreaterThanOrEqual(3)
+
+    for (const [index, trigger] of triggers.entries()) {
+      const marker = part('stepper-marker', 0, trigger)
+
+      await userEvent.hover(trigger)
+      await expect.poll(() => haloOf(marker).opacity).toBeGreaterThan(0)
+      await waitForSettled(() => trigger)
+
+      boxes().forEach((box, position) => box.forEach((value, axis) => expect(Math.abs(value - rest[position][axis]), `box ${position} axis ${axis}`).toBeLessThanOrEqual(0.5)))
+
+      const halo = grow(rect(marker), haloOf(marker).spread)
+
+      for (const connector of connectors) expect(overlaps(halo, visibleLine(connector)), `halo of step ${index} over a connector`).toBe(false)
+    }
+
+    await userEvent.unhover(triggers[triggers.length - 1])
+    await userEvent.tab()
+
+    for (const [index, trigger] of triggers.entries()) {
+      if (index > 0) await userEvent.tab()
+
+      expect(document.activeElement).toBe(trigger)
+      const style = getComputedStyle(trigger)
+      const ring = grow(rect(trigger), parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth))
+      const inside = grow(rect(trigger), parseFloat(style.outlineOffset))
+
+      for (const connector of connectors) {
+        const line = visibleLine(connector)
+        const leavesItsOwnStep = trigger.parentElement?.contains(connector) === true && line.top < rect(trigger).bottom
+
+        expect(overlaps(ring, line) && !within(line, inside) && !leavesItsOwnStep, `focus ring of step ${index} over a connector`).toBe(false)
+      }
+    }
+
+    noSidewaysScroll()
+  })
+
+  it('does not react on a step that is not a button: the current one, a disabled one, a read-only stepper', async () => {
+    renderInBrowser(
+      <>
+        <Box width={900}>
+          <Stepper ariaLabel="Interactive" steps={four.map((step) => (step.value === 'profile' ? { ...step, disabled: true } : step))} value="billing" onValueChange={() => undefined} />
+        </Box>
+        <Box width={900}>
+          <Stepper ariaLabel="Read only" steps={four} value="billing" />
+        </Box>
+      </>,
+      'never',
+      'light',
+      { style: builtInStyles.material3 }
+    )
+    const [interactive, readOnly] = roots()
+    const steps = parts('stepper-step', interactive)
+    const readOnlySteps = parts('stepper-step', readOnly)
+    const disabled = part('stepper-trigger', 0, steps[1])
+    const targets = [part('stepper-label', 0, steps[2]), part('stepper-label', 0, readOnlySteps[0]), part('stepper-label', 0, readOnlySteps[1]), disabled]
+
+    expect(parts('stepper-trigger', readOnly)).toHaveLength(0)
+    expect(haloOf(part('stepper-marker', 0, steps[2])).content).toBe('none')
+    expect(haloOf(part('stepper-marker', 0, readOnlySteps[0])).content).toBe('none')
+
+    for (const target of targets) {
+      await userEvent.hover(target)
+      await waitForSettled(() => target)
+
+      expect(haloOf(part('stepper-marker', 0, steps[1])).opacity).toBe(0)
+
+      for (const label of [...parts('stepper-label', interactive), ...parts('stepper-label', readOnly)]) expect(getComputedStyle(label).textDecorationLine, label.textContent ?? '').toBe('none')
+    }
+
+    expect(getComputedStyle(disabled).cursor).toBe('not-allowed')
   })
 })
 
@@ -684,6 +890,22 @@ describe('Stepper in forced colors', () => {
 
     expect(fill(markers[3])).not.toBe(fill(markers[4]))
     expect(fill(markers[3])).not.toBe(fill(markers[0]))
+  })
+
+  run('keeps the underline of the label under the pointer', async () => {
+    renderInBrowser(
+      <Box width={800}>
+        <Stepper steps={four} defaultValue="review" onValueChange={() => undefined} />
+      </Box>
+    )
+
+    await setForcedColors('active')
+    const first = parts('stepper-trigger')[0]
+
+    await userEvent.hover(first)
+
+    await expect.poll(() => getComputedStyle(part('stepper-label', 0, first)).textDecorationLine).toBe('underline')
+    expect(getComputedStyle(part('stepper-description', 0, first)).textDecorationLine).toBe('none')
   })
 
   run('keeps the connectors visible', async () => {
