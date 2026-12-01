@@ -72,3 +72,13 @@ export const shipments: Shipment[] = orders.map((order, index) => ({ ...order, c
 export const wideTableWidth = '56rem'
 
 export const hasShipmentDetails = (shipment: Shipment) => shipment.status !== 'pending'
+
+export const virtualTotal = 10000
+
+export const virtualOrders: Order[] = Array.from({ length: virtualTotal }, (_, index) => serverOrderAt(index))
+
+export const virtualHeight = '30rem'
+
+export const isTallOrder = (order: Order) => Number(order.id.slice(1)) % 7 === 3
+
+export const orderNote = (order: Order) => `${order.customer} asked for a delivery window\nthat needs a call before the carrier leaves\nand the dock number of the warehouse.`

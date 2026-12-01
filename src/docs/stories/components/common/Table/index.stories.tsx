@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Badge, Button, Icon, Pagination, Table } from 'enchase'
 import { useTableColumnResize } from 'enchase/experimental/table-column-resize'
-import { compareOrders, defaultBordered, defaultRowOffset, defaultSize, defaultStickyHeader, defaultStriped, hasShipmentDetails, orders, pageSize, serverKeys, serverOrderAt, serverPageSize, serverTotal, shipments, statusLabels, statusVariants, wideTableWidth } from './defaultData.ts'
+import { useTableVirtualRows } from 'enchase/experimental/table-virtual-rows'
+import { compareOrders, defaultBordered, defaultRowOffset, defaultSize, defaultStickyHeader, defaultStriped, hasShipmentDetails, isTallOrder, orderNote, orders, pageSize, serverKeys, serverOrderAt, serverPageSize, serverTotal, shipments, statusLabels, statusVariants, virtualHeight, virtualOrders, virtualTotal, wideTableWidth } from './defaultData.ts'
 
 import type { TableColumn, TableRowKey, TableSort } from 'enchase'
 import type { TableColumnWidths, TableResizeColumn } from 'enchase/experimental/table-column-resize'
@@ -234,6 +235,126 @@ const ServerPagesDemo = () => {
         </div>
         <Pagination ariaLabel="Order pages" pageCount={serverTotal / serverPageSize} page={page} onPageChange={setPage} size="sm" />
       </div>
+    </div>
+  )
+}
+
+const virtualColumns: TableColumn<Order>[] = [
+  { key: 'id', header: 'Order', rowHeader: true, width: '7rem' },
+  { key: 'customer', header: 'Customer' },
+  {
+    key: 'status',
+    header: 'Status',
+    width: '7rem',
+    cell: (row) => (
+      <Badge variant={statusVariants[row.status]} size="sm">
+        {statusLabels[row.status]}
+      </Badge>
+    )
+  },
+  { key: 'date', header: 'Date', width: '8rem' },
+  { key: 'total', header: 'Total', align: 'end', width: '8rem', cell: (row) => currency.format(row.total) }
+]
+
+const variedColumns = virtualColumns.map((column) => (column.key === 'customer' ? { ...column, cell: (row: Order) => (isTallOrder(row) ? <span style={{ whiteSpace: 'pre-line' }}>{orderNote(row)}</span> : row.customer) } : column))
+
+const outputStyle: CSSProperties = { fontSize: '0.875rem', color: 'var(--enchase-color-text-secondary)' }
+
+const VirtualRowsDemo = () => {
+  const virtual = useTableVirtualRows({ rows: virtualOrders, getRowKey: (row) => row.id, style: { maxBlockSize: virtualHeight } })
+
+  return (
+    <div style={{ display: 'grid', gap: '0.75rem', inlineSize: 'min(48rem, 100%)' }}>
+      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+        <Button size="sm" variant="outline" onClick={() => virtual.scrollToIndex(0)}>
+          First row
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => virtual.scrollToIndex(5000, { align: 'center' })}>
+          Row 5,001
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => virtual.scrollToIndex(virtualTotal - 1, { align: 'end' })}>
+          Last row
+        </Button>
+        <span style={outputStyle}>
+          Drawing rows {virtual.range.start + 1} to {virtual.range.end} of {virtualTotal}
+        </span>
+      </div>
+      <Table caption="Orders" columns={virtualColumns} stickyHeader striped {...virtual.tableProps} />
+    </div>
+  )
+}
+
+const VirtualPageDemo = () => {
+  const virtual = useTableVirtualRows({ rows: virtualOrders, getRowKey: (row) => row.id })
+
+  return (
+    <div style={{ display: 'grid', gap: '1rem', inlineSize: 'min(48rem, 100%)' }}>
+      <p style={{ margin: 0, ...outputStyle }}>
+        The table has no height limit, so the page scrolls it: {virtual.range.end - virtual.range.start} of {virtualTotal} rows are in the page right now.
+      </p>
+      <Table caption="Orders" columns={virtualColumns} striped {...virtual.tableProps} />
+      <p style={{ margin: 0, ...outputStyle }}>The end of the table is the end of the list of {virtualTotal} orders.</p>
+    </div>
+  )
+}
+
+const VirtualVariedDemo = () => {
+  const virtual = useTableVirtualRows({ rows: virtualOrders, getRowKey: (row) => row.id, style: { maxBlockSize: virtualHeight } })
+
+  return (
+    <div style={{ display: 'grid', gap: '0.75rem', inlineSize: 'min(48rem, 100%)' }}>
+      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+        <Button size="sm" variant="outline" onClick={() => virtual.scrollToIndex(7000, { align: 'start' })}>
+          Row 7,001 at the start
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => virtual.scrollToIndex(2500, { align: 'center' })}>
+          Row 2,501 at the center
+        </Button>
+        <span style={outputStyle}>
+          Drawing rows {virtual.range.start + 1} to {virtual.range.end}
+        </span>
+      </div>
+      <Table
+        caption="Orders"
+        columns={variedColumns}
+        stickyHeader
+        striped
+        isRowExpandable={(row) => row.status !== 'pending'}
+        renderExpandedRow={(row) => <p style={{ margin: 0 }}>{`${row.customer} paid ${currency.format(row.total)} on ${row.date}.`}</p>}
+        {...virtual.tableProps}
+      />
+    </div>
+  )
+}
+
+const VirtualSelectionDemo = () => {
+  const [selected, setSelected] = useState<TableRowKey[]>(['#2003'])
+  const virtual = useTableVirtualRows({ rows: virtualOrders, getRowKey: (row) => row.id, style: { maxBlockSize: virtualHeight } })
+
+  return (
+    <div style={{ display: 'grid', gap: '0.75rem', inlineSize: 'min(48rem, 100%)' }}>
+      <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+        <Button size="sm" variant="outline" onClick={() => setSelected([])} disabled={selected.length === 0}>
+          Clear selection
+        </Button>
+        <span style={outputStyle}>
+          {selected.length} of {virtualTotal} selected
+        </span>
+      </div>
+      <Table caption="Orders" columns={virtualColumns} stickyHeader selectedKeys={selected} onSelectedKeysChange={setSelected} {...virtual.tableProps} />
+    </div>
+  )
+}
+
+const virtualResizableColumns: TableResizeColumn<Order>[] = virtualColumns.map((column) => ({ ...column, resizable: column.key !== 'status' }))
+
+const VirtualResizeDemo = () => {
+  const resize = useTableColumnResize({ columns: virtualResizableColumns, defaultWidths: { customer: 240 } })
+  const virtual = useTableVirtualRows({ rows: virtualOrders, getRowKey: (row) => row.id, style: { maxBlockSize: virtualHeight } })
+
+  return (
+    <div style={{ inlineSize: 'min(48rem, 100%)' }}>
+      <Table caption="Orders" stickyHeader striped {...resize.tableProps} {...virtual.tableProps} columns={resize.columns} />
     </div>
   )
 }
@@ -587,6 +708,68 @@ export const PagesFromTheServer: Story = {
     }
   },
   render: () => <ServerPagesDemo />
+}
+
+export const VirtualRows: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '`useTableVirtualRows`, from `enchase/experimental/table-virtual-rows`, draws only the rows that are in view, plus a margin of ten on each side, out of the 10,000 in `rows`, and the root scrolls the height of all of them. Spread `tableProps` on the `Table`, and give the hook the `style`, `ref` and `className` that the root needs, because the hook writes the room of the rows that are not drawn in variables on the root. The buttons call `scrollToIndex`. The columns that have no `width` share the space equally, because the table uses the fixed layout, so the width of a column does not jump when the rows change. What the window takes away: the search of the browser (Ctrl+F) only finds the rows that are drawn, a screen reader in browse mode only walks them (the table says `aria-rowcount`, so it still says how many there are), Tab only reaches the controls of the rows that are drawn, printing only prints the window, and a browser stops growing an element at about 17 million pixels (Firefox) or 33 million (Chromium and Safari), which is some 400,000 and 800,000 rows of 40 px. Use the pagination, with `rowCount` and `rowOffset`, when those limits matter.'
+      }
+    }
+  },
+  render: () => <VirtualRowsDemo />
+}
+
+export const VirtualRowsInThePage: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: 'Without a height limit on the table, the page scrolls and the table is only a long stretch of it: the window is the part of the body that is in view, inside the page and inside every ancestor that clips it. The same hook works when an ancestor with a height limit scrolls.'
+      }
+    }
+  },
+  render: () => <VirtualPageDemo />
+}
+
+export const VirtualRowsOfDifferentHeights: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'One row in seven has three lines of text, and the rows that are not pending open a detail row. The rows that are drawn are measured, by their key, and the rows that were never drawn count as the average of the closed rows that were measured, or as `estimatedRowHeight` when it is given. A row that opens counts its detail row, so the height of the scroll follows it. When a row above the one in view is measured, the scroll moves by the same amount, so the row in view does not jump, and `scrollToIndex` goes back to the row after the heights on the way are measured, until it stays where it was asked to be.'
+      }
+    }
+  },
+  render: () => <VirtualVariedDemo />
+}
+
+export const VirtualRowsWithSelection: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: 'The hook gives the table `allRowKeys`, so the box in the header reads and toggles the 10,000 rows, not the ones that are drawn: it asks for the 10,000 keys, and shows mixed while only some are selected. The selection is by key, so a row that leaves the window and comes back is still selected.'
+      }
+    }
+  },
+  render: () => <VirtualSelectionDemo />
+}
+
+export const VirtualRowsWithColumnResize: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: 'The columns of `useTableColumnResize` and the `tableProps` of both hooks go on the same table. The widths of the columns stay where they are while the window changes rows, and once every column has a width the table is as wide as their sum.'
+      }
+    }
+  },
+  render: () => <VirtualResizeDemo />
 }
 
 export const Selectable: Story = {
