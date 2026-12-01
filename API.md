@@ -2842,6 +2842,7 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-stepper-marker-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
 | `--enchase-stepper-marker-color-error` | `var(--enchase-color-on-error-container)` | `color` |
 | `--enchase-stepper-marker-color-upcoming` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-stepper-marker-color-upcoming-hover` | `var(--enchase-color-text-primary)` | `color` |
 | `--enchase-stepper-marker-font-size-md` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` |
 | `--enchase-stepper-marker-font-size-sm` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` |
 | `--enchase-stepper-marker-font-weight` | `600` (`--enchase-font-weight-semibold`) | `font-weight` |

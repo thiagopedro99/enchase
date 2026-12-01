@@ -99,11 +99,19 @@ button.item .marker::after {
     text-decoration: underline;
     text-underline-offset: var(--enchase-stepper-label-underline-offset, 0.2em);
   }
+
+  .step[data-state='upcoming']:not([data-error]) button.item:hover:not(:disabled) .marker {
+    color: var(--enchase-stepper-marker-color-upcoming-hover, var(--enchase-color-text-primary));
+  }
 }
 
 button.item:active:not(:disabled) .marker::before,
 button.item:active:not(:disabled) .marker::after {
   opacity: var(--enchase-state-pressed, 0.1);
+}
+
+.step[data-state='upcoming']:not([data-error]) button.item:active:not(:disabled) .marker {
+  color: var(--enchase-stepper-marker-color-upcoming-hover, var(--enchase-color-text-primary));
 }
 
 .marker {

@@ -854,7 +854,7 @@ describe('Stepper hover in a real browser', () => {
     expect(rect(marker.querySelector('svg') as Element).width).toBeGreaterThan(0)
   })
 
-  it.each(styleModes)('keeps the number at 4.5:1 and the icon at 3:1 over the hover and pressed layer of the marker, in every state, on the %s style in the %s theme', async (name, mode, style) => {
+  it.each(styleModes)('keeps the number at 4.5:1 and the icon at 3:1 over the hover and pressed layer of the marker, in every state, on the %s style in the %s theme', async (_name, mode, style) => {
     paintBody()
     renderInBrowser(
       <Box width={1200}>
@@ -872,25 +872,92 @@ describe('Stepper hover in a real browser', () => {
       return getComputedStyle(probe).color
     }
     const markers = parts('stepper-marker')
-    const shortfall = name === 'shadcn' && mode === 'dark'
-
-    for (const [index, marker] of [markers[0], markers[1], markers[2], markers[4], markers[5]].entries()) {
+    const check = (marker: HTMLElement, opacity: number, label: string) => {
       const style = getComputedStyle(marker)
       const solid = !/rgba\(.*,\s*0\)$/.test(style.backgroundColor) && style.backgroundColor !== 'transparent'
-      const isNumber = marker.querySelector('svg') === null
-      const needed = isNumber ? (shortfall ? 4.3 : 4.5) : 3
+      const needed = marker.querySelector('svg') === null ? 4.5 : 3
 
-      for (const opacity of [rootToken('--enchase-state-hover'), rootToken('--enchase-state-pressed')]) {
-        for (const surfaceName of surfaces) {
-          const under = solid ? style.backgroundColor : resolved(`var(--enchase-color-${surfaceName})`)
-          const over = mixed(style.borderTopColor, under, opacity)
+      for (const surfaceName of surfaces) {
+        const under = solid ? style.backgroundColor : resolved(`var(--enchase-color-${surfaceName})`)
 
-          expect(contrastRatio(style.color, over), `marker ${index} on ${surfaceName} at ${opacity}`).toBeGreaterThanOrEqual(needed)
-        }
+        expect(contrastRatio(style.color, mixed(style.borderTopColor, under, opacity)), `${label} on ${surfaceName}`).toBeGreaterThanOrEqual(needed)
       }
     }
 
+    for (const index of [0, 1, 2, 4, 5]) {
+      const marker = markers[index]
+      const trigger = parts('stepper-trigger').find((candidate) => candidate.contains(marker)) as HTMLElement
+      const layer = () => parseFloat(getComputedStyle(marker, '::before').opacity)
+
+      await userEvent.hover(trigger)
+      await expect.poll(layer).toBeCloseTo(rootToken('--enchase-state-hover'), 3)
+      check(marker, rootToken('--enchase-state-hover'), `marker ${index} hovered`)
+
+      await pressMouse(`[data-slot="stepper-step"]:nth-child(${index + 1}) [data-slot="stepper-trigger"]`)
+      await expect.poll(layer).toBeCloseTo(rootToken('--enchase-state-pressed'), 3)
+      check(marker, rootToken('--enchase-state-pressed'), `marker ${index} pressed`)
+      await letGoOfTheMouse()
+      await userEvent.unhover(trigger)
+    }
+
     probe.remove()
+  })
+
+  it.each(styleModes)('turns the number of a step to do to the main text color under the pointer and while pressed, and leaves the other markers alone, on the %s style in the %s theme', async (_name, mode, style) => {
+    paintBody()
+    renderInBrowser(
+      <Box width={1200}>
+        <Stepper steps={allStates} value="d" linear={false} onValueChange={() => undefined} />
+      </Box>,
+      'never',
+      mode,
+      { style }
+    )
+    const probe = document.body.appendChild(document.createElement('div'))
+
+    probe.style.color = 'var(--enchase-color-text-primary)'
+    const primary = getComputedStyle(probe).color
+
+    probe.remove()
+    const markers = parts('stepper-marker')
+    const triggerOf = (marker: HTMLElement) => parts('stepper-trigger').find((candidate) => candidate.contains(marker)) as HTMLElement
+    const rest = markers.map((marker) => getComputedStyle(marker).color)
+    const before = markers.map(boxOf)
+
+    expect(rest[4]).not.toBe(primary)
+
+    await userEvent.hover(triggerOf(markers[4]))
+    await expect.poll(() => getComputedStyle(markers[4]).color).toBe(primary)
+    expect(boxOf(markers[4])).toEqual(before[4])
+
+    await userEvent.hover(triggerOf(markers[5]))
+    await expect.poll(() => getComputedStyle(markers[4]).color).toBe(rest[4])
+    expect(getComputedStyle(markers[5]).color).toBe(rest[5])
+
+    await userEvent.hover(triggerOf(markers[0]))
+    await expect.poll(() => getComputedStyle(markers[0]).color).toBe(rest[0])
+
+    await userEvent.hover(triggerOf(markers[6]))
+    expect(getComputedStyle(markers[6]).color).toBe(rest[6])
+
+    await pressMouse('[data-slot="stepper-step"]:nth-child(5) [data-slot="stepper-trigger"]')
+    await expect.poll(() => getComputedStyle(markers[4]).color).toBe(primary)
+    await letGoOfTheMouse()
+  })
+
+  it('lets a hook change the color of the number of a step to do under the pointer', async () => {
+    renderInBrowser(
+      <Box width={900}>
+        <div style={{ '--enchase-stepper-marker-color-upcoming-hover': 'rgb(1, 2, 3)' } as CSSProperties}>
+          <Stepper steps={four} value="account" linear={false} onValueChange={() => undefined} />
+        </div>
+      </Box>
+    )
+    const [profile] = parts('stepper-trigger')
+
+    await userEvent.hover(profile)
+
+    await expect.poll(() => getComputedStyle(part('stepper-marker', 0, profile)).color).toBe('rgb(1, 2, 3)')
   })
 
   it('does not react on a step that is not a button: the current one, a disabled one, a read-only stepper', async () => {
