@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Badge, Button, Icon, Pagination, Table } from 'enchase'
+import { useTableColumnResize } from 'enchase/experimental/table-column-resize'
 import { compareOrders, defaultBordered, defaultSize, defaultStickyHeader, defaultStriped, hasShipmentDetails, orders, pageSize, shipments, statusLabels, statusVariants, wideTableWidth } from './defaultData.ts'
 
 import type { TableColumn, TableRowKey, TableSort } from 'enchase'
+import type { TableColumnWidths, TableResizeColumn } from 'enchase/experimental/table-column-resize'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { Order, Shipment } from './defaultData.ts'
 import type { CSSProperties } from 'react'
@@ -242,6 +244,53 @@ const FilterDemo = () => {
   )
 }
 
+const resizableColumns: TableResizeColumn<Order>[] = columns.map((column) => ({
+  ...column,
+  sortable: column.key === 'customer' || column.key === 'total',
+  resizable: column.key !== 'status',
+  maxWidth: column.key === 'customer' ? 360 : undefined
+}))
+
+const ResizeDemo = () => {
+  const resize = useTableColumnResize({ columns: resizableColumns, defaultWidths: { customer: 220 } })
+
+  return (
+    <div style={{ inlineSize: 'min(48rem, 100%)' }}>
+      <Table caption="Orders" {...resize.tableProps} columns={resize.columns} rows={orders.slice(0, 6)} getRowKey={(row) => row.id} />
+    </div>
+  )
+}
+
+const ResizeFixedDemo = () => {
+  const resize = useTableColumnResize({ columns: shipmentColumns, defaultWidths: { id: 96, customer: 160 } })
+
+  return (
+    <div style={narrow('36rem')}>
+      <Table caption="Shipments" {...resize.tableProps} columns={resize.columns} rows={shipments.slice(0, 8)} getRowKey={(row) => row.id} stickyHeader style={{ maxBlockSize: '18rem' }} />
+    </div>
+  )
+}
+
+const ControlledResizeDemo = () => {
+  const [widths, setWidths] = useState<TableColumnWidths>({ customer: 240, city: 140 })
+  const resize = useTableColumnResize({ columns: shipmentColumns.slice(0, 4), widths, onWidthsChange: setWidths })
+
+  return (
+    <div style={{ display: 'grid', gap: '0.75rem', justifyItems: 'start', inlineSize: 'min(48rem, 100%)' }}>
+      <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
+        <Button size="sm" variant="outline" onClick={() => resize.reset('customer')} disabled={widths.customer === undefined}>
+          Reset customer
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => resize.reset()} disabled={Object.keys(widths).length === 0}>
+          Reset all
+        </Button>
+        <code style={{ fontSize: '0.875rem', color: 'var(--enchase-color-text-secondary)' }}>{JSON.stringify(resize.widths)}</code>
+      </div>
+      <Table caption="Shipments" {...resize.tableProps} columns={resize.columns} rows={shipments.slice(0, 6)} getRowKey={(row) => row.id} style={{ inlineSize: '100%' }} />
+    </div>
+  )
+}
+
 const meta = {
   title: 'Components/Table',
   component: Table<Order>,
@@ -450,6 +499,42 @@ export const WithHeaderExtra: Story = {
     }
   },
   render: () => <FilterDemo />
+}
+
+export const ResizableColumns: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: '`useTableColumnResize`, from `enchase/experimental/table-column-resize`, gives the columns a handle in `headerExtra` and the widths in `width`. Drag the line at the end of a header, or press Tab to reach it and use the arrows (16 px, 64 px with Shift, Home and End for the limits, Enter for the automatic width). A click on the handle, without moving, waits for a second click anywhere in the table that says where the column ends, for those who cannot drag; Escape or a click outside leaves it. A double click goes back to the automatic width. The status column is not resizable and the customer one stops at 360 px. The widths that the browser really gave are the ones kept, so a column does not go below what its content needs.'
+      }
+    }
+  },
+  render: () => <ResizeDemo />
+}
+
+export const ResizableWithFixedColumns: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: 'The handle stays with its column when the table has fixed columns and a sticky header: the fixed offsets are measured again as a column changes. The handle of a column fixed at the end sits on its start edge, because its end edge is held against the end of the box, and the right arrow still widens it in left-to-right text. The box is 36 rem wide, so the table scrolls sideways inside it.'
+      }
+    }
+  },
+  render: () => <ResizeFixedDemo />
+}
+
+export const ControlledResize: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: '`widths` and `onWidthsChange` make the widths the app\'s. The callback runs when a drag ends and at every step of the keyboard, never at every pixel of a drag. `reset(key)` takes one column back to the automatic width and `reset()` takes them all. The line next to the buttons is the `widths` that the hook returns.'
+      }
+    }
+  },
+  render: () => <ControlledResizeDemo />
 }
 
 export const WithPagination: Story = {
