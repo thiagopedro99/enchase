@@ -164,6 +164,10 @@
       "types": "./dist-lib/types/lib/experimental/tree.d.ts",
       "import": "./dist-lib/experimental/tree.js",
       "default": "./dist-lib/experimental/tree.js"
+    "./experimental/table-column-resize": {
+      "types": "./dist-lib/types/lib/experimental/table-column-resize.d.ts",
+      "import": "./dist-lib/experimental/table-column-resize.js",
+      "default": "./dist-lib/experimental/table-column-resize.js"
     },
     "./styles/enchase": {
       "types": "./dist-lib/types/lib/styles/enchase.d.ts",
