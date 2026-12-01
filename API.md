@@ -1728,18 +1728,18 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 
 | Hook | Default | Property |
 | --- | --- | --- |
-| `--enchase-checkbox-box-background-checked` | `var(--enchase-color-primary)` | `background-color` |
+| `--enchase-checkbox-box-background-checked` | `var(--enchase-color-primary)` | `background-color` (also in TreeNode) |
 | `--enchase-checkbox-box-background-checked-disabled` | `color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-disabled-content, 0.38) * 100%), transparent)` | `background-color` |
 | `--enchase-checkbox-box-background-checked-hover` | `var(--enchase-checkbox-box-background-checked, var(--enchase-color-primary))` | `background-color` |
-| `--enchase-checkbox-box-border-color` | `var(--enchase-color-border-strong)` | `border`, `border-color` |
-| `--enchase-checkbox-box-border-color-checked` | `var(--enchase-color-primary)` | `border-color` |
+| `--enchase-checkbox-box-border-color` | `var(--enchase-color-border-strong)` | `border`, `border-color` (also in TreeNode) |
+| `--enchase-checkbox-box-border-color-checked` | `var(--enchase-color-primary)` | `border-color` (also in TreeNode) |
 | `--enchase-checkbox-box-border-color-checked-disabled` | `transparent` | `border-color` |
 | `--enchase-checkbox-box-border-color-disabled` | `color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-disabled-content, 0.38) * 100%), transparent)` | `border-color` |
 | `--enchase-checkbox-box-border-color-error` | `var(--enchase-color-error)` | `border-color` |
 | `--enchase-checkbox-box-border-color-hover` | `var(--enchase-checkbox-box-border-color, var(--enchase-color-border-strong))` | `border-color` |
-| `--enchase-checkbox-box-check-width` | `2px` | `border-width` |
-| `--enchase-checkbox-box-radius` | `2px` | `border-radius` |
-| `--enchase-checkbox-box-size` | `18px` | `inline-size`, `block-size`, `margin-block-start`, `margin-inline-start` |
+| `--enchase-checkbox-box-check-width` | `2px` | `border-width` (also in TreeNode) |
+| `--enchase-checkbox-box-radius` | `2px` | `border-radius` (also in TreeNode) |
+| `--enchase-checkbox-box-size` | `18px` | `inline-size`, `block-size`, `margin-block-start`, `margin-inline-start`, `margin-block` (also in TreeNode) |
 | `--enchase-checkbox-duration` | `150ms` (`--enchase-motion-duration-fast`) | `transition` |
 | `--enchase-checkbox-ease` | `cubic-bezier(0.2, 0, 0, 1)` (`--enchase-motion-ease-out`) | `transition` |
 | `--enchase-checkbox-error-font-size` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` |
@@ -1747,7 +1747,7 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-checkbox-field-gap` | `0.25rem` (`--enchase-space-xs`) | `gap` |
 | `--enchase-checkbox-gap` | `1rem` (`--enchase-space-md`) | `gap`, `margin-inline-start` |
 | `--enchase-checkbox-helper-font-size` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` |
-| `--enchase-checkbox-icon-color` | `var(--enchase-color-on-primary)` | `color` |
+| `--enchase-checkbox-icon-color` | `var(--enchase-color-on-primary)` | `color` (also in TreeNode) |
 | `--enchase-checkbox-label-color` | `var(--enchase-color-text-primary)` | `color` |
 | `--enchase-checkbox-label-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
 | `--enchase-checkbox-label-font-size` | `1rem` (`--enchase-font-size-base`) | `font-size` |
@@ -3129,3 +3129,43 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-tooltip-duration` | `150ms` (`--enchase-motion-duration-fast`) | `transition-duration` |
 | `--enchase-tooltip-ease` | `cubic-bezier(0.2, 0, 0, 1)` (`--enchase-motion-ease-out`) | `transition-timing-function` |
 | `--enchase-tooltip-scale` | `1` | `transform` |
+
+### Tree
+
+| Hook | Default | Property |
+| --- | --- | --- |
+| `--enchase-tree-row-min-height-md` | `max(24px, var(--enchase-hit-size, 40px))` | `--tree-row-height` |
+| `--enchase-tree-row-min-height-sm` | `max(24px, var(--enchase-hit-size, 40px) - 0.5rem)` | `--tree-row-height` |
+
+### TreeNode
+
+| Hook | Default | Property |
+| --- | --- | --- |
+| `--enchase-tree-checkbox-background-checked-disabled` | `var(--enchase-color-text-disabled)` | `background-color` |
+| `--enchase-tree-checkbox-border-color-disabled` | `var(--enchase-color-text-disabled)` | `border-color` |
+| `--enchase-tree-distance` | `4px` | `transform` |
+| `--enchase-tree-duration` | `150ms` (`--enchase-motion-duration-fast`) | `transition` |
+| `--enchase-tree-ease` | `cubic-bezier(0.2, 0, 0, 1)` (`--enchase-motion-ease-out`) | `transition` |
+| `--enchase-tree-icon-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-tree-icon-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
+| `--enchase-tree-icon-color-selected` | `var(--enchase-color-on-primary-container)` | `color` |
+| `--enchase-tree-icon-size` | `1.25rem` | `inline-size`, `block-size` |
+| `--enchase-tree-indent` | `1.5rem` (`--enchase-space-lg`) | `padding-inline-start` |
+| `--enchase-tree-label-color` | `var(--enchase-color-text-primary)` | `color` |
+| `--enchase-tree-label-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
+| `--enchase-tree-label-color-selected` | `var(--enchase-color-on-primary-container)` | `color` |
+| `--enchase-tree-label-font-size-md` | `1rem` (`--enchase-font-size-base`) | `font-size` |
+| `--enchase-tree-label-font-size-sm` | `0.875rem` (`--enchase-font-size-sm`) | `font-size` |
+| `--enchase-tree-label-font-weight` | `400` (`--enchase-font-weight-regular`) | `font-weight` |
+| `--enchase-tree-label-line-height` | `1.5` (`--enchase-line-height-normal`) | `line-height` |
+| `--enchase-tree-row-background-selected` | `var(--enchase-color-primary-container)` | `background-color` |
+| `--enchase-tree-row-border-color-selected` | `var(--enchase-color-primary)` | `border-inline-start-color` |
+| `--enchase-tree-row-color` | `var(--enchase-color-text-primary)` | `color` |
+| `--enchase-tree-row-color-selected` | `var(--enchase-color-on-primary-container)` | `color` |
+| `--enchase-tree-row-gap` | `0.5rem` (`--enchase-space-sm`) | `gap` |
+| `--enchase-tree-row-padding-inline` | `0.5rem` (`--enchase-space-sm`) | `padding-inline-end`, `padding-inline-start` |
+| `--enchase-tree-row-radius` | `0.625rem` (`--enchase-radius-button`) | `border-radius` |
+| `--enchase-tree-toggle-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-tree-toggle-color-selected` | `var(--enchase-color-on-primary-container)` | `color` |
+| `--enchase-tree-toggle-icon-size` | `1rem` | `inline-size`, `block-size` |
+| `--enchase-tree-toggle-size` | `max(24px, 1.5rem)` | `inline-size` |

@@ -316,6 +316,27 @@ export const Total = () => (
 )
 ```
 
+`Tree`, from `enchase/experimental/tree`, is a tree of items that open and close: folders and files, categories, permissions. Each item of `items` takes a `value` (unique in the whole tree), a `label` and, optionally, an `icon`, `disabled`, `children` (an item with `children`, even an empty list, is one that opens) and a `textValue` for the typing when the label is not a text. The open items are `expandedValues`, or `defaultExpandedValues`, and `selectionMode` is `none` (the default: `onAction` runs on a click or Enter), `single` or `multiple`, which draws a box in every item and, with `cascade`, marks all the enabled descendants of a parent and shows the parent as mixed while only some of them are marked. It follows the tree view pattern of the WAI-ARIA Authoring Practices: a `tree` with one `treeitem` for each item, a single Tab stop that moves with the arrows, Home, End, `*` and typing, and a selection that never follows the focus. A click on the chevron only opens or closes. It does not load children on demand, drag, virtualize, edit labels, select a range or link items yet. Like the others, its props, its CSS hooks and its `data-slot` names may still change in a minor version.
+
+```tsx
+import { useState } from 'react'
+import { Tree } from 'enchase/experimental/tree'
+
+import type { TreeItem } from 'enchase/experimental/tree'
+
+const items: TreeItem[] = [
+  { value: 'projects', label: 'Projects', children: [{ value: 'read', label: 'View projects' }, { value: 'write', label: 'Edit projects' }] },
+  { value: 'billing', label: 'Billing', children: [{ value: 'invoices', label: 'View invoices' }, { value: 'plan', label: 'Change the plan', disabled: true }] },
+  { value: 'audit', label: 'Audit log' }
+]
+
+export const Permissions = () => {
+  const [selected, setSelected] = useState<string[]>(['read'])
+
+  return <Tree ariaLabel="Permissions" items={items} selectionMode="multiple" cascade selectedValues={selected} onSelectedValuesChange={setSelected} defaultExpandedValues={['projects']} />
+}
+```
+
 ## Density
 
 `data-density="compact"` on `<html>` tightens the whole kit: shorter controls and bars, 32 px targets and a tighter space scale. It is plain CSS, with no prop and no API of its own.
@@ -361,6 +382,7 @@ The Storybook has a Density item in the toolbar and a System/Density page with t
 | `enchase/experimental/stepper` | `Stepper`, the indicator of a process in steps, new and not yet part of the stable API. See [Experimental](#experimental). |
 | `enchase/experimental/timeline` | `Timeline`, the vertical list of events in order, new and not yet part of the stable API. See [Experimental](#experimental). |
 | `enchase/experimental/code-block` | `CodeBlock`, a block of code with a bar, a copy button and scroll, new and not yet part of the stable API. See [Experimental](#experimental). |
+| `enchase/experimental/tree` | `Tree`, a tree of items that open and close, new and not yet part of the stable API. See [Experimental](#experimental). |
 | `enchase/styles.css` | The CSS of the components. |
 | `enchase/styles.layer.css` | The same CSS inside `@layer enchase`. |
 | `enchase/css/<name>.css` | The CSS of one component, cut from `enchase/styles.css`. `enchase/css/index.json` is the map: the file of each component and the files it needs. |

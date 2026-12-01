@@ -113,6 +113,7 @@ O `GlobalStyles` é opcional. Ele acrescenta uma folha pequena, em `@layer encha
 | `enchase/experimental/stepper` | `Stepper`, o indicador de um processo em etapas, novo e ainda fora da API estável. Veja "Experimental". |
 | `enchase/experimental/timeline` | `Timeline`, a lista vertical de acontecimentos em ordem, nova e ainda fora da API estável. Veja "Experimental". |
 | `enchase/experimental/code-block` | `CodeBlock`, um bloco de código com barra, botão de copiar e rolagem, novo e ainda fora da API estável. Veja "Experimental". |
+| `enchase/experimental/tree` | `Tree`, uma árvore de itens que abrem e fecham, nova e ainda fora da API estável. Veja "Experimental". |
 | `enchase/styles.css` | CSS dos componentes. |
 | `enchase/styles.layer.css` | O mesmo CSS dentro de `@layer enchase`. |
 | `enchase/css/<nome>.css` | O CSS de um componente, cortado de `enchase/styles.css`. O `enchase/css/index.json` é o mapa: o arquivo de cada componente e os arquivos de que ele precisa. |
@@ -1143,6 +1144,27 @@ export const Total = () => (
     <span data-token="punctuation">)</span>
   </CodeBlock>
 )
+```
+
+A `Tree`, de `enchase/experimental/tree`, é uma árvore de itens que abrem e fecham: pastas e arquivos, categorias, permissões. Cada item de `items` leva um `value` (único na árvore inteira), um `label` e, se quiser, `icon`, `disabled`, `children` (um item com `children`, mesmo vazio, é um item que abre) e um `textValue` para a digitação quando o rótulo não é um texto. Os itens abertos são `expandedValues`, ou `defaultExpandedValues`, e `selectionMode` é `none` (o padrão: `onAction` roda num clique ou no Enter), `single` ou `multiple`, que desenha uma caixa em cada item e, com `cascade`, marca todos os descendentes habilitados de um pai e mostra o pai como misto enquanto só parte deles está marcada. Ela segue o padrão tree view do WAI-ARIA Authoring Practices: uma `tree` com um `treeitem` para cada item, um único ponto de Tab que se move com as setas, Home, End, `*` e a digitação, e uma seleção que nunca acompanha o foco. Um clique no chevron só abre ou fecha. Ela ainda não carrega filhos sob demanda, não arrasta, não virtualiza, não edita rótulos, não seleciona faixa nem tem itens que são links. Como as outras, as props, os ganchos de CSS e os nomes de `data-slot` ainda podem mudar numa minor.
+
+```tsx
+import { useState } from 'react'
+import { Tree } from 'enchase/experimental/tree'
+
+import type { TreeItem } from 'enchase/experimental/tree'
+
+const items: TreeItem[] = [
+  { value: 'projects', label: 'Projetos', children: [{ value: 'read', label: 'Ver projetos' }, { value: 'write', label: 'Editar projetos' }] },
+  { value: 'billing', label: 'Cobrança', children: [{ value: 'invoices', label: 'Ver faturas' }, { value: 'plan', label: 'Trocar de plano', disabled: true }] },
+  { value: 'audit', label: 'Registro de auditoria' }
+]
+
+export const Permissions = () => {
+  const [selected, setSelected] = useState<string[]>(['read'])
+
+  return <Tree ariaLabel="Permissões" items={items} selectionMode="multiple" cascade selectedValues={selected} onSelectedValuesChange={setSelected} defaultExpandedValues={['projects']} />
+}
 ```
 
 ## Densidade
