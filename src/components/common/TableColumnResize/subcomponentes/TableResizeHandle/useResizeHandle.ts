@@ -61,7 +61,7 @@ export const useResizeHandle = ({ width, bounds, freeze, onCommit, onReset }: Us
       resizes?.disconnect()
       renames.disconnect()
     }
-  }, [])
+  }, [mode, width])
 
   useColumnFloor(ref, width)
 
