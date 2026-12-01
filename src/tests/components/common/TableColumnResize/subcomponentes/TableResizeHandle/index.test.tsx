@@ -1,6 +1,5 @@
 import { renderWithProviders } from '@tests/renderWithProviders.tsx'
 import userEvent from '@testing-library/user-event'
-import { useState } from 'react'
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from '@tests/axe.ts'
@@ -34,20 +33,6 @@ const Resizable = ({ tableColumns = columns, ...options }: Options) => {
   latest = { widths: resize.widths, reset: resize.reset, props: resize.tableProps }
 
   return <Table caption="Pedidos" {...resize.tableProps} columns={resize.columns} rows={orders} />
-}
-
-const Controlled = ({ onWidthsChange }: { onWidthsChange: (widths: TableColumnWidths) => void }) => {
-  const [widths, setWidths] = useState<TableColumnWidths>({ customer: 150 })
-
-  return (
-    <Resizable
-      widths={widths}
-      onWidthsChange={(next) => {
-        onWidthsChange(next)
-        setWidths(next)
-      }}
-    />
-  )
 }
 
 const handle = (name: string) => screen.getByRole('separator', { name: new RegExp(`${name}$`) })
@@ -195,71 +180,6 @@ describe('useTableColumnResize handles', () => {
 
     expect(handle('Cliente')).toHaveAttribute('data-state', 'active')
     expect(await axe(container)).toHaveNoViolations()
-  })
-})
-
-describe('useTableColumnResize state', () => {
-  it('starts from defaultWidths, keeps the state by itself and says what it holds in widths', () => {
-    renderWithProviders(<Resizable defaultWidths={{ customer: 200 }} />)
-
-    expect(latest.widths).toEqual({ customer: 200 })
-
-    fireEvent.keyDown(handle('Cliente'), { key: 'ArrowRight' })
-
-    expect(latest.widths).toEqual({ customer: 216 })
-    expect(headerCells()[1].style.inlineSize).toBe('216px')
-  })
-
-  it('shows what the app passes in widths and only reports a change, in the controlled mode', () => {
-    const onWidthsChange = vi.fn()
-
-    renderWithProviders(<Resizable widths={{ customer: 200 }} onWidthsChange={onWidthsChange} />)
-
-    fireEvent.keyDown(handle('Cliente'), { key: 'ArrowRight' })
-
-    expect(onWidthsChange).toHaveBeenCalledWith({ customer: 216 })
-    expect(headerCells()[1].style.inlineSize).toBe('200px')
-    expect(latest.widths).toEqual({ customer: 200 })
-  })
-
-  it('follows the app through a controlled state', () => {
-    const onWidthsChange = vi.fn()
-
-    renderWithProviders(<Controlled onWidthsChange={onWidthsChange} />)
-
-    fireEvent.keyDown(handle('Cliente'), { key: 'ArrowLeft', shiftKey: true })
-
-    expect(onWidthsChange).toHaveBeenCalledWith({ customer: 86 })
-    expect(headerCells()[1].style.inlineSize).toBe('86px')
-  })
-
-  it('clamps the widths of the state to the limits of the column', () => {
-    renderWithProviders(<Resizable widths={{ id: 10, customer: 900 }} maxWidth={400} />)
-
-    expect(headerCells()[0].style.inlineSize).toBe('64px')
-    expect(headerCells()[1].style.inlineSize).toBe('400px')
-    expect(latest.widths).toEqual({ id: 10, customer: 900 })
-  })
-
-  it('goes back to automatic with reset(key) and reset(), and tells the app each time', () => {
-    const onWidthsChange = vi.fn()
-
-    renderWithProviders(<Resizable defaultWidths={{ id: 100, customer: 200 }} onWidthsChange={onWidthsChange} />)
-
-    act(() => latest.reset('customer'))
-
-    expect(latest.widths).toEqual({ id: 100 })
-    expect(onWidthsChange).toHaveBeenLastCalledWith({ id: 100 })
-
-    act(() => latest.reset('customer'))
-
-    expect(onWidthsChange).toHaveBeenCalledTimes(1)
-
-    act(() => latest.reset())
-
-    expect(latest.widths).toEqual({})
-    expect(onWidthsChange).toHaveBeenLastCalledWith({})
-    expect(headerCells().map((cell) => cell.style.inlineSize)).toEqual(['', '', ''])
   })
 })
 

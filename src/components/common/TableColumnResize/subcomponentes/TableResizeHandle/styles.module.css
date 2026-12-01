@@ -63,7 +63,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .handle:hover::after {
+  .handle:not([data-state='active']):hover::after {
     border-inline-start-color: var(--enchase-table-resize-handle-color-hover, var(--enchase-color-primary));
     opacity: 1;
   }
@@ -78,7 +78,7 @@
   outline: none;
 }
 
-.handle:focus-visible::after {
+.handle:not([data-state='active']):focus-visible::after {
   border-inline-start-color: var(--enchase-table-resize-handle-color-focus, var(--enchase-color-primary));
   opacity: 1;
 }
