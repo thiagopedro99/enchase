@@ -1,0 +1,18 @@
+.tree {
+  --tree-row-height: var(--enchase-tree-row-min-height-md, max(24px, var(--enchase-hit-size, 40px)));
+
+  box-sizing: border-box;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  list-style: none;
+}
+
+:where(.tree) {
+  max-inline-size: 100%;
+}
+
+.tree[data-size='sm'] {
+  --tree-row-height: var(--enchase-tree-row-min-height-sm, max(24px, var(--enchase-hit-size, 40px) - 0.5rem));
+}

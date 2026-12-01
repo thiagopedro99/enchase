@@ -1,0 +1,304 @@
+.node {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  outline: none;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  box-sizing: border-box;
+  min-block-size: var(--tree-row-height);
+  margin: 0;
+  padding-block: 0;
+  color: var(--enchase-tree-row-color, var(--enchase-color-text-primary));
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(.row) {
+  gap: var(--enchase-tree-row-gap, var(--enchase-space-sm));
+  padding-inline-end: var(--enchase-tree-row-padding-inline, var(--enchase-space-sm));
+  padding-inline-start: calc(var(--enchase-tree-row-padding-inline, var(--enchase-space-sm)) + var(--tree-level, 0) * var(--enchase-tree-indent, var(--enchase-space-lg)));
+  border-radius: var(--enchase-tree-row-radius, var(--enchase-radius-button));
+}
+
+.row::before {
+  content: '';
+  position: absolute;
+  inset-block: 20%;
+  inset-inline-start: 0;
+  border-inline-start: var(--enchase-border-width-strong, 2px) solid transparent;
+  pointer-events: none;
+}
+
+.row::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--enchase-tree-duration, var(--enchase-motion-duration-fast)) var(--enchase-tree-ease, var(--enchase-motion-ease-out));
+}
+
+.node:focus-visible > .row {
+  outline: var(--enchase-focus-width, 2px) solid var(--enchase-focus-color, var(--enchase-color-primary));
+  outline-offset: var(--enchase-focus-offset-inset, -2px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .node:not([data-disabled], [data-selected]) > .row:hover::after {
+    opacity: var(--enchase-state-hover, 0.08);
+  }
+}
+
+.node:not([data-disabled], [data-selected]) > .row:active::after {
+  opacity: var(--enchase-state-pressed, 0.1);
+}
+
+.node[data-selected] > .row {
+  color: var(--enchase-tree-row-color-selected, var(--enchase-color-on-primary-container));
+  background-color: var(--enchase-tree-row-background-selected, var(--enchase-color-primary-container));
+}
+
+.node[data-selected] > .row::before {
+  border-inline-start-color: var(--enchase-tree-row-border-color-selected, var(--enchase-color-primary));
+}
+
+.node[data-disabled] > .row {
+  cursor: default;
+}
+
+.spacer,
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  block-size: var(--tree-row-height);
+}
+
+:where(.spacer, .toggle) {
+  inline-size: var(--enchase-tree-toggle-size, max(24px, 1.5rem));
+}
+
+.toggle {
+  color: var(--enchase-tree-toggle-color, var(--enchase-color-text-secondary));
+  cursor: pointer;
+}
+
+.node[data-selected] > .row .toggle {
+  color: var(--enchase-tree-toggle-color-selected, var(--enchase-color-on-primary-container));
+}
+
+.chevron {
+  display: flex;
+  transition: rotate var(--enchase-tree-duration, var(--enchase-motion-duration-fast)) var(--enchase-tree-ease, var(--enchase-motion-ease-out));
+}
+
+.chevron svg {
+  inline-size: var(--enchase-tree-toggle-icon-size, 1rem);
+  block-size: var(--enchase-tree-toggle-icon-size, 1rem);
+}
+
+.node[data-expanded] > .row .chevron {
+  rotate: 90deg;
+}
+
+[dir='rtl'] .node[data-expanded] > .row .chevron {
+  rotate: -90deg;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  margin-block: calc((var(--tree-row-height) - var(--enchase-checkbox-box-size, 18px)) / 2);
+  border: var(--enchase-border-width-strong, 2px) solid var(--enchase-checkbox-box-border-color, var(--enchase-color-border-strong));
+  background-color: transparent;
+}
+
+:where(.checkbox) {
+  inline-size: var(--enchase-checkbox-box-size, 18px);
+  block-size: var(--enchase-checkbox-box-size, 18px);
+  border-radius: var(--enchase-checkbox-box-radius, 2px);
+}
+
+.mark {
+  display: flex;
+  color: var(--enchase-checkbox-icon-color, var(--enchase-color-on-primary));
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--enchase-tree-duration, var(--enchase-motion-duration-fast)) var(--enchase-tree-ease, var(--enchase-motion-ease-out));
+}
+
+.mark::after {
+  content: '';
+  inline-size: calc(var(--enchase-checkbox-box-size, 18px) * 5 / 18);
+  block-size: calc(var(--enchase-checkbox-box-size, 18px) * 10 / 18);
+  border: solid currentColor;
+  border-width: 0 var(--enchase-checkbox-box-check-width, 2px) var(--enchase-checkbox-box-check-width, 2px) 0;
+  transform: rotate(45deg);
+  margin-block-start: calc(var(--enchase-checkbox-box-size, 18px) * -2 / 18);
+}
+
+.node[data-checked] > .row .checkbox {
+  border-color: var(--enchase-checkbox-box-border-color-checked, var(--enchase-color-primary));
+  background-color: var(--enchase-checkbox-box-background-checked, var(--enchase-color-primary));
+}
+
+.node[data-checked] > .row .mark {
+  opacity: 1;
+}
+
+.node[data-checked='mixed'] > .row .mark::after {
+  inline-size: calc(var(--enchase-checkbox-box-size, 18px) * 10 / 18);
+  block-size: 0;
+  border-width: var(--enchase-checkbox-box-check-width, 2px) 0 0;
+  margin-block-start: 0;
+  transform: none;
+}
+
+.node[data-disabled] > .row .checkbox {
+  border-color: var(--enchase-tree-checkbox-border-color-disabled, var(--enchase-color-text-disabled));
+}
+
+.node[data-disabled][data-checked] > .row .checkbox {
+  border-color: var(--enchase-tree-checkbox-border-color-disabled, var(--enchase-color-text-disabled));
+  background-color: var(--enchase-tree-checkbox-background-checked-disabled, var(--enchase-color-text-disabled));
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  block-size: var(--tree-row-height);
+  color: var(--enchase-tree-icon-color, var(--enchase-color-text-secondary));
+}
+
+.icon > svg {
+  inline-size: var(--enchase-tree-icon-size, 1.25rem);
+  block-size: var(--enchase-tree-icon-size, 1.25rem);
+}
+
+.node[data-selected] > .row .icon {
+  color: var(--enchase-tree-icon-color-selected, var(--enchase-color-on-primary-container));
+}
+
+.node[data-disabled] > .row .icon {
+  color: var(--enchase-tree-icon-color-disabled, var(--enchase-color-text-disabled));
+}
+
+.label {
+  --tree-label-inset: max(0px, calc((var(--tree-row-height) - 1lh) / 2));
+
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding-block: var(--tree-label-inset);
+  overflow-wrap: anywhere;
+  color: var(--enchase-tree-label-color, var(--enchase-color-text-primary));
+}
+
+:where(.label) {
+  font-size: var(--enchase-tree-label-font-size-md, var(--enchase-font-size-base));
+  font-weight: var(--enchase-tree-label-font-weight, var(--enchase-font-weight-regular));
+  line-height: var(--enchase-tree-label-line-height, var(--enchase-line-height-normal, 1.5));
+}
+
+[data-slot='tree'][data-size='sm'] .label {
+  font-size: var(--enchase-tree-label-font-size-sm, var(--enchase-font-size-sm));
+}
+
+.node[data-selected] > .row .label {
+  color: var(--enchase-tree-label-color-selected, var(--enchase-color-on-primary-container));
+}
+
+.node[data-disabled] > .row .label {
+  color: var(--enchase-tree-label-color-disabled, var(--enchase-color-text-disabled));
+}
+
+.group {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--enchase-tree-duration, var(--enchase-motion-duration-fast)) var(--enchase-tree-ease, var(--enchase-motion-ease-out)),
+    transform var(--enchase-tree-duration, var(--enchase-motion-duration-fast)) var(--enchase-tree-ease, var(--enchase-motion-ease-out));
+}
+
+@starting-style {
+  .group {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--enchase-tree-distance, 4px)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition-property: none;
+  }
+
+  .group {
+    transition-property: opacity;
+  }
+
+  @starting-style {
+    .group {
+      transform: none;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .node[data-selected] > .row {
+    color: HighlightText;
+    background-color: Highlight;
+  }
+
+  .node[data-selected] > .row::before {
+    border-inline-start-color: HighlightText;
+  }
+
+  .node[data-selected] > .row :is(.toggle, .icon, .label) {
+    color: HighlightText;
+  }
+
+  .node[data-checked] > .row .checkbox {
+    border-color: Highlight;
+    background-color: Highlight;
+  }
+
+  .node[data-checked] > .row .mark {
+    color: HighlightText;
+  }
+
+  .node[data-disabled] > .row :is(.toggle, .icon, .label) {
+    color: GrayText;
+  }
+
+  .node[data-disabled] > .row .checkbox {
+    border-color: GrayText;
+  }
+
+  .node[data-disabled][data-checked] > .row .checkbox {
+    border-color: GrayText;
+    background-color: GrayText;
+  }
+}

@@ -27,6 +27,7 @@ const buttons = [
   'common/FileUpload/subcomponentes/FileUploadList/styles.module.css',
   'common/Stepper/subcomponentes/StepperItem/styles.module.css',
   'common/CodeBlock/subcomponentes/CopyButton/styles.module.css',
+  'common/Tree/subcomponentes/TreeNode/styles.module.css',
   'common/DatePicker/subcomponentes/Calendar/subcomponentes/CalendarGrid/styles.module.css',
   'common/DatePicker/subcomponentes/Calendar/subcomponentes/CalendarHeader/styles.module.css',
   'common/Drawer/styles.module.css',
