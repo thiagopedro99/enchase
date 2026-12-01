@@ -45,6 +45,9 @@ concurrency:
 jobs:
   package:
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      options: --user 1001 --ipc=host
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -59,7 +62,6 @@ jobs:
       - run: npm run check:api
       - run: npm run pack:check
       - run: npm run test:consumer
-      - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run test:next
       - run: npm run test:eject
       - run: npm run test:size

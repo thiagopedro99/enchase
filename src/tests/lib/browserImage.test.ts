@@ -4,7 +4,7 @@ import path from 'node:path'
 
 const root = path.resolve(__dirname, '../../..')
 
-const workflows = ['browser-tests.yml', 'stories-a11y.yml']
+const workflows = ['browser-tests.yml', 'stories-a11y.yml', 'package.yml']
 
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8')
 
