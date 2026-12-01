@@ -1043,7 +1043,7 @@ Cada hook devolve o estado e um getter por parte (`getTabProps(value, props?)`, 
 
 ## Experimental
 
-`enchase/experimental/<nome>` também guarda componentes novos, ainda fora da API estável, e não só os aliases deprecados dos hooks acima: a forma deles ainda pode mudar fora do semver. O [VERSIONING.md](VERSIONING.md), em inglês, tem as regras. Hoje tem oito componentes, o `Board`, um quadro kanban, o `CodeBlock`, um bloco de código com botão de copiar, o `DateRangePicker`, um campo de período, o `EmptyState`, o bloco para quando não há nada a mostrar, o `FileUpload`, um campo para escolher arquivos, o `Stepper`, o indicador de um processo em etapas, a `Timeline`, uma lista de acontecimentos em ordem, e a `Tree`, uma árvore de itens que abrem e fecham, e um hook, o `useTableColumnResize`, que deixa redimensionar as colunas de uma `Table`. O `Board`:
+`enchase/experimental/<nome>` também guarda componentes novos, ainda fora da API estável, e não só os aliases deprecados dos hooks acima: a forma deles ainda pode mudar fora do semver. O [VERSIONING.md](VERSIONING.md), em inglês, tem as regras. Hoje tem oito componentes, o `Board`, um quadro kanban, o `CodeBlock`, um bloco de código com botão de copiar, o `DateRangePicker`, um campo de período, o `EmptyState`, o bloco para quando não há nada a mostrar, o `FileUpload`, um campo para escolher arquivos, o `Stepper`, o indicador de um processo em etapas, a `Timeline`, uma lista de acontecimentos em ordem, e a `Tree`, uma árvore de itens que abrem e fecham, e dois hooks, o `useTableColumnResize`, que deixa redimensionar as colunas de uma `Table`, e o `useTableVirtualRows`, que desenha só as linhas de uma `Table` longa que estão à vista. O `Board`:
 
 ```tsx
 'use client'

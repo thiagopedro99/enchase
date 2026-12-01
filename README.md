@@ -211,7 +211,7 @@ Each hook has an entry of its own, `enchase/headless/tabs`, `pagination`, `segme
 
 ## Experimental
 
-`enchase/experimental/<name>` also holds components that are new and not yet part of the stable API, not only the deprecated hook aliases above: their shape can still change outside semver. [VERSIONING.md](VERSIONING.md#experimental) has the rules. Today there are eight components, `Board`, a Kanban board, `CodeBlock`, a block of code with a copy button, `DateRangePicker`, a field for a period, `EmptyState`, the block for when there is nothing to show, `FileUpload`, a field to choose files, `Stepper`, the indicator of a process in steps, `Timeline`, a list of events in order, and `Tree`, a tree of items that open and close, and one hook, `useTableColumnResize`, which lets the columns of a `Table` be resized. The `Board`:
+`enchase/experimental/<name>` also holds components that are new and not yet part of the stable API, not only the deprecated hook aliases above: their shape can still change outside semver. [VERSIONING.md](VERSIONING.md#experimental) has the rules. Today there are eight components, `Board`, a Kanban board, `CodeBlock`, a block of code with a copy button, `DateRangePicker`, a field for a period, `EmptyState`, the block for when there is nothing to show, `FileUpload`, a field to choose files, `Stepper`, the indicator of a process in steps, `Timeline`, a list of events in order, and `Tree`, a tree of items that open and close, and two hooks, `useTableColumnResize`, which lets the columns of a `Table` be resized, and `useTableVirtualRows`, which draws only the rows of a long `Table` that are in view. The `Board`:
 
 ```tsx
 'use client'
