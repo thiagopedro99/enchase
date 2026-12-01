@@ -40,7 +40,7 @@ The real-browser suite runs on the latest Chromium, Firefox and WebKit of Playwr
 
 - **The search of the browser (Ctrl+F)** only finds the text of the rows that are drawn.
 - **A screen reader in browse mode** only walks the rows that are drawn: it can say that the table has 10,001 rows, and it cannot read the ones that are not in the DOM.
-- **Tab** only passes through the controls of the rows that are drawn. When a control that has the focus leaves the window, the focus goes to the root of the table, which can take it by code, and it does not go back to the row by itself when the row is drawn again.
+- **Tab** only passes through the controls of the rows that are drawn. When a control that has the focus leaves the window, the focus goes to the root of the table, which can take it by code, and it does not go back to the row by itself when the row is drawn again. The next Tab then goes to the first control that is drawn, which is in the margin above the rows in view, so the browser scrolls back to it.
 - **Printing** only prints the window.
 - **The height of an element** has a limit in the browsers, at about 17 million pixels in Firefox and 33 million in Chromium and Safari, which is some 400,000 and 800,000 rows of 40 px.
 
