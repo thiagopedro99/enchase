@@ -98,7 +98,7 @@ describe('Source of an example', () => {
       const sources = files.flatMap(({ code }) => [...textOf(code).matchAll(/from '([^']+)'/g)].map((match) => match[1] ?? ''))
 
       expect(
-        sources.filter((source) => !['enchase', 'enchase/icons', 'enchase/experimental/empty-state', 'enchase/experimental/date-range-picker', 'enchase/experimental/file-upload', 'enchase/experimental/stepper', 'enchase/experimental/timeline', 'enchase/experimental/tree', 'enchase/experimental/table-column-resize', 'react'].includes(source) && !source.startsWith('./')),
+        sources.filter((source) => !['enchase', 'enchase/icons', 'enchase/experimental/empty-state', 'enchase/experimental/date-range-picker', 'enchase/experimental/file-upload', 'enchase/experimental/stepper', 'enchase/experimental/timeline', 'enchase/experimental/tree', 'enchase/experimental/table-column-resize', 'enchase/experimental/table-virtual-rows', 'react'].includes(source) && !source.startsWith('./')),
         id
       ).toEqual([])
       expect(textOf(files.find(({ name }) => name === 'index.tsx')?.code)).toContain("from 'enchase'")
@@ -259,6 +259,36 @@ describe('Orders example', () => {
     expect(within(within(orders).getAllByRole('row')[1] as HTMLElement).getByText(/R\$\s390,00/)).toBeInTheDocument()
   })
 
+  it('tells the place of each row in the whole list, on every page', async () => {
+    const user = userEvent.setup()
+    const orders = open()
+    const indexes = () =>
+      within(orders)
+        .getAllByRole('row')
+        .map((row) => row.getAttribute('aria-rowindex'))
+
+    expect(within(orders).getByRole('table')).toHaveAttribute('aria-rowcount', '15')
+    expect(indexes()).toEqual(['1', '2', '3', '4', '5', '6', '7'])
+
+    await user.click(within(within(orders).getByRole('navigation', { name: 'Páginas de pedidos' })).getByRole('button', { name: /3/ }))
+
+    expect(indexes()).toEqual(['1', '14', '15'])
+  })
+
+  it('selects the orders of every page with the box of the header', async () => {
+    const user = userEvent.setup()
+    const orders = open()
+
+    await user.click(within(orders).getByRole('checkbox', { name: 'Selecionar todas as linhas' }))
+
+    expect(summary(orders)).toHaveTextContent('14 pedidos selecionados')
+
+    await user.click(within(orders).getAllByRole('checkbox')[1] as HTMLElement)
+
+    expect(summary(orders)).toHaveTextContent('13 pedidos selecionados')
+    expect(within(orders).getByRole('checkbox', { name: 'Selecionar todas as linhas' })).toBePartiallyChecked()
+  })
+
   it('counts the selected rows and offers the action for them', async () => {
     const user = userEvent.setup()
     const orders = open()
@@ -269,6 +299,55 @@ describe('Orders example', () => {
 
     expect(summary(orders)).toHaveTextContent('2 pedidos selecionados')
     expect(within(orders).getByRole('button', { name: 'Exportar seleção' })).toBeInTheDocument()
+  })
+})
+
+describe('Activity example', () => {
+  const open = () => {
+    visit('/exemplos?exemplo=registro')
+    renderPage()
+
+    return screenOf('Lista longa')
+  }
+
+  const firstRow = (activity: HTMLElement) => within(activity).getAllByRole('row')[1] as HTMLElement
+
+  it('draws a window of the ten thousand rows and says the size of the whole list', () => {
+    const activity = open()
+
+    expect(within(activity).getByRole('status')).toHaveTextContent('10.000 registros')
+    expect(within(activity).getByRole('table')).toHaveAttribute('aria-rowcount', '10001')
+    expect(within(activity).getAllByRole('row')).toHaveLength(25)
+    expect(firstRow(activity)).toHaveAttribute('aria-rowindex', '2')
+    expect(within(activity).getByText(/desenha só as linhas que estão à vista: 24 de 10\.000 agora/)).toBeInTheDocument()
+  })
+
+  it('filters by the search and by the area, and offers to clear from the empty table', async () => {
+    const user = userEvent.setup()
+    const activity = open()
+
+    await user.type(within(activity).getByRole('searchbox', { name: 'Buscar' }), 'reembolsou')
+
+    expect(within(firstRow(activity)).getByText('Reembolsou um pedido')).toBeInTheDocument()
+    expect(within(activity).getByRole('status')).not.toHaveTextContent('10.000 registros')
+
+    await user.selectOptions(within(activity).getByRole('combobox', { name: 'Área' }), 'Equipe')
+
+    expect(within(activity).getByRole('status')).toHaveTextContent('0 registros')
+
+    await user.click(within(within(activity).getByRole('table')).getByRole('button', { name: 'Limpar filtros' }))
+
+    expect(within(activity).getByRole('status')).toHaveTextContent('10.000 registros')
+  })
+
+  it('opens a row on where the action came from', async () => {
+    const user = userEvent.setup()
+    const activity = open()
+
+    await user.click(within(firstRow(activity)).getByRole('button', { name: /Mostrar detalhes/ }))
+
+    expect(within(activity).getByText('Entrada com senha e código do aplicativo autenticador.')).toBeInTheDocument()
+    expect(within(activity).getAllByRole('row')).toHaveLength(26)
   })
 })
 

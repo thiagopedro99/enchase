@@ -17,6 +17,10 @@ import ordersSource from './subcomponentes/OrdersExample/index.tsx?raw'
 import loginSource from './subcomponentes/LoginExample/index.tsx?raw'
 import OrdersExample from './subcomponentes/OrdersExample/index.tsx'
 import LoginExample from './subcomponentes/LoginExample/index.tsx'
+import activityStyles from './subcomponentes/ActivityExample/styles.module.css?raw'
+import activityData from './subcomponentes/ActivityExample/defaultData.ts?raw'
+import activitySource from './subcomponentes/ActivityExample/index.tsx?raw'
+import ActivityExample from './subcomponentes/ActivityExample/index.tsx'
 
 import type { Example } from './types.ts'
 
@@ -62,6 +66,20 @@ export const examples: Example[] = [
       { name: 'index.tsx', language: 'tsx', code: ordersSource },
       { name: 'defaultData.ts', language: 'tsx', code: ordersData },
       { name: 'styles.module.css', language: 'css', code: ordersStyles }
+    ]
+  },
+  {
+    id: 'registro',
+    label: 'Lista longa',
+    title: 'Lista longa',
+    summary: 'Um registro de atividade com dez mil linhas, busca e filtro por área. A tabela desenha só as linhas que estão à vista, a rolagem se comporta como se todas estivessem lá, uma linha abre com o detalhe e dois botões levam ao começo e ao fim.',
+    address: 'atlas.app/atividade',
+    components: ['Table', 'useTableVirtualRows', 'Input', 'Select', 'Badge', 'EmptyState', 'Button', 'Card'],
+    Screen: ActivityExample,
+    files: [
+      { name: 'index.tsx', language: 'tsx', code: activitySource },
+      { name: 'defaultData.ts', language: 'tsx', code: activityData },
+      { name: 'styles.module.css', language: 'css', code: activityStyles }
     ]
   },
   {

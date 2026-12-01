@@ -58,7 +58,9 @@ const OrdersExample = () => {
 
   const pageCount = Math.max(1, Math.ceil(found.length / pageSize))
   const current = Math.min(page, pageCount)
-  const rows = found.slice((current - 1) * pageSize, current * pageSize)
+  const first = (current - 1) * pageSize
+  const rows = found.slice(first, first + pageSize)
+  const foundKeys = useMemo(() => found.map(({ id }) => id), [found])
   const filtered = search !== '' || status !== '' || period.start !== null
 
   const filter = (change: () => void) => {
@@ -153,6 +155,9 @@ const OrdersExample = () => {
           className={styles.table}
           columns={resize.columns}
           rows={rows}
+          rowCount={found.length}
+          rowOffset={first}
+          allRowKeys={foundKeys}
           getRowKey={({ id }) => id}
           sort={sort}
           onSortChange={setSort}
