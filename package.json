@@ -160,6 +160,11 @@
       "import": "./dist-lib/experimental/code-block.js",
       "default": "./dist-lib/experimental/code-block.js"
     },
+    "./experimental/tree": {
+      "types": "./dist-lib/types/lib/experimental/tree.d.ts",
+      "import": "./dist-lib/experimental/tree.js",
+      "default": "./dist-lib/experimental/tree.js"
+    },
     "./styles/enchase": {
       "types": "./dist-lib/types/lib/styles/enchase.d.ts",
       "import": "./dist-lib/styles/enchase.js",
