@@ -1042,7 +1042,7 @@ Cada hook devolve o estado e um getter por parte (`getTabProps(value, props?)`, 
 
 ## Experimental
 
-`enchase/experimental/<nome>` também guarda componentes novos, ainda fora da API estável, e não só os aliases deprecados dos hooks acima: a forma deles ainda pode mudar fora do semver. O [VERSIONING.md](VERSIONING.md), em inglês, tem as regras. Hoje tem sete: o `Board`, um quadro kanban, o `CodeBlock`, um bloco de código com botão de copiar, o `DateRangePicker`, um campo de período, o `EmptyState`, o bloco para quando não há nada a mostrar, o `FileUpload`, um campo para escolher arquivos, o `Stepper`, o indicador de um processo em etapas, e a `Timeline`, uma lista de acontecimentos em ordem. O `Board`:
+`enchase/experimental/<nome>` também guarda componentes novos, ainda fora da API estável, e não só os aliases deprecados dos hooks acima: a forma deles ainda pode mudar fora do semver. O [VERSIONING.md](VERSIONING.md), em inglês, tem as regras. Hoje tem oito componentes, o `Board`, um quadro kanban, o `CodeBlock`, um bloco de código com botão de copiar, o `DateRangePicker`, um campo de período, o `EmptyState`, o bloco para quando não há nada a mostrar, o `FileUpload`, um campo para escolher arquivos, o `Stepper`, o indicador de um processo em etapas, a `Timeline`, uma lista de acontecimentos em ordem, e a `Tree`, uma árvore de itens que abrem e fecham, e um hook, o `useTableColumnResize`, que deixa redimensionar as colunas de uma `Table`. O `Board`:
 
 ```tsx
 'use client'
@@ -1165,6 +1165,9 @@ export const Permissions = () => {
   const [selected, setSelected] = useState<string[]>(['read'])
 
   return <Tree ariaLabel="Permissões" items={items} selectionMode="multiple" cascade selectedValues={selected} onSelectedValuesChange={setSelected} defaultExpandedValues={['projects']} />
+}
+```
+
 O `useTableColumnResize`, de `enchase/experimental/table-column-resize`, deixa quem lê uma `Table` mudar a largura das colunas. É um hook e não um componente, e só pesa para quem o importa: a `Table` só ganhou o `headerExtra` na coluna, um lugar na célula do cabeçalho, depois do cabeçalho, que o hook preenche com uma alça e que serve também para um botão de filtro ou de menu da coluna. O hook recebe as `columns` da `Table`, cada uma com `resizable` (`true` por padrão), `minWidth` e `maxWidth` em px, as larguras (`widths` em px por `key`, ou `defaultWidths`, com `onWidthsChange`), e devolve `columns` prontas para a `Table`, `tableProps` (espalhe-as na `Table`), `widths` e `reset(key?)`, que volta uma coluna, ou todas, à largura automática. Uma coluna sem largura no estado fica automática, e a largura guardada é a que o navegador realmente deu: a coluna não fica mais estreita que o conteúdo, e a tabela rola dentro da caixa quando as larguras passam dela. A alça é um `separator` que recebe o foco: as setas mudam a largura de 16 em 16 px (64 px com Shift), Home e End vão aos limites, Enter volta ao automático e Escape cancela um arrasto. Com o ponteiro, arrastar muda a largura, o duplo clique volta ao automático, e um clique sem mover espera um segundo clique em qualquer ponto da tabela que diz onde a coluna termina, para haver um jeito que não arrasta (o 2.5.7 do WCAG 2.2). A tabela não é renderizada de novo enquanto arrasta: o estado é escrito quando o ponteiro é solto.
 
 ```tsx

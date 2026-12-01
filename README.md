@@ -211,7 +211,7 @@ Each hook has an entry of its own, `enchase/headless/tabs`, `pagination`, `segme
 
 ## Experimental
 
-`enchase/experimental/<name>` also holds components that are new and not yet part of the stable API, not only the deprecated hook aliases above: their shape can still change outside semver. [VERSIONING.md](VERSIONING.md#experimental) has the rules. Today there are seven: `Board`, a Kanban board, `CodeBlock`, a block of code with a copy button, `DateRangePicker`, a field for a period, `EmptyState`, the block for when there is nothing to show, `FileUpload`, a field to choose files, `Stepper`, the indicator of a process in steps, and `Timeline`, a list of events in order. The `Board`:
+`enchase/experimental/<name>` also holds components that are new and not yet part of the stable API, not only the deprecated hook aliases above: their shape can still change outside semver. [VERSIONING.md](VERSIONING.md#experimental) has the rules. Today there are eight components, `Board`, a Kanban board, `CodeBlock`, a block of code with a copy button, `DateRangePicker`, a field for a period, `EmptyState`, the block for when there is nothing to show, `FileUpload`, a field to choose files, `Stepper`, the indicator of a process in steps, `Timeline`, a list of events in order, and `Tree`, a tree of items that open and close, and one hook, `useTableColumnResize`, which lets the columns of a `Table` be resized. The `Board`:
 
 ```tsx
 'use client'
@@ -334,6 +334,9 @@ export const Permissions = () => {
   const [selected, setSelected] = useState<string[]>(['read'])
 
   return <Tree ariaLabel="Permissions" items={items} selectionMode="multiple" cascade selectedValues={selected} onSelectedValuesChange={setSelected} defaultExpandedValues={['projects']} />
+}
+```
+
 `useTableColumnResize`, from `enchase/experimental/table-column-resize`, lets the people who read a `Table` change the width of its columns. It is a hook and not a component, and it weighs only for those who import it: the `Table` itself only gained `headerExtra` on a column, a place in the header cell, after the header, that the hook fills with a handle and that is also the place for a filter or a menu button of the column. The hook takes the `columns` of the `Table`, each one with `resizable` (`true` by default), `minWidth` and `maxWidth` in px, the widths (`widths` in px by `key`, or `defaultWidths`, with `onWidthsChange`), and returns `columns` ready for the `Table`, `tableProps` (spread them on the `Table`), `widths` and `reset(key?)`, which takes one column, or all of them, back to the automatic width. A column with no width in the state stays automatic, and the width kept is the one that the browser really gave: a column does not get narrower than its content, and the table scrolls inside its box when the widths go past it. The handle is a `separator` that takes the focus: the arrows change the width by 16 px (64 px with Shift), Home and End go to the limits, Enter goes back to automatic and Escape cancels a drag. With the pointer, dragging changes the width, a double click goes back to automatic, and a click without moving waits for a second click anywhere in the table that says where the column ends, so that there is a way that does not drag (2.5.7 of WCAG 2.2). The table does not render again while it drags: the state is written when the pointer is released.
 
 ```tsx
