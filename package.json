@@ -170,6 +170,11 @@
       "import": "./dist-lib/experimental/table-column-resize.js",
       "default": "./dist-lib/experimental/table-column-resize.js"
     },
+    "./experimental/table-virtual-rows": {
+      "types": "./dist-lib/types/lib/experimental/table-virtual-rows.d.ts",
+      "import": "./dist-lib/experimental/table-virtual-rows.js",
+      "default": "./dist-lib/experimental/table-virtual-rows.js"
+    },
     "./styles/enchase": {
       "types": "./dist-lib/types/lib/styles/enchase.d.ts",
       "import": "./dist-lib/styles/enchase.js",

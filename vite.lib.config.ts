@@ -73,6 +73,7 @@ export default defineConfig({
         'experimental/code-block': resolve(root, 'lib/experimental/code-block.ts'),
         'experimental/tree': resolve(root, 'lib/experimental/tree.ts'),
         'experimental/table-column-resize': resolve(root, 'lib/experimental/table-column-resize.ts'),
+        'experimental/table-virtual-rows': resolve(root, 'lib/experimental/table-virtual-rows.ts'),
         'styles/enchase': resolve(root, 'lib/styles/enchase.ts'),
         'styles/material2': resolve(root, 'lib/styles/material2.ts'),
         'styles/material3': resolve(root, 'lib/styles/material3.ts'),
