@@ -42,4 +42,7 @@ export interface TableProps<Row> extends Omit<HTMLAttributes<HTMLDivElement>, 'c
   defaultExpandedKeys?: TableRowKey[] | undefined
   onExpandedKeysChange?: ((keys: TableRowKey[]) => void) | undefined
   isRowExpandable?: ((row: Row, index: number) => boolean) | undefined
+  rowCount?: number | undefined
+  rowOffset?: number | undefined
+  allRowKeys?: TableRowKey[] | undefined
 }

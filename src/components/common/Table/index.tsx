@@ -1,6 +1,6 @@
 import { Fragment, forwardRef, useId, useMemo, useRef } from 'react'
 
-import { defaultBordered, defaultLoadingRows, defaultSize, defaultStickyHeader, defaultStriped } from './defaultData.ts'
+import { defaultBordered, defaultLoadingRows, defaultRowOffset, defaultSize, defaultStickyHeader, defaultStriped } from './defaultData.ts'
 import { ExpandToggle } from './subcomponentes/ExpandToggle/index.tsx'
 import { SortIndicator } from './subcomponentes/SortIndicator/index.tsx'
 import { DetailRow } from './subcomponentes/DetailRow/index.tsx'
@@ -28,7 +28,7 @@ const textOf = <Row,>(row: Row, column: TableColumn<Row>) => {
 }
 
 export const Table = forwardRef(function Table<Row>(
-  { columns, rows, getRowKey, caption, ariaLabel, empty, size = defaultSize, striped = defaultStriped, bordered = defaultBordered, sort, onSortChange, stickyHeader = defaultStickyHeader, loading, selectedKeys, onSelectedKeysChange, renderExpandedRow, expandedKeys, defaultExpandedKeys, onExpandedKeysChange, isRowExpandable, ...props }: TableProps<Row>,
+  { columns, rows, getRowKey, caption, ariaLabel, empty, size = defaultSize, striped = defaultStriped, bordered = defaultBordered, sort, onSortChange, stickyHeader = defaultStickyHeader, loading, selectedKeys, onSelectedKeysChange, renderExpandedRow, expandedKeys, defaultExpandedKeys, onExpandedKeysChange, isRowExpandable, rowCount, rowOffset = defaultRowOffset, allRowKeys, ...props }: TableProps<Row>,
   ref: ForwardedRef<HTMLDivElement>
 ) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -40,13 +40,16 @@ export const Table = forwardRef(function Table<Row>(
   const name = ariaLabel ?? caption
   const busy = loading === true
   const keys = rowKeysOf(rows, getRowKey)
-  const selection = selectedKeys === undefined ? undefined : rowSelection(keys, selectedKeys)
+  const selection = selectedKeys === undefined ? undefined : rowSelection(allRowKeys ?? keys, selectedKeys)
   const expandable = renderExpandedRow !== undefined
   const expansion = useExpandedRows(expandedKeys, defaultExpandedKeys, onExpandedKeysChange)
   const leadingCount = (selection ? 1 : 0) + (expandable ? 1 : 0)
   const sticky = stickyLayout(columns, leadingCount)
   const labelColumn = selection || expandable ? columns.find((column) => column.rowHeader) : undefined
   const rowHeaderId = (index: number) => `${tableId}-row-${index}`
+  const shifted = rowOffset % 2 === 1
+  const stripe = (index: number) => ((expandable || shifted) && (rowOffset + index) % 2 === 1 ? '' : undefined)
+  const counted = (value: number) => (rowCount === undefined ? undefined : value)
 
   useTableLayout(containerRef, tableRef, sticky.any, expandable, `${leadingCount}|${columns.map((column) => column.sticky ?? '-').join('')}`)
 
@@ -60,6 +63,7 @@ export const Table = forwardRef(function Table<Row>(
       'data-sticky-header': stickyHeader ? '' : undefined,
       'data-loading': busy ? '' : undefined,
       'data-expandable': expandable ? '' : undefined,
+      'data-stripe-shifted': shifted ? '' : undefined,
       'data-sticky-columns': sticky.any ? '' : undefined,
       tabIndex: overflowing ? 0 : undefined,
       role: overflowing && name ? 'region' : undefined,
@@ -122,7 +126,7 @@ export const Table = forwardRef(function Table<Row>(
     <div {...root} ref={mergedRef}>
       {loading !== undefined && <VisuallyHidden role="status">{busy ? labels.loading : null}</VisuallyHidden>}
 
-      <table ref={tableRef} className={styles.table} aria-label={ariaLabel} aria-busy={busy || undefined} {...slot('table', 'element')}>
+      <table ref={tableRef} className={styles.table} aria-label={ariaLabel} aria-busy={busy || undefined} aria-rowcount={counted((rowCount ?? 0) + 1)} {...slot('table', 'element')}>
         {caption && (
           <caption className={styles.caption} {...slot('table', 'caption')}>
             {caption}
@@ -130,7 +134,7 @@ export const Table = forwardRef(function Table<Row>(
         )}
 
         <thead {...slot('table', 'head')}>
-          <tr>
+          <tr aria-rowindex={counted(1)}>
             {selection && leading('select', true, slot('table', 'select-header'), <Checkbox aria-label={labels.selectAllRows} checked={selection.all} indeterminate={selection.some} disabled={busy || rows.length === 0} onChange={() => onSelectedKeysChange?.(selection.withAllToggled())} />)}
             {expandable && leading('expand', true, slot('table', 'expand-header'), <VisuallyHidden>{labels.rowDetails}</VisuallyHidden>)}
             {columns.map(header)}
@@ -140,7 +144,7 @@ export const Table = forwardRef(function Table<Row>(
         <tbody {...slot('table', 'body')}>
           {busy
             ? Array.from({ length: rows.length > 0 ? rows.length : defaultLoadingRows }, (_, index) => (
-                <tr key={`placeholder-${index}`} className={styles.row} data-placeholder="" data-stripe={expandable && index % 2 === 1 ? '' : undefined} aria-hidden="true" {...slot('table', 'row')}>
+                <tr key={`placeholder-${index}`} className={styles.row} data-placeholder="" data-stripe={stripe(index)} aria-hidden="true" {...slot('table', 'row')}>
                   {selection && leading('select', false, slot('table', 'select'))}
                   {expandable && leading('expand', false, slot('table', 'expand'))}
                   {columns.map((column, position) => (
@@ -158,7 +162,7 @@ export const Table = forwardRef(function Table<Row>(
 
                 return (
                   <Fragment key={keys[index]}>
-                    <tr className={styles.row} data-selected={selection?.isSelected(keys[index]) ? '' : undefined} data-expanded={open ? '' : undefined} data-stripe={expandable && index % 2 === 1 ? '' : undefined} {...slot('table', 'row')}>
+                    <tr className={styles.row} data-selected={selection?.isSelected(keys[index]) ? '' : undefined} data-expanded={open ? '' : undefined} data-stripe={stripe(index)} aria-rowindex={counted(rowOffset + index + 2)} {...slot('table', 'row')}>
                       {selection &&
                         leading(
                           'select',
@@ -182,7 +186,7 @@ export const Table = forwardRef(function Table<Row>(
                       {columns.map((column, position) => cell(column, column.cell ? column.cell(row, index) : textOf(row, column), index, position))}
                     </tr>
                     {open && (
-                      <DetailRow id={`${tableId}-detail-${index}`} colSpan={leadingCount + columns.length}>
+                      <DetailRow id={`${tableId}-detail-${index}`} aria-rowindex={counted(rowOffset + index + 2)} colSpan={leadingCount + columns.length}>
                         {renderExpandedRow?.(row, index)}
                       </DetailRow>
                     )}
