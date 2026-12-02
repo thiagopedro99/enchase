@@ -1,7 +1,8 @@
-import { Card, Container, SegmentedControl, Switch } from 'enchase'
+import { ButtonLink, Card, Container, SegmentedControl, Switch } from 'enchase'
 
 import CodeBlock from '../../../../components/CodeBlock/index.tsx'
 import { brands, defaultBrand } from '../../defaultData.ts'
+import { routes } from '../../../../defaultData.ts'
 import { shapeItems, snippetOf } from './defaultData.ts'
 import SectionHeading from '../SectionHeading/index.tsx'
 import StylePicker from '../StylePicker/index.tsx'
@@ -38,6 +39,11 @@ const Playground = ({ look, onLookChange }: PlaygroundProps) => {
             <SegmentedControl label="Cantos" items={shapeItems} value={look.shape} onValueChange={(shape: string) => change({ shape: shape as LookShape })} size="sm" fullWidth />
             <Switch label="Densidade compacta" helperText="Controles e espaços menores, para telas de trabalho." checked={look.compact} onChange={(event) => change({ compact: event.target.checked })} />
             <CodeBlock label="O tema que você está vendo" language="tsx" code={snippetOf(look)} copy />
+            <div>
+              <ButtonLink href={routes.theme} variant="outline">
+                Abrir o construtor de tema
+              </ButtonLink>
+            </div>
           </Card>
 
           <Showcase />

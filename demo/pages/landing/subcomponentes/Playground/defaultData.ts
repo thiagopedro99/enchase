@@ -1,4 +1,4 @@
-import { defaultBrand } from '../../defaultData.ts'
+import { defaultBrand, fontFamilies } from '../../defaultData.ts'
 
 import type { SegmentedControlItem } from 'enchase'
 import type { Look } from '../../types.ts'
@@ -10,9 +10,9 @@ export const shapeItems: SegmentedControlItem[] = [
   { value: 'square', label: 'Reto' }
 ]
 
-export const snippetOf = ({ style, brand, shape, compact }: Look) => {
+export const snippetOf = ({ style, brand, shape, font, compact }: Look) => {
   const custom = style !== 'enchase'
-  const entries = [custom ? `style: ${style}` : '', brand === defaultBrand ? '' : `brand: '${brand}'`, shape === 'auto' ? '' : `shape: '${shape}'`].filter(Boolean)
+  const entries = [custom ? `style: ${style}` : '', brand === defaultBrand ? '' : `brand: '${brand}'`, shape === 'auto' ? '' : `shape: '${shape}'`, fontFamilies[font] ? `fonts: { primary: "${fontFamilies[font]}" }` : ''].filter(Boolean)
   const provider = entries.length > 0 ? ['<ColorModeProvider', '  theme={{', entries.map((entry) => `    ${entry}`).join(',\n'), '  }}', '>'] : ['<ColorModeProvider>']
   const imports = ["import { ColorModeProvider } from 'enchase'", ...(custom ? [`import { ${style} } from 'enchase/styles/${style}'`] : [])]
   const density = compact ? ['<html data-density="compact">', ''] : []

@@ -1,0 +1,63 @@
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--enchase-space-md);
+  min-inline-size: 0;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--enchase-font-size-xl);
+  font-weight: var(--enchase-font-weight-semibold);
+  color: var(--enchase-color-text-primary);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--enchase-space-md);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--enchase-space-xs);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--enchase-font-size-md);
+  font-weight: var(--enchase-font-weight-semibold);
+  color: var(--enchase-color-text-primary);
+}
+
+.lead {
+  margin: 0;
+  max-inline-size: 44rem;
+  font-size: var(--enchase-font-size-sm);
+  color: var(--enchase-color-text-secondary);
+}
+
+.lead code {
+  font-family: var(--enchase-font-mono);
+  font-size: 0.9em;
+  color: var(--enchase-color-text-primary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--enchase-space-sm);
+}
+
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--enchase-space-sm);
+}
+
+.address {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+}

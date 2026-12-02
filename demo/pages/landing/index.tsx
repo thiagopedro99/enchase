@@ -10,6 +10,7 @@ import Steps from './subcomponentes/Steps/index.tsx'
 import Hero from './subcomponentes/Hero/index.tsx'
 import Faq from './subcomponentes/Faq/index.tsx'
 import Cta from './subcomponentes/Cta/index.tsx'
+import { useDensity } from '../../density.ts'
 import { revealFrom } from './reveal.ts'
 import styles from './styles.module.css'
 
@@ -24,15 +25,7 @@ const Landing = ({ look, onLookChange }: LandingProps) => {
     document.title = 'Enchase · Componentes React acessíveis'
   }, [])
 
-  useEffect(() => {
-    if (!look.compact) return undefined
-
-    document.documentElement.dataset.density = 'compact'
-
-    return () => {
-      delete document.documentElement.dataset.density
-    }
-  }, [look.compact])
+  useDensity(look.compact)
 
   return (
     <Layout className={styles.landing} navigation="navbar" translucent maxWidth="full" padding={false} brand={brand} navigationSections={navigationSections} activePageSectionId={activeSectionId} footerProps={footerProps}>

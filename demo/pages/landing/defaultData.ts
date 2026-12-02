@@ -6,7 +6,7 @@ import { shadcn } from 'enchase/styles/shadcn'
 import { pageLinks, repositoryUrl } from '../../defaultData.ts'
 
 import type { ThemeInput, ThemeStyle } from 'enchase/theme'
-import type { Look, LookStyle } from './types.ts'
+import type { Look, LookFont, LookStyle } from './types.ts'
 import type { SidebarSection } from 'enchase'
 
 export const version = '0.34'
@@ -31,7 +31,14 @@ export const defaultLook: Look = {
   style: 'shadcn',
   brand: defaultBrand,
   shape: 'auto',
+  font: 'auto',
   compact: false
+}
+
+export const fontFamilies: Record<LookFont, string | undefined> = {
+  auto: undefined,
+  system: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  serif: "Georgia, 'Times New Roman', serif"
 }
 
 const styles: Record<LookStyle, ThemeStyle | undefined> = {
@@ -42,10 +49,11 @@ const styles: Record<LookStyle, ThemeStyle | undefined> = {
   workbench
 }
 
-export const themeOf = ({ style, brand: color, shape }: Look): ThemeInput => ({
+export const themeOf = ({ style, brand: color, shape, font }: Look): ThemeInput => ({
   ...(styles[style] ? { style: styles[style] } : {}),
   ...(color === defaultBrand ? {} : { brand: color }),
-  ...(shape === 'auto' ? {} : { shape })
+  ...(shape === 'auto' ? {} : { shape }),
+  ...(fontFamilies[font] ? { fonts: { primary: fontFamilies[font] } } : {})
 })
 
 export const navigationSections: SidebarSection[] = [

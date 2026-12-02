@@ -1,0 +1,99 @@
+.controls {
+  --enchase-segmented-control-item-padding-inline-sm: var(--enchase-space-sm);
+  --enchase-segmented-control-item-padding-inline-md: var(--enchase-space-sm);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--enchase-space-lg);
+  min-inline-size: 0;
+}
+
+@media (min-width: 992px) {
+  .controls {
+    position: sticky;
+    inset-block-start: calc(var(--enchase-navbar-bar-height) + var(--enchase-space-lg));
+    max-block-size: calc(100dvh - var(--enchase-navbar-bar-height) - 2 * var(--enchase-space-lg));
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .controls {
+    --enchase-segmented-control-item-padding-inline-sm: var(--enchase-space-xs);
+  }
+}
+
+.title {
+  margin: 0;
+  font-size: var(--enchase-font-size-xl);
+  font-weight: var(--enchase-font-weight-semibold);
+  color: var(--enchase-color-text-primary);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--enchase-space-md);
+}
+
+.custom {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--enchase-space-sm);
+}
+
+.field {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.picker {
+  flex: 0 0 auto;
+  inline-size: var(--enchase-hit-size, 2.5rem);
+  block-size: var(--enchase-hit-size, 2.5rem);
+  padding: 0;
+  border: var(--enchase-border-width) solid var(--enchase-color-border-strong);
+  border-radius: var(--enchase-radius-md);
+  background: var(--enchase-color-surface);
+  cursor: pointer;
+}
+
+.picker:focus-visible {
+  outline: var(--enchase-focus-width, 2px) solid var(--enchase-color-primary);
+  outline-offset: var(--enchase-focus-offset, 2px);
+}
+
+.swatch,
+.dot {
+  display: block;
+  flex: 0 0 auto;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: var(--enchase-radius-full);
+  background: var(--swatch-color);
+}
+
+.swatch[data-auto] {
+  border: 2px solid currentColor;
+  background: transparent;
+}
+
+.dot {
+  margin-block-start: 0.15rem;
+  border: var(--enchase-border-width) solid var(--enchase-color-border);
+}
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--enchase-space-xs);
+  margin: 0;
+  font-size: var(--enchase-font-size-sm);
+  color: var(--enchase-color-text-secondary);
+}
+
+.note code {
+  font-family: var(--enchase-font-mono);
+  font-size: 0.9em;
+  color: var(--enchase-color-text-primary);
+}

@@ -5,10 +5,13 @@ export type LookStyle = 'enchase' | 'material2' | 'material3' | 'shadcn' | 'work
 
 export type LookShape = ShapePreset | 'auto'
 
+export type LookFont = 'auto' | 'system' | 'serif'
+
 export interface Look {
   style: LookStyle
   brand: string
   shape: LookShape
+  font: LookFont
   compact: boolean
 }
 

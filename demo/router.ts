@@ -51,6 +51,10 @@ export const setSearch = (search: string) => {
   listeners.forEach((notify) => notify())
 }
 
+export const replaceSearch = (search: string) => {
+  window.history.replaceState(null, '', `${window.location.pathname}${search}${window.location.hash}`)
+}
+
 export const useSearch = () =>
   useSyncExternalStore(
     subscribe,

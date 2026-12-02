@@ -76,6 +76,8 @@ The same Worker signs a visitor in with GitHub and records a vote as the 👍 of
 
 The site sends a `Content-Security-Policy` header, in `nginx.conf`, on every page but the Storybook under `/docs/`: scripts and fonts only from the site, images from the site and from the avatars of GitHub, and requests only to the site and to `api.github.com`, plus the script and the address of Cloudflare Web Analytics, which Cloudflare adds to the pages. A new external address in the site needs a new entry there.
 
+The page `/tema` builds a theme from the choices of the visitor (`demo/pages/tema`): it keeps them in the address, as `?estilo=workbench&cor=BE123C&cantos=pill`, so a link opens the same theme, and it only writes what differs from the default look.
+
 The page `/novidades` is written by hand in `demo/pages/novidades/defaultData.ts`, in Portuguese, from the notes of `CHANGELOG.md`. A test fails when the version of `package.json` has no entry there, so write the entry in the release commit.
 
 ## Publishing
