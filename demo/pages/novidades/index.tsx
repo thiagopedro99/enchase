@@ -8,27 +8,33 @@ import PageHeader from '../../components/PageHeader/index.tsx'
 import SitePage from '../../components/SitePage/index.tsx'
 import Release from './subcomponentes/Release/index.tsx'
 import Older from './subcomponentes/Older/index.tsx'
+import { useNovidadesTexts } from './useNovidadesTexts.ts'
+import { useSite } from '../../site.ts'
 import styles from './styles.module.css'
+import { noteOf } from './notes.ts'
 
 const Novidades = () => {
+  const { language } = useSite()
+  const { name, header, releases: releaseTexts } = useNovidadesTexts()
   const [onlyBehavior, setOnlyBehavior] = useState(false)
-  const shown = useMemo(() => releases.filter(({ behavior }) => !onlyBehavior || behavior), [onlyBehavior])
+  const notes = useMemo(() => releases.map((release) => noteOf(release, releaseTexts[release.version], language)), [releaseTexts, language])
+  const shown = useMemo(() => notes.filter(({ behavior }) => !onlyBehavior || behavior), [notes, onlyBehavior])
   const ids = useMemo(() => shown.map(({ version }) => anchorOf(version)), [shown])
   const activeId = useScrollSpy(ids) ?? ids[0]
 
   return (
-    <SitePage title="Novidades">
+    <SitePage title={name}>
       <section aria-labelledby="novidades-title">
-        <PageHeader id="novidades-title" eyebrow="Novidades" title="O que mudou em cada versão" lead="Um resumo de cada versão para quem usa a biblioteca: o que há de novo, o que muda de comportamento e como migrar. O registro técnico, commit a commit, continua no GitHub.">
+        <PageHeader id="novidades-title" eyebrow={name} title={header.title} lead={header.lead}>
           <span className={styles.current}>
-            Versão atual
+            {header.current}
             <Badge variant="primary">{currentVersion}</Badge>
           </span>
           <ButtonLink href={changelogUrl} target="_blank" variant="outline">
-            Changelog técnico
+            {header.changelog}
           </ButtonLink>
           <ButtonLink href={packageUrl} target="_blank" variant="ghost">
-            npm
+            {header.npm}
           </ButtonLink>
         </PageHeader>
 

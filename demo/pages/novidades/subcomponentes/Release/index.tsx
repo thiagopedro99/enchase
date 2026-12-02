@@ -1,8 +1,9 @@
 import { Badge, Link } from 'enchase'
 
 import CodeBlock from '../../../../components/CodeBlock/index.tsx'
-import { anchorOf, groupLabels } from '../../defaultData.ts'
+import { anchorOf, groupVariants } from '../../defaultData.ts'
 import { repositoryUrl } from '../../../../defaultData.ts'
+import { useNovidadesTexts } from '../../useNovidadesTexts.ts'
 import styles from './styles.module.css'
 import { rich } from '../../rich.tsx'
 
@@ -14,6 +15,7 @@ const longLine = 30
 const sideBySide = (blocks: ReleaseBlock[]) => blocks.length === 2 && blocks.every(({ code }) => code.split('\n').every((line) => line.length <= longLine))
 
 const Release = ({ release: { version, previous, date, title, summary, behavior, groups, migration } }: ReleaseProps) => {
+  const { release: texts } = useNovidadesTexts()
   const id = anchorOf(version)
 
   return (
@@ -25,7 +27,7 @@ const Release = ({ release: { version, previous, date, title, summary, behavior,
 
       <div className={styles.body}>
         <Badge variant={behavior ? 'warning' : 'neutral'} size="sm">
-          {behavior ? 'Muda comportamento' : 'Sem mudança de comportamento'}
+          {behavior ? texts.behavior : texts.noBehavior}
         </Badge>
         <h2 id={`${id}-title`} className={styles.title}>
           {title}
@@ -34,8 +36,8 @@ const Release = ({ release: { version, previous, date, title, summary, behavior,
 
         {groups.map(({ kind, items }) => (
           <div key={kind} className={styles.group}>
-            <Badge variant={groupLabels[kind].variant} size="sm">
-              {groupLabels[kind].label}
+            <Badge variant={groupVariants[kind]} size="sm">
+              {texts.groups[kind]}
             </Badge>
             <ul className={styles.items}>
               {items.map((item) => (
@@ -47,7 +49,7 @@ const Release = ({ release: { version, previous, date, title, summary, behavior,
 
         {migration && (
           <div className={styles.migration}>
-            <h3 className={styles.migrationTitle}>Como migrar</h3>
+            <h3 className={styles.migrationTitle}>{texts.migrate}</h3>
             <p className={styles.migrationText}>{rich(migration.text)}</p>
             <div className={styles.blocks} data-pair={sideBySide(migration.blocks) ? '' : undefined}>
               {migration.blocks.map(({ label, language, code }) => (
@@ -59,10 +61,10 @@ const Release = ({ release: { version, previous, date, title, summary, behavior,
 
         <p className={styles.links}>
           <Link href={`${repositoryUrl}/compare/v${previous}...v${version}`} target="_blank">
-            Comparar com a {previous}
+            {texts.compare(previous)}
           </Link>
           <Link href={`${repositoryUrl}/releases/tag/v${version}`} target="_blank">
-            Notas técnicas da {version}
+            {texts.notes(version)}
           </Link>
         </p>
       </div>
