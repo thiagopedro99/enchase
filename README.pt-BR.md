@@ -404,7 +404,7 @@ A página atual é o caminho de `currentHref` ou, quando o provider não tem `cu
 
 `currentHref` também marca o item ativo do menu e deriva os `Breadcrumbs` do `Layout`:
 
-- Uma rota (`/docs`) recebe `aria-current="page"` quando `currentHref` é essa rota ou está dentro dela (`/docs/api`); `/` marca só a home.
+- Uma rota (`/docs`) recebe `aria-current="page"` quando `currentHref` é essa rota ou está dentro dela (`/docs/api`); `/` marca só a home. Um item com `exact: true` só é a página atual quando `currentHref` é a própria rota dele, sem contar a barra do fim, a query nem o hash, e nunca quando está dentro dela: é como uma home que não é `/`, como `/en` num site com a língua no endereço, deixa de ser marcada em todas as páginas. Sem `exact` nada muda. Na trilha dos `Breadcrumbs`, um item `exact` que é a rota-mãe da página abre a trilha como a home em `/` abre, e a trilha termina nele quando é a própria página.
 - Uma âncora (`#recursos`, ou `/#recursos` estando em `/`) recebe `aria-current="location"` quando é o `activeSectionId`, nunca `page`. Use `useScrollSpy` para ele.
 - Itens `native`, externos e âncoras da página não entram na trilha dos `Breadcrumbs`, e os `native` nunca são marcados.
 

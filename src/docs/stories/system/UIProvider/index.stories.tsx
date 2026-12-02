@@ -84,7 +84,7 @@ const meta = {
       control: false
     },
     currentHref: {
-      description: 'Current path of the app. It marks the active item of the menus (`aria-current="page"`), derives the `Breadcrumbs` of the `Layout` and makes a link with a hash to its own page (`/docs#props`) scroll without going through the `navigate`. Without it, the hash is compared with the URL of the browser.',
+      description: 'Current path of the app. It marks the active item of the menus (`aria-current="page"`, on the route of the item or inside it, or only on the route itself for an item with `exact: true`), derives the `Breadcrumbs` of the `Layout` and makes a link with a hash to its own page (`/docs#props`) scroll without going through the `navigate`. Without it, the hash is compared with the URL of the browser.',
       control: 'text'
     }
   },

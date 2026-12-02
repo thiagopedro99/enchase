@@ -753,7 +753,7 @@ A side menu. `permanent` stays on the page and collapses to a bar of icons; `mod
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `sections` | `SidebarSection[]` | *required* | Sections of the menu, like [{ id, title?, items: [{ id, label, icon?, href?, native?, badge?, onClick? }] }]. An item with href is a link; without href it is a button that calls onClick. Without icon, the item shows the first letter of its label. |
+| `sections` | `SidebarSection[]` | *required* | Sections of the menu, like [{ id, title?, items: [{ id, label, icon?, href?, native?, exact?, badge?, onClick? }] }]. An item with href is a link, marked as the current page (aria-current="page") when currentHref is its route or is inside it, or only when it is its route with exact: true (use it for a home that is not /, such as /en); without href it is a button that calls onClick. Without icon, the item shows the first letter of its label. |
 | `activeSectionId` | `string` | — | Id of the anchor item marked as the current location (aria-current="location"): an item with href #id, or /page#id on the page itself. Use useScrollSpy to get it. |
 | `currentHref` | `string` | — | Current path. It marks the item of the page (aria-current="page") and also applies to the hash of the current page. Without it, the currentHref of the UIProvider is used. |
 | `header` | `SidebarSlot` | — | Fixed content at the top, such as the brand. It can be a function that receives { collapsed } to change the content on the collapsed bar. |
@@ -969,7 +969,7 @@ Configuration shared by all the components: language and texts, breakpoints, mot
 | `labels` | `Partial<UILabels>` | — | Replaces individual texts of the locale, such as `{ closeModal: "Dismiss" }`. |
 | `breakpoints` | `Partial<Breakpoints>` | `{ xs: '0px', sm: '576px', md: '768px', lg: '992px', xl: '1200px', xxl: '1400px' }` | Width of each breakpoint (`xs`, `sm`, `md`, `lg`, `xl` and `xxl`), in any CSS width value, such as `{ md: "1000px" }`. They apply to `Container`, `Layout`, `Navbar`, `Sidebar` and `useBreakpoint`. |
 | `navigate` | `(href: string) => void` | — | Called with the `href` when there is a plain click on an app route (an `href` that starts with `/`). Connect it to your router, as in `(href) => router.push(href)`. Without it, the links reload the page. |
-| `currentHref` | `string` | — | Current path of the app. It marks the active item of the menus (`aria-current="page"`), derives the `Breadcrumbs` of the `Layout` and makes a link with a hash to its own page (`/docs#props`) scroll without going through the `navigate`. Without it, the hash is compared with the URL of the browser. |
+| `currentHref` | `string` | — | Current path of the app. It marks the active item of the menus (`aria-current="page"`, on the route of the item or inside it, or only on the route itself for an item with `exact: true`), derives the `Breadcrumbs` of the `Layout` and makes a link with a hash to its own page (`/docs#props`) scroll without going through the `navigate`. Without it, the hash is compared with the URL of the browser. |
 
 ### VisuallyHidden
 

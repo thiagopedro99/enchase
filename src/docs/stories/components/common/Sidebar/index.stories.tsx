@@ -42,7 +42,7 @@ const meta = {
   args: { sections, variant: 'permanent', collapsed: false },
   argTypes: {
     sections: {
-      description: 'Sections of the menu, like [{ id, title?, items: [{ id, label, icon?, href?, native?, badge?, onClick? }] }]. An item with href is a link; without href it is a button that calls onClick. Without icon, the item shows the first letter of its label.',
+      description: 'Sections of the menu, like [{ id, title?, items: [{ id, label, icon?, href?, native?, exact?, badge?, onClick? }] }]. An item with href is a link, marked as the current page (aria-current="page") when currentHref is its route or is inside it, or only when it is its route with exact: true (use it for a home that is not /, such as /en); without href it is a button that calls onClick. Without icon, the item shows the first letter of its label.',
       control: false
     },
     activeSectionId: {
