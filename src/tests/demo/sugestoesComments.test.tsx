@@ -6,6 +6,7 @@ import { renderSite } from './renderSite.tsx'
 
 import { sessionEndpoint, threadEndpoint } from '@demo/pages/sugestoes/account.ts'
 import { apiEndpoint } from '@demo/pages/sugestoes/loadSuggestions.ts'
+import ptBR from '@demo/pages/sugestoes/texts/pt-BR.tsx'
 import Sugestoes from '@demo/pages/sugestoes/index.tsx'
 
 import type { Suggestion } from '@demo/pages/sugestoes/types.ts'
@@ -50,7 +51,7 @@ const serve = ({ signed = true, session, thread: read = () => reply(thread), sen
 
 const sent = (fetcher: ReturnType<typeof serve>) => fetcher.mock.calls.filter(([, init]) => init?.method === 'POST').map(([, init]) => JSON.parse(String(init?.body)))
 
-const renderPage = () => renderSite(<Sugestoes />, { route: '/sugestoes', toasts: true })
+const renderPage = () => renderSite(<Sugestoes />, { route: '/sugestoes', page: 'suggestions', texts: ptBR, toasts: true })
 
 const openPanel = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(await screen.findByRole('link', { name: 'Sticky columns' }))

@@ -9,6 +9,7 @@ import { apiEndpoint } from '@demo/pages/sugestoes/loadSuggestions.ts'
 import { sessionEndpoint } from '@demo/pages/sugestoes/account.ts'
 import { ageOf, columnsOf, totalOf } from '@demo/pages/sugestoes/columns.ts'
 import { defaultFilters } from '@demo/pages/sugestoes/defaultData.ts'
+import ptBR from '@demo/pages/sugestoes/texts/pt-BR.tsx'
 import Sugestoes from '@demo/pages/sugestoes/index.tsx'
 import { suggestUrl } from '@demo/defaultData.ts'
 
@@ -69,7 +70,7 @@ const serve = (items: GithubIssue[] = issues) =>
 
 const asked = (fetcher: { mock: { calls: unknown[][] } }) => fetcher.mock.calls.map(([input]) => String(input)).filter((url) => url !== sessionEndpoint)
 
-const renderPage = () => renderSite(<Sugestoes />, { route: '/sugestoes', toasts: true })
+const renderPage = () => renderSite(<Sugestoes />, { route: '/sugestoes', page: 'suggestions', texts: ptBR, toasts: true })
 
 beforeEach(() => {
   window.sessionStorage.clear()
@@ -123,11 +124,11 @@ describe('Suggestions data', () => {
   })
 
   it('says how long ago an issue was opened', () => {
-    expect(ageOf(ago(0), now)).toBe('hoje')
-    expect(ageOf(ago(1), now)).toBe('há 1 dia')
-    expect(ageOf(ago(12), now)).toBe('há 12 dias')
-    expect(ageOf(ago(70), now)).toBe('há 2 meses')
-    expect(ageOf(ago(800), now)).toBe('há 2 anos')
+    expect(ageOf(ago(0), 'pt-BR', now)).toBe('hoje')
+    expect(ageOf(ago(1), 'pt-BR', now)).toBe('há 1 dia')
+    expect(ageOf(ago(12), 'pt-BR', now)).toBe('há 12 dias')
+    expect(ageOf(ago(70), 'pt-BR', now)).toBe('há 2 meses')
+    expect(ageOf(ago(800), 'pt-BR', now)).toBe('há 2 anos')
   })
 })
 

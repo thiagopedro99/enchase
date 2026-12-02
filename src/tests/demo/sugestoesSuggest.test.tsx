@@ -7,6 +7,7 @@ import { renderSite } from './renderSite.tsx'
 import { draftKey, intentKey } from '@demo/pages/sugestoes/defaultData.ts'
 import { apiEndpoint } from '@demo/pages/sugestoes/loadSuggestions.ts'
 import { sessionEndpoint } from '@demo/pages/sugestoes/account.ts'
+import ptBR from '@demo/pages/sugestoes/texts/pt-BR.tsx'
 import Sugestoes from '@demo/pages/sugestoes/index.tsx'
 import { suggestUrl } from '@demo/defaultData.ts'
 
@@ -42,7 +43,7 @@ const serve = ({ items = board, session = signed, send = () => reply({ suggestio
 
 const sent = (fetcher: ReturnType<typeof serve>) => fetcher.mock.calls.filter(([, init]) => init?.method === 'POST').map(([, init]) => JSON.parse(String(init?.body)))
 
-const renderPage = () => renderSite(<Sugestoes />, { route: '/sugestoes', toasts: true })
+const renderPage = () => renderSite(<Sugestoes />, { route: '/sugestoes', page: 'suggestions', texts: ptBR, toasts: true })
 
 const open = async (user: ReturnType<typeof userEvent.setup>) => {
   await screen.findByText('@visitor')

@@ -6,6 +6,7 @@ import { renderSite } from './renderSite.tsx'
 
 import { loginUrl, logoutEndpoint, sessionEndpoint, voteEndpoint } from '@demo/pages/sugestoes/account.ts'
 import { apiEndpoint } from '@demo/pages/sugestoes/loadSuggestions.ts'
+import ptBR from '@demo/pages/sugestoes/texts/pt-BR.tsx'
 import Sugestoes from '@demo/pages/sugestoes/index.tsx'
 
 import type { Suggestion } from '@demo/pages/sugestoes/types.ts'
@@ -53,7 +54,7 @@ const serve = ({ session = anonymous, vote = () => reply({ voted: true }), logou
 
 const votesSent = (fetcher: ReturnType<typeof serve>) => fetcher.mock.calls.filter(([input]) => /\/vote$/.test(String(input))).map(([input, init]) => `${init?.method} ${String(input)}`)
 
-const renderPage = () => renderSite(<Sugestoes />, { route: '/sugestoes', toasts: true })
+const renderPage = () => renderSite(<Sugestoes />, { route: '/sugestoes', page: 'suggestions', texts: ptBR, toasts: true })
 
 const voteButton = (name: RegExp) => screen.findByRole('button', { name })
 

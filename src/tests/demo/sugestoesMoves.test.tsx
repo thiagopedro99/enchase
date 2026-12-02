@@ -6,6 +6,7 @@ import { renderSite } from './renderSite.tsx'
 
 import { sessionEndpoint, statusEndpoint } from '@demo/pages/sugestoes/account.ts'
 import { apiEndpoint } from '@demo/pages/sugestoes/loadSuggestions.ts'
+import ptBR from '@demo/pages/sugestoes/texts/pt-BR.tsx'
 import Sugestoes from '@demo/pages/sugestoes/index.tsx'
 
 import type { Suggestion } from '@demo/pages/sugestoes/types.ts'
@@ -37,7 +38,7 @@ const serve = ({ canMove = true, signed = true, move = moved }: Options = {}) =>
 
 const sent = (fetcher: ReturnType<typeof serve>) => fetcher.mock.calls.filter(([input]) => String(input) === statusEndpoint(1)).map(([, init]) => ({ method: init?.method, body: JSON.parse(String(init?.body)) }))
 
-const renderPage = () => renderSite(<Sugestoes />, { route: '/sugestoes', toasts: true })
+const renderPage = () => renderSite(<Sugestoes />, { route: '/sugestoes', page: 'suggestions', texts: ptBR, toasts: true })
 
 const column = (name: RegExp) => screen.getByRole('region', { name })
 
