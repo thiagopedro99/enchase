@@ -8,8 +8,6 @@ import type { ComponentType, LazyExoticComponent } from 'react'
 
 type Loader<Value> = () => Promise<{ default: Value }>
 
-const none: Loader<unknown> = () => Promise.resolve({ default: null })
-
 const screen = (page: Loader<ComponentType<PageProps>>, texts: Loader<unknown>) =>
   lazy(async () => {
     const [{ default: Page }, { default: value }] = await Promise.all([page(), texts()])
