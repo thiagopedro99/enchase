@@ -73,6 +73,15 @@ const withTabs = (text: string) => ({ files: { 'dist-lib/types/src/tabs.d.ts': t
 
 const tabs = (members: string, extra = '') => `export type Mode = 'a' | 'b';\nexport interface TabsProps {\n${members}\n}\nexport interface Result {\n    value: string;${extra}\n}\nexport declare const Tabs: (props: TabsProps) => string;\n`
 
+const withLocale = (declarations: string) => ({
+  files: {
+    'dist-lib/types/lib/index.d.ts': `${files['dist-lib/types/lib/index.d.ts']}export type { Locale } from '../src/locale.js';\n`,
+    'dist-lib/types/src/locale.d.ts': declarations
+  }
+})
+
+const locale = (experimental: string, sections = 'export type Sections = {\n    board?: Partial<BoardLabels> | undefined;\n};\n', board = '{\n    move: string;\n}') => `export type BoardLabels = ${board};\n${sections}export type Locale = {\n    locale: string;\n${experimental}};\n`
+
 const members = {
   items: '    items: string[];',
   mode: '    mode?: Mode | undefined;',
@@ -299,6 +308,45 @@ describe('the comparison of two builds of the package', () => {
 
     expect(result.breaks).toEqual([])
     expect(result.added).toEqual(['toy Result.count'])
+  })
+
+  it('reads the experimental member of a stable type by its name and its optionality, and does not follow the types it holds', async () => {
+    const surface = await surfaceOf(withLocale(locale('    experimental?: Sections | undefined;\n')))
+    const lines = new Map(surface.entries.find((entry) => entry.label === 'toy')?.lines)
+
+    expect(lines.get('Locale.experimental')).toBe('experimental?: experimental')
+    expect(lines.get('Locale.locale')).toBe('locale: string')
+    expect([...lines.keys()].filter((key) => /^(Sections|BoardLabels)/.test(key))).toEqual([])
+  })
+
+  it('lets what an experimental member holds change in a minor version without failing a stable entry', async () => {
+    const before = withLocale(locale('    experimental?: Sections | undefined;\n'))
+    const after = withLocale(locale('    experimental?: Groups | undefined;\n', 'export type Groups = {\n    board?: Partial<BoardLabels> | undefined;\n    menu?: Partial<MenuLabels> | undefined;\n};\nexport type MenuLabels = {\n    open: string;\n};\n', '{\n    move: (name: string) => string;\n    count: number;\n}'))
+    const result = await compare(after, before)
+
+    expect(result.breaks).toEqual([])
+    expect(result.widened).toEqual([])
+    expect(result.added).toEqual([])
+    expect(result.experimental).toEqual([])
+  })
+
+  it('lets the experimental member in as an addition, and fails it when it goes away or becomes required', async () => {
+    const without = withLocale(locale(''))
+    const optional = withLocale(locale('    experimental?: Sections | undefined;\n'))
+    const required = withLocale(locale('    experimental: Sections;\n'))
+    const added = await compare(optional, without)
+
+    expect(added.breaks).toEqual([])
+    expect(added.added).toEqual(['toy Locale.experimental'])
+    expect(keys(await compare(without, optional))).toEqual(['removed toy Locale.experimental'])
+    expect(keys(await compare(required, optional))).toEqual(['changed toy Locale.experimental'])
+  })
+
+  it('does not hide a member that is merely named after the experimental entries', async () => {
+    const before = withLocale(locale('    experimentalMode?: Sections | undefined;\n'))
+    const after = withLocale(locale('    experimentalMode?: Sections | undefined;\n', undefined, '{\n    move: number;\n}'))
+
+    expect(keys(await compare(after, before))).toEqual(['changed toy BoardLabels.move'])
   })
 
   it('does not read the names that a function destructures in its parameter as part of the declaration', async () => {

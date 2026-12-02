@@ -12,6 +12,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const windows = process.platform === 'win32'
 const experimentalPrefix = './experimental/'
 const stylePrefix = './styles/'
+const experimentalMember = 'experimental'
 const inputOwner = /(Props|Options|Input|Item|Option)$/
 
 const squash = (text) =>
@@ -163,6 +164,8 @@ export const lowerBound = (range) => {
 
 const nameOf = (node, source) => (node.name ? node.name.getText(source) : undefined)
 
+const isExperimentalMember = (node, source) => ts.isPropertySignature(node) && nameOf(node, source) === experimentalMember
+
 const memberKey = (member, source, seen) => {
   const named = nameOf(member, source)
 
@@ -216,6 +219,8 @@ export const readDeclarations = (packageDir, entries) => {
     const heritageOf = (node) => (node.heritageClauses ?? []).map((clause) => squash(clause.getText(node.getSourceFile()))).join(' ')
 
     const follow = (node) => {
+      if (isExperimentalMember(node, node.getSourceFile())) return
+
       const target = ts.isTypeReferenceNode(node) ? node.typeName : ts.isExpressionWithTypeArguments(node) ? node.expression : ts.isTypeQueryNode(node) ? node.exprName : undefined
 
       if (target) {
@@ -235,7 +240,7 @@ export const readDeclarations = (packageDir, entries) => {
       for (const member of list) {
         if (ts.canHaveModifiers(member) && ts.getModifiers(member)?.some((modifier) => modifier.kind === ts.SyntaxKind.PrivateKeyword)) continue
 
-        put(`${owner}.${memberKey(member, sourceFile, seen)}`, squash(member.getText(sourceFile)))
+        put(`${owner}.${memberKey(member, sourceFile, seen)}`, isExperimentalMember(member, sourceFile) ? `${experimentalMember}${member.questionToken ? '?' : ''}: experimental` : squash(member.getText(sourceFile)))
       }
     }
 
