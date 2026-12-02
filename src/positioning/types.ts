@@ -15,6 +15,11 @@ export type Rect = {
   height: number
 }
 
+export type Frame = {
+  x: number
+  y: number
+}
+
 export type Overflow = Record<Side, number>
 
 export type VirtualElement = {

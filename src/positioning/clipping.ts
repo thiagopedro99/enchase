@@ -1,15 +1,11 @@
+import { isContainingBlock } from './containingBlock.ts'
 import { viewportRect } from './viewport.ts'
 
 import type { Rect, VirtualElement } from './types.ts'
 
 const clippingOverflow = /auto|scroll|hidden|clip|overlay/
 
-const transformedProperties = ['transform', 'translate', 'scale', 'rotate', 'perspective', 'filter', 'backdropFilter'] as const
-
 const isClipping = (style: CSSStyleDeclaration) => clippingOverflow.test(`${style.overflowX} ${style.overflowY}`) && !['inline', 'contents'].includes(style.display)
-
-const isContainingBlock = (style: CSSStyleDeclaration) =>
-  transformedProperties.some((property) => style[property] && style[property] !== 'none') || /transform|translate|scale|rotate|perspective|filter/.test(style.willChange) || /paint|layout|strict|content/.test(style.contain)
 
 const ancestorsOf = (element: Element | null | undefined): Element[] => {
   const parent = element?.parentElement

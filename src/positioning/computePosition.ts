@@ -1,9 +1,10 @@
+import { coordsFor, intersection, overflowOf } from './geometry.ts'
 import { dimensionsOf, isRtl, viewportRect } from './viewport.ts'
-import { coordsFor, overflowOf } from './geometry.ts'
 import { isVertical, resolvePlacement, split } from './placement.ts'
+import { clippingRects, isHidden } from './clipping.ts'
+import { fixedFrameOf } from './containingBlock.ts'
 import { pickPlacement } from './pickPlacement.ts'
 import { arrowPosition } from './arrow.ts'
-import { isHidden } from './clipping.ts'
 
 import type { Overflow, Placement, PositionOptions, PositionResult, Side, VirtualElement } from './types.ts'
 
@@ -16,7 +17,8 @@ export const computePosition = (reference: Element | VirtualElement, floating: H
   const rtl = isRtl(floating)
   const rect = reference.getBoundingClientRect()
   const size = dimensionsOf(floating)
-  const bounds = viewportRect()
+  const bounds = clippingRects(floating).reduce(intersection, viewportRect())
+  const frame = fixedFrameOf(floating)
   const measure = (placement: Placement): Overflow => {
     const { x, y } = coordsFor(placement, rect, size, offset, rtl)
 
@@ -32,8 +34,8 @@ export const computePosition = (reference: Element | VirtualElement, floating: H
   const clipWidth = size.width - overflow.left - overflow.right
   const clipHeight = size.height - overflow.top - overflow.bottom
   const result: PositionResult = {
-    x: position.x,
-    y: position.y,
+    x: position.x - frame.x,
+    y: position.y - frame.y,
     placement,
     availableWidth: axis === 'x' ? clipWidth : Math.min(size.width - overflow[side], clipWidth),
     availableHeight: axis === 'y' ? clipHeight : Math.min(size.height - overflow[side], clipHeight),

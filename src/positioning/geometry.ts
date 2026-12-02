@@ -27,6 +27,13 @@ export const overflowOf = (x: number, y: number, size: Rect, bounds: Rect, paddi
   right: x + size.width - (bounds.x + bounds.width) + padding
 })
 
+export const intersection = (first: Rect, second: Rect): Rect => {
+  const x = Math.max(first.x, second.x)
+  const y = Math.max(first.y, second.y)
+
+  return { x, y, width: Math.max(0, Math.min(first.x + first.width, second.x + second.width) - x), height: Math.max(0, Math.min(first.y + first.height, second.y + second.height) - y) }
+}
+
 export const alignmentSides = (placement: Placement, reference: Rect, size: Rect, rtl: boolean): [Side, Side] => {
   const [side, align] = split(placement)
   const horizontal = isVertical(side)
