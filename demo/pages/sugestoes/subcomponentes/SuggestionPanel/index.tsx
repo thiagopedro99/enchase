@@ -1,7 +1,10 @@
 import { Alert, Avatar, Badge, Button, ButtonLink, Drawer, Link, Textarea } from 'enchase'
 import { useId, useState } from 'react'
 
-import { commentMessages, kindLabels, statuses, votable } from '../../defaultData.ts'
+import { useSugestoesTexts } from '../../useSugestoesTexts.ts'
+import { votable } from '../../defaultData.ts'
+import { commentMessage } from '../../messages.ts'
+import { useSite } from '../../../../site.ts'
 import { checkComment, commentLimits } from '../../comment.ts'
 import { loginUrl, sendComment } from '../../account.ts'
 import VoteButton from '../VoteButton/index.tsx'
@@ -9,6 +12,7 @@ import StatusDot from '../StatusDot/index.tsx'
 import { useVoting } from '../../voting.ts'
 import styles from './styles.module.css'
 import { useThread } from './useThread.ts'
+import { useRememberReturn } from '../../loginReturn.ts'
 import { ageOf } from '../../columns.ts'
 
 import type { SuggestionPanelProps } from './types.ts'
@@ -17,13 +21,15 @@ import type { FormEvent } from 'react'
 
 const SuggestionPanel = ({ id, suggestion, account, onClose, onCommented, onSignedOut }: SuggestionPanelProps) => {
   const { state, append } = useThread(id)
+  const { language } = useSite()
+  const { panel, kinds, card, board } = useSugestoesTexts()
   const { mode, voted, deltas, pending, onVote } = useVoting()
   const [text, setText] = useState('')
   const [failure, setFailure] = useState<CommentFailure | null>(null)
   const [sending, setSending] = useState(false)
+  const remember = useRememberReturn()
   const headingId = useId()
   const thread = state.status === 'ready' ? state.thread : undefined
-  const status = statuses.find(({ value }) => value === suggestion?.status)
   const votes = suggestion ? Math.max(0, suggestion.votes + (deltas[suggestion.id] ?? 0)) : 0
 
   const submit = async (event: FormEvent) => {
@@ -51,18 +57,18 @@ const SuggestionPanel = ({ id, suggestion, account, onClose, onCommented, onSign
   }
 
   return (
-    <Drawer open={id !== null} onClose={onClose} title={thread?.title ?? suggestion?.title ?? 'Sugestão'} side="end" size="lg">
+    <Drawer open={id !== null} onClose={onClose} title={thread?.title ?? suggestion?.title ?? panel.fallbackTitle} side="end" size="lg">
       <div className={styles.panel}>
-        {suggestion && status && (
+        {suggestion && (
           <p className={styles.meta}>
             <span className={styles.status}>
-              <StatusDot status={status.value} />
-              {status.label}
+              <StatusDot status={suggestion.status} />
+              {board.statuses[suggestion.status].label}
             </span>
-            <span>{kindLabels[suggestion.kind]}</span>
+            <span>{kinds[suggestion.kind]}</span>
             {suggestion.version && (
               <Badge variant="success" size="sm">
-                Lançado na {suggestion.version}
+                {card.released(suggestion.version)}
               </Badge>
             )}
           </p>
@@ -70,13 +76,17 @@ const SuggestionPanel = ({ id, suggestion, account, onClose, onCommented, onSign
 
         {state.status === 'loading' && (
           <p className={styles.note} role="status">
-            Carregando a sugestão…
+            {panel.loading}
           </p>
         )}
-        {state.status === 'missing' && <Alert variant="warning" title="Esta sugestão não está no quadro">Ela pode ter sido fechada ou removida.</Alert>}
+        {state.status === 'missing' && (
+          <Alert variant="warning" title={panel.missing.title}>
+            {panel.missing.text}
+          </Alert>
+        )}
         {state.status === 'error' && (
-          <Alert variant="error" title="Não foi possível carregar os comentários">
-            Tente de novo em instantes, ou veja a sugestão no GitHub.
+          <Alert variant="error" title={panel.error.title}>
+            {panel.error.text}
           </Alert>
         )}
 
@@ -89,17 +99,17 @@ const SuggestionPanel = ({ id, suggestion, account, onClose, onCommented, onSign
                 <VoteButton title={suggestion.title} votes={votes} voted={voted.includes(suggestion.id)} signed={mode === 'signed'} pending={pending.includes(suggestion.id)} onVote={() => onVote(suggestion)} />
               )}
               <Link href={thread.url} target="_blank">
-                Ver no GitHub
+                {panel.viewOnGithub}
               </Link>
             </div>
 
             <section className={styles.comments} aria-labelledby={headingId}>
               <h3 id={headingId} className={styles.heading}>
-                Comentários <span className={styles.count}>{thread.total}</span>
+                {panel.comments} <span className={styles.count}>{thread.total}</span>
               </h3>
 
-              {thread.comments.length === 0 && <p className={styles.note}>Ainda não há comentários. Conte como você usaria isso.</p>}
-              {thread.total > thread.comments.length && thread.comments.length > 0 && <p className={styles.note}>Mostrando os {thread.comments.length} mais recentes que estão visíveis.</p>}
+              {thread.comments.length === 0 && <p className={styles.note}>{panel.none}</p>}
+              {thread.total > thread.comments.length && thread.comments.length > 0 && <p className={styles.note}>{panel.shown(thread.comments.length)}</p>}
 
               {thread.comments.length > 0 && (
                 <ol className={styles.list}>
@@ -109,9 +119,9 @@ const SuggestionPanel = ({ id, suggestion, account, onClose, onCommented, onSign
                       <div className={styles.body}>
                         <p className={styles.byline}>
                           <strong className={styles.author}>@{author}</strong>
-                          {maintainer && <Badge size="sm">Mantenedor</Badge>}
+                          {maintainer && <Badge size="sm">{panel.maintainer}</Badge>}
                           <time dateTime={createdAt} className={styles.time}>
-                            {ageOf(createdAt)}
+                            {ageOf(createdAt, language)}
                           </time>
                         </p>
                         <p className={styles.text}>{body}</p>
@@ -121,18 +131,18 @@ const SuggestionPanel = ({ id, suggestion, account, onClose, onCommented, onSign
                 </ol>
               )}
 
-              {thread.locked && <p className={styles.note}>{commentMessages.locked}</p>}
+              {thread.locked && <p className={styles.note}>{panel.failures.locked}</p>}
 
               {!thread.locked && account.status === 'signed' && (
                 <form className={styles.form} noValidate onSubmit={submit}>
                   {failure && (
-                    <Alert variant="error" title="O comentário não foi enviado">
-                      {commentMessages[failure]}
+                    <Alert variant="error" title={panel.notSent}>
+                      {commentMessage(panel, failure)}
                     </Alert>
                   )}
-                  <Textarea name="comment" label="Seu comentário" fullWidth rows={3} maxLength={commentLimits.max} value={text} onChange={({ target }) => setText(target.value)} helperText="Vira um comentário público na issue do GitHub, com o seu usuário." />
-                  <Button type="submit" className={styles.send} loading={sending} loadingText="Enviando…">
-                    Comentar
+                  <Textarea name="comment" label={panel.label} fullWidth rows={3} maxLength={commentLimits.max} value={text} onChange={({ target }) => setText(target.value)} helperText={panel.help} />
+                  <Button type="submit" className={styles.send} loading={sending} loadingText={panel.sending}>
+                    {panel.send}
                   </Button>
                 </form>
               )}
@@ -140,13 +150,13 @@ const SuggestionPanel = ({ id, suggestion, account, onClose, onCommented, onSign
               {!thread.locked && account.status !== 'signed' && (
                 <div className={styles.form}>
                   {failure === 'signedOut' && (
-                    <Alert variant="error" title="O comentário não foi enviado">
-                      {commentMessages.signedOut}
+                    <Alert variant="error" title={panel.notSent}>
+                      {panel.failures.signedOut}
                     </Alert>
                   )}
-                  <p className={styles.note}>Entre com o GitHub para comentar sem sair do site.</p>
-                  <ButtonLink href={loginUrl} native variant="outline" size="sm" className={styles.send}>
-                    Entrar com GitHub
+                  <p className={styles.note}>{panel.signInHint}</p>
+                  <ButtonLink href={loginUrl} native variant="outline" size="sm" className={styles.send} onClick={remember}>
+                    {panel.signIn}
                   </ButtonLink>
                 </div>
               )}

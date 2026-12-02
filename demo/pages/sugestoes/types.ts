@@ -23,14 +23,22 @@ export interface Suggestion {
   reason?: string
 }
 
-export interface StatusInfo {
-  value: Status
+export interface StatusText {
   label: string
   text: string
 }
 
-export interface Column extends StatusInfo {
+export interface Column {
+  value: Status
   items: Suggestion[]
+}
+
+export type StepId = 'send' | 'vote' | 'comment' | 'follow'
+
+export interface StepText {
+  title: string
+  text: string
+  hidden?: string
 }
 
 export interface Filters {

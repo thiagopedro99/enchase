@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react'
 import { useToast } from 'enchase'
 
-import { moveMessages } from './defaultData.ts'
+import { moveFailureMessage } from './messages.ts'
+import { useSugestoesTexts } from './useSugestoesTexts.ts'
 import { sendMove } from './account.ts'
 
 import type { MoveRequest, Status, Suggestion } from './types.ts'
@@ -18,6 +19,7 @@ export const useMoves = ({ onMoved, onSignedOut }: Options) => {
   const [placed, setPlaced] = useState<Record<number, Status>>({})
   const [asking, setAsking] = useState<MoveRequest | null>(null)
   const toast = useToast()
+  const { move: moveTexts } = useSugestoesTexts()
 
   const settle = useCallback((id: number) => setPlaced((current) => Object.fromEntries(Object.entries(current).filter(([key]) => Number(key) !== id))), [])
 
@@ -28,13 +30,13 @@ export const useMoves = ({ onMoved, onSignedOut }: Options) => {
       const result = await sendMove(id, move)
 
       if (result.status === 'ok') onMoved(result.suggestion)
-      else toast.error(result.status === 'invalid' ? moveMessages.failed : moveMessages[result.status])
+      else toast.error(moveFailureMessage(moveTexts, result.status === 'invalid' ? 'failed' : result.status))
 
       if (result.status === 'signedOut') onSignedOut()
 
       settle(id)
     },
-    [onMoved, onSignedOut, settle, toast]
+    [onMoved, onSignedOut, settle, toast, moveTexts]
   )
 
   const request = useCallback(

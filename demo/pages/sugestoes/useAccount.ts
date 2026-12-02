@@ -3,7 +3,7 @@ import { useToast } from 'enchase'
 
 import { loadAccount, sendLogout, sendVote } from './account.ts'
 import { patchVotes } from './loadSuggestions.ts'
-import { voteMessages } from './defaultData.ts'
+import { useSugestoesTexts } from './useSugestoesTexts.ts'
 
 import type { AccountState, LoginReason, LoginRequest, Voting } from './types.ts'
 
@@ -16,6 +16,7 @@ export const useAccount = (onOpen: (id: number) => void) => {
   const [asking, setAsking] = useState<LoginRequest | null>(null)
   const busy = useRef(new Set<number>())
   const toast = useToast()
+  const { voteFailures } = useSugestoesTexts()
 
   useEffect(() => {
     const controller = new AbortController()
@@ -52,11 +53,11 @@ export const useAccount = (onOpen: (id: number) => void) => {
       }
 
       mark(id, !voted)
-      toast.error(voteMessages[result])
+      toast.error(voteFailures[result])
 
       if (result === 'signedOut') setAccount({ status: 'anonymous' })
     },
-    [mark, toast]
+    [mark, toast, voteFailures]
   )
 
   const voted = account.status === 'signed' ? account.voted : undefined
@@ -75,8 +76,8 @@ export const useAccount = (onOpen: (id: number) => void) => {
 
   const leave = useCallback(async () => {
     if (await sendLogout()) setAccount({ status: 'anonymous' })
-    else toast.error(voteMessages.logout)
-  }, [toast])
+    else toast.error(voteFailures.logout)
+  }, [toast, voteFailures])
 
   const dismiss = useCallback(() => setAsking(null), [])
 

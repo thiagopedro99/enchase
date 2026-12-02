@@ -35,5 +35,5 @@ export const screens: Record<PageName, Record<Language, LazyExoticComponent<Comp
   theme: { 'pt-BR': screen(theme, () => import('./pages/tema/texts/pt-BR.tsx')), en: screen(theme, () => import('./pages/tema/texts/en.tsx')) },
   forms: { 'pt-BR': screen(forms, () => import('./pages/formularios/texts/pt-BR.tsx')), en: screen(forms, () => import('./pages/formularios/texts/en.tsx')) },
   news: { 'pt-BR': screen(news, () => import('./pages/novidades/texts/pt-BR.tsx')), en: screen(news, () => import('./pages/novidades/texts/en.tsx')) },
-  suggestions: { 'pt-BR': screen(suggestions, none), en: screen(suggestions, none) }
+  suggestions: { 'pt-BR': screen(suggestions, () => import('./pages/sugestoes/texts/pt-BR.tsx')), en: screen(suggestions, () => import('./pages/sugestoes/texts/en.tsx')) }
 }

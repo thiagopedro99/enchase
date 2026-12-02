@@ -1,8 +1,11 @@
 import { Alert, Button, ButtonLink, Input, Link, Modal, RadioGroup, Textarea } from 'enchase'
 import { useId, useMemo, useRef, useState } from 'react'
 
-import { draftKinds, draftLabels, draftMessage, sendMessages } from '../../defaultData.ts'
+import { useSugestoesTexts } from '../../useSugestoesTexts.ts'
+import { draftMessage, sendMessage } from '../../messages.ts'
+import { useRememberReturn } from '../../loginReturn.ts'
 import { rememberIntent } from '../../intent.ts'
+import { kinds } from '../../defaultData.ts'
 import { checkDraft, dailySuggestions, draftLimits } from '../../draft.ts'
 import { loginUrl, sendSuggestion } from '../../account.ts'
 import { similarTo } from './similar.ts'
@@ -19,6 +22,8 @@ const order: DraftField[] = ['title', 'need', 'proposal']
 const problemsOf = (found: Record<string, string>): DraftProblems => Object.fromEntries(order.flatMap((field) => (found[field] ? [[field, found[field] as DraftProblem]] : [])))
 
 const SuggestDialog = ({ isOpen, items, onClose, onSent, onSignedOut }: SuggestDialogProps) => {
+  const { suggest: texts, kinds: kindTexts, card } = useSugestoesTexts()
+  const remember = useRememberReturn()
   const { draft, change, clear } = useDraft()
   const [problems, setProblems] = useState<DraftProblems>({})
   const [failure, setFailure] = useState<SendFailure | null>(null)
@@ -26,9 +31,15 @@ const SuggestDialog = ({ isOpen, items, onClose, onSent, onSignedOut }: SuggestD
   const form = useRef<HTMLFormElement>(null)
   const formId = useId()
   const similar = useMemo(() => similarTo(draft.title, items), [draft.title, items])
-  const labels = draftLabels[draft.kind]
+  const labels = texts.fields[draft.kind]
+  const kindOptions = kinds.map((value) => ({ value, label: kindTexts[value] }))
 
-  const errorOf = (field: DraftField) => (problems[field] ? draftMessage(field, problems[field]) : undefined)
+  const signIn = () => {
+    rememberIntent()
+    remember()
+  }
+
+  const errorOf = (field: DraftField) => (problems[field] ? draftMessage(texts, field, problems[field]) : undefined)
 
   const edit = (field: DraftField, value: string) => {
     change({ [field]: value })
@@ -70,38 +81,38 @@ const SuggestDialog = ({ isOpen, items, onClose, onSent, onSignedOut }: SuggestD
     <Modal
       open={isOpen}
       onClose={onClose}
-      title="Sugerir"
+      title={texts.title}
       size="md"
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Cancelar
+            {texts.cancel}
           </Button>
-          <Button type="submit" form={formId} loading={sending} loadingText="Enviando…">
-            Enviar sugestão
+          <Button type="submit" form={formId} loading={sending} loadingText={texts.sending}>
+            {texts.send}
           </Button>
         </>
       }
     >
       <form ref={form} id={formId} className={styles.form} noValidate onSubmit={submit}>
         {failure && (
-          <Alert variant="error" title="A sugestão não foi enviada">
-            <p className={styles.note}>{sendMessages[failure]}</p>
+          <Alert variant="error" title={texts.notSent}>
+            <p className={styles.note}>{sendMessage(texts, failure)}</p>
             {failure === 'signedOut' && (
-              <ButtonLink href={loginUrl} native variant="outline" size="sm" onClick={rememberIntent}>
-                Entrar com GitHub
+              <ButtonLink href={loginUrl} native variant="outline" size="sm" onClick={signIn}>
+                {texts.signIn}
               </ButtonLink>
             )}
           </Alert>
         )}
 
-        <RadioGroup label="Tipo" name="kind" orientation="horizontal" options={draftKinds} value={draft.kind} onValueChange={(kind) => change({ kind: kind as Kind })} />
+        <RadioGroup label={texts.kind} name="kind" orientation="horizontal" options={kindOptions} value={draft.kind} onValueChange={(kind) => change({ kind: kind as Kind })} />
 
-        <Input name="title" label="Título" required fullWidth data-autofocus maxLength={draftLimits.title.max} value={draft.title} onChange={({ target }) => edit('title', target.value)} helperText="Uma frase curta, como “Colunas fixas na tabela”." {...(errorOf('title') ? { error: errorOf('title') } : {})} />
+        <Input name="title" label={texts.titleLabel} required fullWidth data-autofocus maxLength={draftLimits.title.max} value={draft.title} onChange={({ target }) => edit('title', target.value)} helperText={texts.titleHelp} {...(errorOf('title') ? { error: errorOf('title') } : {})} />
 
         {similar.length > 0 && (
           <div className={styles.similar}>
-            <p className={styles.similarTitle}>Já existe algo parecido? Um voto conta mais do que uma sugestão repetida.</p>
+            <p className={styles.similarTitle}>{texts.similar}</p>
             <ul className={styles.similarList}>
               {similar.map(({ id, title, url, votes }) => (
                 <li key={id}>
@@ -109,7 +120,7 @@ const SuggestDialog = ({ isOpen, items, onClose, onSent, onSignedOut }: SuggestD
                     {title}
                   </Link>{' '}
                   <span className={styles.similarVotes}>
-                    {votes} {votes === 1 ? 'voto' : 'votos'}
+                    {card.votes(votes)}
                   </span>
                 </li>
               ))}
@@ -119,9 +130,9 @@ const SuggestDialog = ({ isOpen, items, onClose, onSent, onSignedOut }: SuggestD
 
         <Textarea name="need" label={labels.need} required fullWidth rows={4} maxLength={draftLimits.need.max} value={draft.need} onChange={({ target }) => edit('need', target.value)} {...(errorOf('need') ? { error: errorOf('need') } : {})} />
 
-        <Textarea name="proposal" label={`${labels.proposal} (opcional)`} fullWidth rows={3} maxLength={draftLimits.proposal.max} value={draft.proposal} onChange={({ target }) => edit('proposal', target.value)} {...(errorOf('proposal') ? { error: errorOf('proposal') } : {})} />
+        <Textarea name="proposal" label={texts.optional(labels.proposal)} fullWidth rows={3} maxLength={draftLimits.proposal.max} value={draft.proposal} onChange={({ target }) => edit('proposal', target.value)} {...(errorOf('proposal') ? { error: errorOf('proposal') } : {})} />
 
-        <p className={styles.note}>A sugestão vira uma issue pública no GitHub, com o seu usuário. Cada pessoa pode enviar até {dailySuggestions} por dia.</p>
+        <p className={styles.note}>{texts.note(dailySuggestions)}</p>
       </form>
     </Modal>
   )

@@ -34,7 +34,7 @@ export const paths: Record<Language, Record<PageName, string>> = {
 
 export const untranslated: Record<Language, PageName[]> = {
   'pt-BR': [],
-  en: ['suggestions']
+  en: []
 }
 
 const pageNames = Object.keys(paths[defaultLanguage]) as PageName[]

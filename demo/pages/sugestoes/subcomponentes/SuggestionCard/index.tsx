@@ -2,8 +2,10 @@ import { Badge, Link, Tag, VisuallyHidden } from 'enchase'
 import { useId } from 'react'
 
 import { CommentIcon, ThumbsUpIcon } from '../../../../components/icons.tsx'
-import { issueParameter, kindLabels, votable } from '../../defaultData.ts'
+import { useSugestoesTexts } from '../../useSugestoesTexts.ts'
+import { issueParameter, votable } from '../../defaultData.ts'
 import VoteButton from '../VoteButton/index.tsx'
+import { useSite } from '../../../../site.ts'
 import { useVoting } from '../../voting.ts'
 import styles from './styles.module.css'
 import { ageOf } from '../../columns.ts'
@@ -11,15 +13,13 @@ import { ageOf } from '../../columns.ts'
 import type { SuggestionCardProps } from './types.ts'
 import type { MouseEvent } from 'react'
 
-const count = (value: number, one: string, many: string) => `${value} ${value === 1 ? one : many}`
-
-const details = (votes: number, comments: number, id: number) => `${count(votes, 'voto', 'votos')}, ${count(comments, 'comentário', 'comentários')}, issue ${id}`
-
 const plain = ({ button, metaKey, ctrlKey, shiftKey, altKey }: MouseEvent) => button === 0 && !metaKey && !ctrlKey && !shiftKey && !altKey
 
 const SuggestionCard = ({ suggestion }: SuggestionCardProps) => {
   const { id, url, title, text, kind, area, comments, status, createdAt, version, reason } = suggestion
   const { mode, voted, deltas, pending, onVote, onOpen } = useVoting()
+  const { language } = useSite()
+  const { kinds, card } = useSugestoesTexts()
   const titleId = useId()
   const detailsId = useId()
   const votes = Math.max(0, suggestion.votes + (deltas[id] ?? 0))
@@ -29,9 +29,9 @@ const SuggestionCard = ({ suggestion }: SuggestionCardProps) => {
     <div className={styles.card}>
       <span className={styles.meta}>
         <span className={styles.kind} data-kind={kind}>
-          {kindLabels[kind]}
+          {kinds[kind]}
         </span>
-        <span className={styles.age}>{ageOf(createdAt)}</span>
+        <span className={styles.age}>{ageOf(createdAt, language)}</span>
       </span>
       {onOpen ? (
         <a href={`?${issueParameter}=${id}`} className={styles.title} aria-labelledby={titleId} aria-describedby={detailsId} onClick={(event) => plain(event) && (event.preventDefault(), onOpen(id))}>
@@ -45,7 +45,7 @@ const SuggestionCard = ({ suggestion }: SuggestionCardProps) => {
       {text && <span className={styles.text}>{text}</span>}
       {reason && (
         <span className={styles.reason}>
-          <span className={styles.reasonLabel}>Motivo</span>
+          <span className={styles.reasonLabel}>{card.reason}</span>
           {reason}
         </span>
       )}
@@ -54,7 +54,7 @@ const SuggestionCard = ({ suggestion }: SuggestionCardProps) => {
           {area && <Tag size="sm">{area}</Tag>}
           {version && (
             <Badge variant="success" size="sm">
-              Lançado na {version}
+              {card.released(version)}
             </Badge>
           )}
         </span>
@@ -69,7 +69,7 @@ const SuggestionCard = ({ suggestion }: SuggestionCardProps) => {
           </span>
         )}
         {onOpen ? (
-          <button type="button" className={styles.open} aria-label={`Ver ${count(comments, 'comentário', 'comentários')} de ${title}`} onClick={() => onOpen(id)}>
+          <button type="button" className={styles.open} aria-label={card.viewComments(card.comments(comments), title)} onClick={() => onOpen(id)}>
             <CommentIcon size={14} />
             {comments}
           </button>
@@ -83,7 +83,7 @@ const SuggestionCard = ({ suggestion }: SuggestionCardProps) => {
           #{id}
         </span>
       </span>
-      <VisuallyHidden id={detailsId}>{details(votes, comments, id)}</VisuallyHidden>
+      <VisuallyHidden id={detailsId}>{card.details(card.votes(votes), card.comments(comments), id)}</VisuallyHidden>
     </div>
   )
 }
