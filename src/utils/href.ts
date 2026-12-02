@@ -16,13 +16,13 @@ const hasHash = (href: string) => href.includes('#') && href.slice(href.indexOf(
 
 export const isSamePageHash = (href: string, currentHref: string | undefined) => currentHref !== undefined && isInternalHref(href) && hasHash(href) && pathOf(href) === pathOf(currentHref)
 
-export const isCurrentHref = (href: string, currentHref: string | undefined) => {
+export const isCurrentHref = (href: string, currentHref: string | undefined, exact?: boolean | undefined) => {
   if (currentHref === undefined || !isInternalHref(href)) return false
 
   const target = pathOf(href)
   const location = pathOf(currentHref)
 
-  return target === '/' ? location === '/' : location === target || location.startsWith(`${target}/`)
+  return target === '/' || exact === true ? location === target : location === target || location.startsWith(`${target}/`)
 }
 
 export const shouldNavigate = (href: string, event: ClickLike, { target, download, native }: LinkAttributes, currentHref?: string) => {

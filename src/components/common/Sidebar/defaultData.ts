@@ -14,5 +14,5 @@ export const currentOf = (item: SidebarItem, activeSectionId: string | undefined
   if (!item.href || item.native) return undefined
   if (isSectionHref(item.href) || isSamePageHash(item.href, currentHref)) return item.id === activeSectionId ? 'location' : undefined
 
-  return isCurrentHref(item.href, currentHref) ? 'page' : undefined
+  return isCurrentHref(item.href, currentHref, item.exact) ? 'page' : undefined
 }

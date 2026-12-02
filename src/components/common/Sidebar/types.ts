@@ -7,6 +7,7 @@ export type SidebarItem = {
   icon?: ReactNode | undefined
   href?: string | undefined
   native?: boolean | undefined
+  exact?: boolean | undefined
   badge?: string | undefined
   onClick?: (() => void) | undefined
 }
