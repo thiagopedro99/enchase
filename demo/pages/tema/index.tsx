@@ -10,6 +10,7 @@ import Contrast from './subcomponentes/Contrast/index.tsx'
 import Output from './subcomponentes/Output/index.tsx'
 import { themeOf } from '../landing/defaultData.ts'
 import { replaceSearch } from '../../router.ts'
+import { useTemaTexts } from './useTemaTexts.ts'
 import { useDensity } from '../../density.ts'
 import { searchOf } from './defaultData.ts'
 import styles from './styles.module.css'
@@ -18,6 +19,7 @@ import type { TemaProps } from './types.ts'
 
 const Tema = ({ look, onLookChange }: TemaProps) => {
   const theme = useMemo(() => createTheme(themeOf(look)), [look])
+  const { title, header, preview } = useTemaTexts()
 
   useDensity(look.compact)
 
@@ -26,14 +28,9 @@ const Tema = ({ look, onLookChange }: TemaProps) => {
   }, [look])
 
   return (
-    <SitePage title="Construtor de tema">
+    <SitePage title={title}>
       <section aria-labelledby="tema-title">
-        <PageHeader
-          id="tema-title"
-          eyebrow="Tema"
-          title="Monte o tema do seu app"
-          lead="Escolha o estilo, a cor da marca, os cantos, a fonte e a densidade. A página inteira muda na hora, o contraste é conferido a cada troca e o código sai pronto para colar."
-        />
+        <PageHeader id="tema-title" eyebrow={header.eyebrow} title={header.title} lead={header.lead} />
 
         <Container maxWidth="xl" className={styles.body}>
           <div className={styles.grid}>
@@ -42,7 +39,7 @@ const Tema = ({ look, onLookChange }: TemaProps) => {
             <div className={styles.results}>
               <section className={styles.block} aria-labelledby="tema-previa">
                 <h2 id="tema-previa" className={styles.heading}>
-                  Prévia
+                  {preview}
                 </h2>
                 <Showcase />
               </section>

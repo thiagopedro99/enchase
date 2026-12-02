@@ -6,14 +6,16 @@ export interface TemaProps {
   onLookChange: (look: Look) => void
 }
 
+export type PairId = 'text' | 'secondary' | 'link' | 'primary' | 'secondaryColor' | 'error' | 'border'
+
 export interface FeaturedPair {
-  title: string
+  id: PairId
   minimum: number
   pick: (colors: ColorTokens) => [string, string]
 }
 
 export interface ContrastRow {
-  title: string
+  id: PairId
   foreground: string
   background: string
   ratio: number

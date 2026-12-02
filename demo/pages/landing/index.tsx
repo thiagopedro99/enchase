@@ -12,6 +12,7 @@ import Steps from './subcomponentes/Steps/index.tsx'
 import Hero from './subcomponentes/Hero/index.tsx'
 import Faq from './subcomponentes/Faq/index.tsx'
 import Cta from './subcomponentes/Cta/index.tsx'
+import { useLandingTexts } from './useTexts.ts'
 import { useDensity } from '../../density.ts'
 import { revealFrom } from './reveal.ts'
 import styles from './styles.module.css'
@@ -21,14 +22,15 @@ import type { LandingProps, LookChange } from './types.ts'
 const Landing = ({ look, onLookChange }: LandingProps) => {
   const activeSectionId = useScrollSpy(sectionIds)
   const { texts, paths, translated } = useSite()
-  const navigationSections = useMemo(() => navigationSectionsOf(pageLinksOf(texts, paths)), [texts, paths])
+  const { title, navigation } = useLandingTexts()
+  const navigationSections = useMemo(() => navigationSectionsOf(pageLinksOf(texts, paths), navigation), [texts, paths, navigation])
   const footerProps = useMemo(() => footerPropsOf(texts, paths), [texts, paths])
 
   const paint: LookChange = (next, origin) => revealFrom(origin, () => onLookChange(next))
 
   useEffect(() => {
-    document.title = 'Enchase · Componentes React acessíveis'
-  }, [])
+    document.title = title
+  }, [title])
 
   useDensity(look.compact)
 

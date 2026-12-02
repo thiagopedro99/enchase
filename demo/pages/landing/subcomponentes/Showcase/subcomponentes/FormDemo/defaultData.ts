@@ -1,10 +1,4 @@
-import type { SelectOption } from 'enchase'
-
-export const plans: SelectOption[] = [
-  { value: 'solo', label: 'Individual' },
-  { value: 'team', label: 'Equipe' },
-  { value: 'company', label: 'Empresa' }
-]
+export const planIds = ['solo', 'team', 'company'] as const
 
 export const defaultPlan = 'team'
 

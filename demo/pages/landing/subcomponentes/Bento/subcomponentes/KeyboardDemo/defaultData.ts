@@ -12,10 +12,6 @@ export const defaultFramework = 'next'
 
 export const defaultDate = '2026-12-01'
 
-export const actions = [
-  { id: 'duplicate', label: 'Duplicar' },
-  { id: 'share', label: 'Compartilhar' },
-  { id: 'archive', label: 'Arquivar' }
-]
+export const actionIds = ['duplicate', 'share', 'archive'] as const
 
 export const keys = ['Tab', '↑ ↓', 'Home', 'End', 'Enter', 'Esc']

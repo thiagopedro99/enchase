@@ -30,9 +30,9 @@ const news = () => import('./pages/novidades/index.tsx')
 const suggestions = () => import('./pages/sugestoes/index.tsx')
 
 export const screens: Record<PageName, Record<Language, LazyExoticComponent<ComponentType<PageProps>>>> = {
-  home: { 'pt-BR': screen(landing, none), en: screen(landing, none) },
+  home: { 'pt-BR': screen(landing, () => import('./pages/landing/texts/pt-BR.tsx')), en: screen(landing, () => import('./pages/landing/texts/en.tsx')) },
   examples: { 'pt-BR': screen(examples, () => import('./pages/exemplos/texts/pt-BR.tsx')), en: screen(examples, () => import('./pages/exemplos/texts/en.tsx')) },
-  theme: { 'pt-BR': screen(theme, none), en: screen(theme, none) },
+  theme: { 'pt-BR': screen(theme, () => import('./pages/tema/texts/pt-BR.tsx')), en: screen(theme, () => import('./pages/tema/texts/en.tsx')) },
   forms: { 'pt-BR': screen(forms, () => import('./pages/formularios/texts/pt-BR.tsx')), en: screen(forms, () => import('./pages/formularios/texts/en.tsx')) },
   news: { 'pt-BR': screen(news, none), en: screen(news, none) },
   suggestions: { 'pt-BR': screen(suggestions, none), en: screen(suggestions, none) }

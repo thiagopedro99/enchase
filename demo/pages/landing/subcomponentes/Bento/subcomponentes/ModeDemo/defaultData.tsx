@@ -1,27 +1,11 @@
 import { MoonIcon, SunIcon } from 'enchase/icons'
 
-import type { SegmentedControlItem } from 'enchase'
+import type { ReactNode } from 'react'
 
-export const modes: SegmentedControlItem[] = [
-  {
-    value: 'light',
-    label: (
-      <>
-        <SunIcon size={16} />
-        Claro
-      </>
-    )
-  },
-  {
-    value: 'dark',
-    label: (
-      <>
-        <MoonIcon size={16} />
-        Escuro
-      </>
-    )
-  },
-  { value: 'system', label: 'Sistema' }
+export const modes: { value: 'light' | 'dark' | 'system'; icon?: ReactNode }[] = [
+  { value: 'light', icon: <SunIcon size={16} /> },
+  { value: 'dark', icon: <MoonIcon size={16} /> },
+  { value: 'system' }
 ]
 
 export const roles = ['primary', 'primary-container', 'secondary-container', 'surface-container-high', 'inverse-surface']

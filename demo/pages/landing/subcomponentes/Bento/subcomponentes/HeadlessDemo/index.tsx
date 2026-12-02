@@ -1,12 +1,17 @@
 import CodeBlock from '../../../../../../components/CodeBlock/index.tsx'
-import { ejectCode, hookCode } from './defaultData.ts'
+import { useLandingTexts } from '../../../../useTexts.ts'
+import { ejectCode, hookCodeOf } from './defaultData.ts'
 import styles from './styles.module.css'
 
-const HeadlessDemo = () => (
-  <div className={styles.demo}>
-    <CodeBlock label="O seu markup, o nosso comportamento" language="tsx" code={hookCode} />
-    <CodeBlock label="Ou leve o código" language="bash" code={ejectCode} />
-  </div>
-)
+const HeadlessDemo = () => {
+  const { headless } = useLandingTexts().bento
+
+  return (
+    <div className={styles.demo}>
+      <CodeBlock label={headless.markup} language="tsx" code={hookCodeOf(headless.tab.id, headless.tab.label)} />
+      <CodeBlock label={headless.take} language="bash" code={ejectCode} />
+    </div>
+  )
+}
 
 export default HeadlessDemo

@@ -8,8 +8,8 @@ export const projects: Project[] = [
   { id: 'delta', name: 'Delta', status: 'review', progress: 55, owner: 'Davi Moura' }
 ]
 
-export const statuses: Record<Project['status'], { label: string; variant: NonNullable<BadgeProps['variant']> }> = {
-  live: { label: 'No ar', variant: 'success' },
-  review: { label: 'Em revisão', variant: 'info' },
-  late: { label: 'Atrasado', variant: 'warning' }
+export const variants: Record<Project['status'], NonNullable<BadgeProps['variant']>> = {
+  live: 'success',
+  review: 'info',
+  late: 'warning'
 }

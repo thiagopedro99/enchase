@@ -1,10 +1,4 @@
-import type { SelectOption } from 'enchase'
-
-export const regions: SelectOption[] = [
-  { value: 'gru', label: 'São Paulo' },
-  { value: 'iad', label: 'Virgínia' },
-  { value: 'fra', label: 'Frankfurt' }
-]
+export const regionIds = ['gru', 'iad', 'fra'] as const
 
 export const defaultRegion = 'gru'
 

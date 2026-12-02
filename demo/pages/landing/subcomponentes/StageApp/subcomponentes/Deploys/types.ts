@@ -1,7 +1,6 @@
 export interface Deploy {
-  id: string
+  id: 'd1' | 'd2' | 'd3' | 'd4'
   name: string
-  branch: string
   status: 'live' | 'building' | 'failed'
   author: string
 }

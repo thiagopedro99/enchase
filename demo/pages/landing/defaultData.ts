@@ -6,7 +6,7 @@ import { shadcn } from 'enchase/styles/shadcn'
 import { repositoryUrl } from '../../defaultData.ts'
 
 import type { ThemeInput, ThemeStyle } from 'enchase/theme'
-import type { Look, LookFont, LookStyle } from './types.ts'
+import type { BrandId, Look, LookFont, LookShape, LookStyle } from './types.ts'
 import type { SidebarItem, SidebarSection } from 'enchase'
 
 export const version = '0.34'
@@ -19,13 +19,26 @@ export const sectionIds = ['recursos', 'playground', 'codigo', 'faq']
 
 export const defaultBrand = 'default'
 
-export const brands = [
-  { value: defaultBrand, label: 'A do estilo' },
-  { value: '#0F766E', label: 'Verde' },
-  { value: '#BE123C', label: 'Carmim' },
-  { value: '#B45309', label: 'Âmbar' },
-  { value: '#7C3AED', label: 'Violeta' }
+export const brands: { value: string; id: BrandId }[] = [
+  { value: defaultBrand, id: 'style' },
+  { value: '#0F766E', id: 'green' },
+  { value: '#BE123C', id: 'crimson' },
+  { value: '#B45309', id: 'amber' },
+  { value: '#7C3AED', id: 'violet' }
 ]
+
+export const shapes: LookShape[] = ['auto', 'pill', 'soft', 'square']
+
+export const buttonStyleOf = (className: string) => `.${className} {
+  border-radius: var(--enchase-radius-sm);
+  background: var(--enchase-color-inverse-surface);
+  color: var(--enchase-color-inverse-on-surface);
+}`
+
+export const buttonUseOf = (component: string, className: string) => `import { Button } from 'enchase'
+import styles from './styles.module.css'
+
+<Button className={styles.${className}}>${component}</Button>`
 
 export const defaultLook: Look = {
   style: 'shadcn',
@@ -56,9 +69,9 @@ export const themeOf = ({ style, brand: color, shape, font }: Look): ThemeInput 
   ...(fontFamilies[font] ? { fonts: { primary: fontFamilies[font] } } : {})
 })
 
-export const navigationSectionsOf = (pageLinks: SidebarItem[]): SidebarSection[] => [
+export const navigationSectionsOf = (pageLinks: SidebarItem[], labels: { features: string; live: string }): SidebarSection[] => [
   {
     id: 'landing',
-    items: [{ id: 'recursos', label: 'Recursos', href: '#recursos' }, { id: 'playground', label: 'Ao vivo', href: '#playground' }, ...pageLinks]
+    items: [{ id: 'recursos', label: labels.features, href: '#recursos' }, { id: 'playground', label: labels.live, href: '#playground' }, ...pageLinks]
   }
 ]

@@ -2,18 +2,20 @@ import { Button, Tag, Tooltip } from 'enchase'
 import { useState } from 'react'
 
 import { PauseIcon, PlayIcon } from '../../icons.tsx'
+import { useLandingTexts } from '../../useTexts.ts'
 import styles from './styles.module.css'
 import { rows } from './defaultData.ts'
 
 const Marquee = () => {
   const [paused, setPaused] = useState(false)
-  const label = paused ? 'Retomar a animação' : 'Pausar a animação'
+  const { marquee } = useLandingTexts()
+  const label = paused ? marquee.resume : marquee.pause
 
   return (
     <section className={styles.marquee} aria-labelledby="marquee-title" data-paused={paused ? '' : undefined}>
       <div className={styles.heading}>
         <h2 id="marquee-title" className={styles.title}>
-          48 componentes, um import
+          {marquee.title}
         </h2>
         <span className={styles.toggle}>
           <Tooltip text={label} describe={false}>

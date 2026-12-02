@@ -5,23 +5,24 @@ import { useMemo } from 'react'
 import { snippetOf } from '../../../landing/subcomponentes/Playground/defaultData.ts'
 import CodeBlock from '../../../../components/CodeBlock/index.tsx'
 import { searchOf, themeFileName } from '../../defaultData.ts'
+import { useTemaTexts } from '../../useTemaTexts.ts'
 import { useSite } from '../../../../site.ts'
 import styles from './styles.module.css'
 
 import type { OutputProps } from './types.ts'
 
-const size = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
-
 const Output = ({ look, theme }: OutputProps) => {
   const toast = useToast()
-  const { paths } = useSite()
+  const { language, paths, texts } = useSite()
+  const { output } = useTemaTexts()
   const css = useMemo(() => themeCss(theme), [theme])
+  const size = useMemo(() => new Intl.NumberFormat(language, { maximumFractionDigits: 0 }), [language])
   const link = `${window.location.origin}${paths.theme}${searchOf(look)}`
 
   const copy = (text: string, done: string) => {
     navigator.clipboard.writeText(text).then(
       () => toast.success(done, 3000),
-      () => toast.error('Não foi possível copiar. Selecione o texto e copie.', 5000)
+      () => toast.error(texts.copy.failed, 5000)
     )
   }
 
@@ -38,37 +39,35 @@ const Output = ({ look, theme }: OutputProps) => {
   return (
     <section className={styles.block} aria-labelledby="tema-codigo">
       <h2 id="tema-codigo" className={styles.heading}>
-        Código
+        {output.title}
       </h2>
 
-      <CodeBlock label="O tema no seu app" language="tsx" code={snippetOf(look)} copy />
+      <CodeBlock label={output.code} language="tsx" code={snippetOf(look)} copy />
 
       <Card variant="outlined" className={styles.card}>
         <div className={styles.text}>
-          <h3 className={styles.title}>O mesmo tema como arquivo CSS</h3>
-          <p className={styles.lead}>
-            As variáveis do tema, nos modos claro e escuro, em cerca de {size.format(css.length / 1024)} kB. Sirva no lugar de <code>enchase/theme.css</code> para o tema já vir na primeira resposta do servidor. O tema continua indo no <code>ColorModeProvider</code>.
-          </p>
+          <h3 className={styles.title}>{output.fileTitle}</h3>
+          <p className={styles.lead}>{output.fileLead(size.format(css.length / 1024))}</p>
         </div>
         <div className={styles.actions}>
           <Button variant="outline" onClick={download}>
-            Baixar {themeFileName}
+            {output.download(themeFileName)}
           </Button>
-          <Button variant="ghost" onClick={() => copy(css, 'CSS do tema copiado')}>
-            Copiar o CSS
+          <Button variant="ghost" onClick={() => copy(css, output.cssCopied)}>
+            {output.copyCss}
           </Button>
         </div>
       </Card>
 
       <Card variant="outlined" className={styles.card}>
         <div className={styles.text}>
-          <h3 className={styles.title}>Link deste tema</h3>
-          <p className={styles.lead}>O endereço da página guarda as suas escolhas. Quem abrir o link vê o mesmo tema.</p>
+          <h3 className={styles.title}>{output.linkTitle}</h3>
+          <p className={styles.lead}>{output.linkLead}</p>
         </div>
         <div className={styles.share}>
-          <Input label="Endereço" name="link" value={link} readOnly fullWidth wrapperClassName={styles.address} onFocus={({ target }) => target.select()} />
-          <Button variant="outline" onClick={() => copy(link, 'Link copiado')}>
-            Copiar o link
+          <Input label={output.address} name="link" value={link} readOnly fullWidth wrapperClassName={styles.address} onFocus={({ target }) => target.select()} />
+          <Button variant="outline" onClick={() => copy(link, output.linkCopied)}>
+            {output.copyLink}
           </Button>
         </div>
       </Card>

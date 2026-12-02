@@ -5,6 +5,7 @@ import { useRef } from 'react'
 import { docsUrl, repositoryUrl } from '../../../../defaultData.ts'
 import { useSite } from '../../../../site.ts'
 import InstallCommand from '../InstallCommand/index.tsx'
+import { useLandingTexts } from '../../useTexts.ts'
 import { version } from '../../defaultData.ts'
 import BrandDial from '../BrandDial/index.tsx'
 import styles from './styles.module.css'
@@ -16,6 +17,7 @@ import type { PointerEvent } from 'react'
 const Hero = ({ look, onLookChange }: HeroProps) => {
   const glow = useRef<HTMLSpanElement>(null)
   const { paths } = useSite()
+  const { hero } = useLandingTexts()
 
   const follow = ({ currentTarget, clientX, clientY, pointerType }: PointerEvent<HTMLElement>) => {
     if (pointerType !== 'mouse' || !glow.current) return
@@ -43,24 +45,26 @@ const Hero = ({ look, onLookChange }: HeroProps) => {
         <div className={styles.copy}>
           <Link href={paths.news} className={styles.announcement}>
             <Badge variant="primary" size="sm">
-              Novo na {version}
+              {hero.announcement(version)}
             </Badge>
-            <span>Tabelas com milhares de linhas</span>
+            <span>{hero.news}</span>
             <ChevronRightIcon size={16} />
           </Link>
 
           <h1 id="hero-title" className={styles.title}>
-            Componentes React <span className={styles.accent}>lapidados</span> para o seu produto
+            {hero.title((word) => (
+              <span className={styles.accent}>{word}</span>
+            ))}
           </h1>
 
-          <p className={styles.lead}>48 componentes acessíveis, cinco estilos visuais e um tema inteiro por tokens. Sem CSS-in-JS e sem brigar com a cascata.</p>
+          <p className={styles.lead}>{hero.lead}</p>
 
           <div className={styles.actions}>
             <ButtonLink href={docsUrl} size="lg" native>
-              Começar agora
+              {hero.start}
             </ButtonLink>
             <ButtonLink href={repositoryUrl} target="_blank" variant="outline" size="lg">
-              Ver no GitHub
+              {hero.github}
             </ButtonLink>
           </div>
 

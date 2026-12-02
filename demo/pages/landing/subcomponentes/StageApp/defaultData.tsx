@@ -3,19 +3,15 @@ import { ChartIcon, FolderIcon, HomeIcon, SettingsIcon, UsersIcon } from '../../
 export const product = 'Atlas'
 
 export const navigation = [
-  { id: 'overview', label: 'Visão geral', icon: <HomeIcon size={18} />, current: true },
-  { id: 'projects', label: 'Projetos', icon: <FolderIcon size={18} />, current: false },
-  { id: 'team', label: 'Equipe', icon: <UsersIcon size={18} />, current: false },
-  { id: 'reports', label: 'Relatórios', icon: <ChartIcon size={18} />, current: false },
-  { id: 'settings', label: 'Ajustes', icon: <SettingsIcon size={18} />, current: false }
-]
+  { id: 'overview', icon: <HomeIcon size={18} />, current: true },
+  { id: 'projects', icon: <FolderIcon size={18} />, current: false },
+  { id: 'team', icon: <UsersIcon size={18} />, current: false },
+  { id: 'reports', icon: <ChartIcon size={18} />, current: false },
+  { id: 'settings', icon: <SettingsIcon size={18} />, current: false }
+] as const
 
-export const trail = [
-  { value: 'projects', label: 'Projetos', href: '#' },
-  { value: 'atlas', label: 'Atlas', href: '#' },
-  { value: 'overview', label: 'Visão geral' }
-]
+export const trail = [{ value: 'projects', href: '#' }, { value: 'atlas', href: '#' }, { value: 'overview' }] as const
 
 export const team = ['Ana Ribeiro', 'Caio Lima', 'Bia Santos']
 
-export const account = { name: 'Ana Ribeiro', role: 'Administradora' }
+export const accountName = 'Ana Ribeiro'

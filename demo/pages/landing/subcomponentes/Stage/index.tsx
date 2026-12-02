@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 
-import { closedSplit, defaultSplit, description } from './defaultData.ts'
 import { prefersReducedMotion } from '../../reveal.ts'
+import { closedSplit, defaultSplit } from './defaultData.ts'
+import { useLandingTexts } from '../../useTexts.ts'
 import StageApp from '../StageApp/index.tsx'
 import { GripIcon } from '../../icons.tsx'
 import styles from './styles.module.css'
@@ -11,6 +12,7 @@ import type { CSSProperties } from 'react'
 const Stage = () => {
   const [split, setSplit] = useState(() => (prefersReducedMotion() ? defaultSplit : closedSplit))
   const [opening, setOpening] = useState(true)
+  const { stage } = useLandingTexts()
   const position = { '--landing-split': `${split}%` } as CSSProperties
 
   useEffect(() => {
@@ -29,11 +31,11 @@ const Stage = () => {
       <div className={styles.window}>
         <div className={styles.chrome} aria-hidden="true">
           <span className={styles.dots} />
-          <span className={styles.address}>atlas.app/visao-geral</span>
+          <span className={styles.address}>{stage.address}</span>
         </div>
 
         <div className={styles.viewport}>
-          <div className={styles.screen} role="img" aria-label={description}>
+          <div className={styles.screen} role="img" aria-label={stage.description}>
             <div className={styles.pane} data-theme="light" aria-hidden="true" inert>
               <StageApp />
             </div>
@@ -48,8 +50,8 @@ const Stage = () => {
             min={0}
             max={100}
             value={split}
-            aria-label="Divisão entre o tema claro e o escuro"
-            aria-valuetext={`${split}% no tema claro, ${100 - split}% no escuro`}
+            aria-label={stage.range}
+            aria-valuetext={stage.rangeValue(split)}
             onChange={({ target }) => drag(Number(target.value))}
           />
 
@@ -61,7 +63,7 @@ const Stage = () => {
         </div>
       </div>
 
-      <p className={styles.hint}>Arraste a divisória: os mesmos componentes, no claro e no escuro.</p>
+      <p className={styles.hint}>{stage.hint}</p>
     </div>
   )
 }

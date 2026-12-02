@@ -1,26 +1,15 @@
 import { contrastRatio, createTheme } from 'enchase/theme'
 
 import { styleOptions } from '../landing/subcomponentes/StylePicker/defaultData.ts'
-import { shapeItems } from '../landing/subcomponentes/Playground/defaultData.ts'
-import { defaultBrand, defaultLook } from '../landing/defaultData.ts'
+import { defaultBrand, defaultLook, shapes } from '../landing/defaultData.ts'
 
 import type { ColorTokens } from 'enchase/theme'
-import type { Look, LookFont, LookShape } from '../landing/types.ts'
+import type { Look, LookFont } from '../landing/types.ts'
 import type { ContrastRow, FeaturedPair } from './types.ts'
 
-export const fontOptions: { value: LookFont; label: string }[] = [
-  { value: 'auto', label: 'A do estilo' },
-  { value: 'system', label: 'A do sistema' },
-  { value: 'serif', label: 'Serifada' }
-]
+export const fonts: LookFont[] = ['auto', 'system', 'serif']
 
-export const modeItems = [
-  { value: 'light', label: 'Claro' },
-  { value: 'dark', label: 'Escuro' },
-  { value: 'system', label: 'Do sistema' }
-]
-
-export const modeLabels = { light: 'claro', dark: 'escuro' }
+export const modes = ['light', 'dark', 'system'] as const
 
 export const parameters = {
   style: 'estilo',
@@ -35,21 +24,21 @@ export const compactValue = 'compacta'
 export const themeFileName = 'enchase-theme.css'
 
 export const featuredPairs: FeaturedPair[] = [
-  { title: 'Texto principal sobre o fundo', minimum: 4.5, pick: (colors) => [colors.text.primary, colors.background] },
-  { title: 'Texto secundário sobre o fundo', minimum: 4.5, pick: (colors) => [colors.text.secondary, colors.background] },
-  { title: 'Link sobre o fundo', minimum: 4.5, pick: (colors) => [colors.primary, colors.background] },
-  { title: 'Texto sobre o botão primário', minimum: 4.5, pick: (colors) => [colors.onPrimary, colors.primary] },
-  { title: 'Texto sobre a cor secundária', minimum: 4.5, pick: (colors) => [colors.onSecondary, colors.secondary] },
-  { title: 'Texto sobre o erro', minimum: 4.5, pick: (colors) => [colors.onError, colors.error] },
-  { title: 'Borda de campo sobre o fundo', minimum: 3, pick: (colors) => [colors.borderStrong, colors.background] }
+  { id: 'text', minimum: 4.5, pick: (colors) => [colors.text.primary, colors.background] },
+  { id: 'secondary', minimum: 4.5, pick: (colors) => [colors.text.secondary, colors.background] },
+  { id: 'link', minimum: 4.5, pick: (colors) => [colors.primary, colors.background] },
+  { id: 'primary', minimum: 4.5, pick: (colors) => [colors.onPrimary, colors.primary] },
+  { id: 'secondaryColor', minimum: 4.5, pick: (colors) => [colors.onSecondary, colors.secondary] },
+  { id: 'error', minimum: 4.5, pick: (colors) => [colors.onError, colors.error] },
+  { id: 'border', minimum: 3, pick: (colors) => [colors.borderStrong, colors.background] }
 ]
 
 export const rowsOf = (colors: ColorTokens): ContrastRow[] =>
-  featuredPairs.map(({ title, minimum, pick }) => {
+  featuredPairs.map(({ id, minimum, pick }) => {
     const [foreground, background] = pick(colors)
     const ratio = contrastRatio(foreground, background)
 
-    return { title, foreground, background, ratio, minimum, passed: ratio >= minimum }
+    return { id, foreground, background, ratio, minimum, passed: ratio >= minimum }
   })
 
 export const isBrand = (color: string) => {
@@ -80,9 +69,6 @@ const brandOf = (value: string | null) => {
 
 const styleValues = styleOptions.map(({ value }) => value)
 
-const shapeValues = shapeItems.map(({ value }) => value as LookShape)
-
-const fontValues = fontOptions.map(({ value }) => value)
 
 export const lookOf = (search: string): Look => {
   const params = new URLSearchParams(search)
@@ -90,8 +76,8 @@ export const lookOf = (search: string): Look => {
   return {
     style: among(params.get(parameters.style), styleValues) ?? defaultLook.style,
     brand: brandOf(params.get(parameters.brand)),
-    shape: among(params.get(parameters.shape), shapeValues) ?? defaultLook.shape,
-    font: among(params.get(parameters.font), fontValues) ?? defaultLook.font,
+    shape: among(params.get(parameters.shape), shapes) ?? defaultLook.shape,
+    font: among(params.get(parameters.font), fonts) ?? defaultLook.font,
     compact: params.get(parameters.density) === compactValue
   }
 }

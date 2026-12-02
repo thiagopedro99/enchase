@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Button } from 'enchase'
 
+import { useLandingTexts } from '../../../../useTexts.ts'
 import { springs } from './defaultData.ts'
 import styles from './styles.module.css'
 
 const MotionDemo = () => {
   const [released, setReleased] = useState(false)
+  const { motion } = useLandingTexts().bento
 
   return (
     <div className={styles.demo}>
@@ -18,7 +20,7 @@ const MotionDemo = () => {
         ))}
       </ul>
       <Button size="sm" variant="secondary" onClick={() => setReleased(!released)}>
-        {released ? 'Voltar' : 'Soltar as molas'}
+        {released ? motion.reset : motion.release}
       </Button>
     </div>
   )

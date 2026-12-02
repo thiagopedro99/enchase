@@ -1,14 +1,10 @@
-import { defaultBrand, fontFamilies } from '../../defaultData.ts'
+import { defaultBrand, fontFamilies, shapes } from '../../defaultData.ts'
 
 import type { SegmentedControlItem } from 'enchase'
+import type { LookTexts } from '../../texts/look.pt-BR.ts'
 import type { Look } from '../../types.ts'
 
-export const shapeItems: SegmentedControlItem[] = [
-  { value: 'auto', label: 'Padrão' },
-  { value: 'pill', label: 'Pílula' },
-  { value: 'soft', label: 'Suave' },
-  { value: 'square', label: 'Reto' }
-]
+export const shapeItemsOf = ({ shapes: names }: LookTexts): SegmentedControlItem[] => shapes.map((value) => ({ value, label: names[value] }))
 
 export const snippetOf = ({ style, brand, shape, font, compact }: Look) => {
   const custom = style !== 'enchase'
