@@ -9,12 +9,13 @@ type ListboxPositionOptions = {
   anchorRef: RefObject<HTMLElement | null>
   contentRef: RefObject<HTMLElement | null>
   mounted: boolean
+  target: HTMLElement | null
   rtl: boolean
 }
 
 const px = (value: number | undefined) => (value === undefined ? '' : `${value}px`)
 
-export const useListboxPosition = ({ anchorRef, contentRef, mounted, rtl }: ListboxPositionOptions) => {
+export const useListboxPosition = ({ anchorRef, contentRef, mounted, target, rtl }: ListboxPositionOptions) => {
   useLayoutEffect(() => {
     const anchor = anchorRef.current
     const content = contentRef.current
@@ -40,5 +41,5 @@ export const useListboxPosition = ({ anchorRef, contentRef, mounted, rtl }: List
     }
 
     return autoUpdate(anchor, content, update)
-  }, [mounted, anchorRef, contentRef, rtl])
+  }, [mounted, target, anchorRef, contentRef, rtl])
 }

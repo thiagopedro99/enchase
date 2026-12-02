@@ -11,6 +11,7 @@ type PopoverPositionOptions = {
   contentRef: RefObject<HTMLElement | null>
   arrowRef: RefObject<HTMLElement | null>
   mounted: boolean
+  target: HTMLElement | null
   placement: PlacementInput
   offset: number
   padding: number
@@ -19,7 +20,7 @@ type PopoverPositionOptions = {
 
 const px = (value: number | undefined) => (value === undefined ? '' : `${value}px`)
 
-export const usePopoverPosition = ({ triggerRef, contentRef, arrowRef, mounted, placement, offset, padding, rtl }: PopoverPositionOptions) => {
+export const usePopoverPosition = ({ triggerRef, contentRef, arrowRef, mounted, target, placement, offset, padding, rtl }: PopoverPositionOptions) => {
   useLayoutEffect(() => {
     const trigger = triggerRef.current
     const content = contentRef.current
@@ -48,5 +49,5 @@ export const usePopoverPosition = ({ triggerRef, contentRef, arrowRef, mounted, 
     }
 
     return autoUpdate(trigger, content, update)
-  }, [mounted, triggerRef, contentRef, arrowRef, placement, offset, padding, rtl])
+  }, [mounted, target, triggerRef, contentRef, arrowRef, placement, offset, padding, rtl])
 }

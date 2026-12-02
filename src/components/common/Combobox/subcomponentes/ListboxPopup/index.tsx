@@ -23,7 +23,7 @@ export const ListboxPopup = ({ open, anchorRef, id, labelledBy, label, multiple,
   const { contains, tree } = usePopoverTree(ref, mounted)
   const motionStyle = useMotionStyle('pop', 'combobox', animation, undefined, listboxBase)
 
-  useListboxPosition({ anchorRef, contentRef: ref, mounted: mounted && target !== null, rtl: dir === 'rtl' })
+  useListboxPosition({ anchorRef, contentRef: ref, mounted: mounted && target !== null, target, rtl: dir === 'rtl' })
   useListboxDismiss({ open, anchorRef, isTop, contains, onClose })
 
   const listbox = mergeProps(
