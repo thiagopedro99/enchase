@@ -1,5 +1,33 @@
 # Changelog
 
+## v0.35.0
+
+[compare changes](https://github.com/thiagopedro99/enchase/compare/v0.34.0...v0.35.0)
+
+### Enhancements
+
+- Read the texts of the experimental pieces from the locale ([fa5bd4d](https://github.com/thiagopedro99/enchase/commit/fa5bd4d))
+- Let a menu item match only its own route with exact ([c9ea17b](https://github.com/thiagopedro99/enchase/commit/c9ea17b))
+
+### Fixes
+
+- Keep the experimental member of a stable type out of the API check ([d13e682](https://github.com/thiagopedro99/enchase/commit/d13e682))
+
+### Refactors
+
+- Build the English locale from the English of each piece ([f1050a2](https://github.com/thiagopedro99/enchase/commit/f1050a2))
+
+### Notes
+
+- No breaking change. `npm run check:api` against 0.34.0 reports the same 34 keys of `exports` and none removed, 14 stable entries with 1,153 lines of declarations (three more: `exact` on a menu item, and the `experimental` section of a locale in the two entries that declare it) and none removed, changed or widened, the same 1,596 `--enchase-*` names and 374 `data-slot` names, and the same 991 hooks in the 5 styles. `api-breaks.json` declares nothing. One behavior changes in experimental pieces, for an app that writes its own locale object in Portuguese: it is the fourth note.
+- The items of `Sidebar`, `Navbar` and `Layout` take `exact`. A menu item is the current page when `currentHref` is its route or is inside it, so `/docs` is marked on `/docs/api`, and only `/` was special. With `exact: true` the item is the current page only on its own route, ignoring a trailing slash, the query and the hash. It is what a home that is not `/` needs, such as `/en` on a site with the language in the address, which was marked on every page together with the real one. In the trail of the `Layout`, an exact item that is a parent route of the page opens the trail, as a home at `/` does. Without `exact` nothing changes.
+- The texts of the experimental pieces that have texts of their own, `Board`, `CodeBlock`, `DateRangePicker`, `FileUpload`, `Stepper` and `useTableColumnResize`, now come from the locale of `UIProvider`, in an optional `experimental` section with one key for each piece (`ptBR.experimental.board`, `ptBR.experimental.stepper`). `ptBR` and `en` of `enchase/locales` come with the section filled. Each piece keeps only its English inside, as the fallback, and resolves a text in this order: the English of the piece, the section of the locale, the `labels` prop of the piece. So a language is added to all of them in one object, in whole or in part, and nothing has to be passed at each use.
+- What changes: until 0.34.0 these six pieces chose Portuguese by the tag of the locale. An app that writes its own locale object with `locale: 'pt-BR'` and does not spread `ptBR` got Portuguese in them and now gets English, until the object takes the section: `experimental: ptBR.experimental`. An app that passes `ptBR` from `enchase/locales` sees no difference, and the 39 texts of the six pieces are the same as before in both languages.
+- The `experimental` section of a locale follows the experimental rules, piece by piece: its shape may change in a minor version with the piece, and the notes will say so. When a piece is promoted, its texts move to `messages`. `npm run check:api` treats the section as one member and does not follow what is inside it, so a change in the texts of an experimental piece is never reported as a break of `enchase/locales`. The pieces are not in the kit of `enchase eject`. If you ejected the `Sidebar`, the `Navbar` or the `Layout`, the kit changes for them, for `exact`, and `enchase eject --diff` shows it.
+- The site of the library now speaks Portuguese and English, with the language in the address: `/tema` and `/en/theme` are the same page. It also has two new pages, a theme builder that checks the contrast of the theme and writes its code, and a forms guide whose forms run on the page.
+- Weight: the package goes from 1,290 to 1,293 files and from 627.1 kB packed (627,078 bytes) to 630.9 kB (630,880 bytes). The 3 new files are `dist-lib/locales/enBase.js`, its declaration and `docs/migration/0.35.md`. `locales/ptBR.js` goes from 1,473 to 3,929 bytes (720 to 1,586 gzip), with the texts of the six pieces, so an app that uses `ptBR` pays about 0.9 kB more with gzip, whether it uses the pieces or not. `locales/en.js` goes from 1,348 to 784 bytes, because it is now built from `enBase.js` (1,345 bytes) and from the English of each piece, and an app that does not pass a locale pays nothing more: the core is the same, the `Button` at 9,060 bytes and the `Table` at 25,002. In `test:size`, minified, the six pieces get lighter: `Board` from 58,407 to 57,511 bytes, `DateRangePicker` from 51,653 to 51,510, `FileUpload` from 18,004 to 17,492, `Stepper` from 12,138 to 11,971, `CodeBlock` from 12,964 to 12,860 and `useTableColumnResize` from 16,879 to 16,799. `styles.css` stays at 415,737 bytes and `theme.css` at 45,303.
+- Checked: lint, `docs:api:check`, the build, the 7,380 jsdom tests, `build:lib`, `check:api` against 0.34.0, `pack:check` (publint and attw, with the 34 keys of `exports`), `test:consumer`, `test:eject` and `test:size` pass here on the release commit. On the commit before it, CI passed the package workflow, with `test:next`, and the whole browser suites in real Chromium, Firefox and WebKit; the accessibility audit of the stories, in the five styles and the two color modes, passed on the push that brought the last change to a component. The 39 texts of the six pieces were compared with the ones of 0.34.0, in both languages and with the arguments of each function, and none differs. The site was read in a real browser in both languages: its 14 combinations of page and language open with no text left in the other language, which a test of each page also checks. Two runs failed on the way. A new test of the site, which drew six screens in two languages, took more than the 5 seconds that a test had: it became one test for each screen, and every test now has 15 seconds. And one run of WebKit failed in a spec of the spring of the toast, which this release does not touch, while GitHub reported degraded Actions: it passed in the next run with no change to it.
+
 ## v0.34.0
 
 [compare changes](https://github.com/thiagopedro99/enchase/compare/v0.33.0...v0.34.0)

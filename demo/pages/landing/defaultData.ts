@@ -9,7 +9,7 @@ import type { ThemeInput, ThemeStyle } from 'enchase/theme'
 import type { BrandId, Look, LookFont, LookShape, LookStyle } from './types.ts'
 import type { SidebarItem, SidebarSection } from 'enchase'
 
-export const version = '0.34'
+export const version = '0.35'
 
 export const installCommand = 'npm install enchase'
 

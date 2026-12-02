@@ -1,6 +1,30 @@
 import type { ReleasesTexts } from '../types.ts'
 
 export const releaseTexts: ReleasesTexts = {
+  '0.35.0': {
+    title: 'One file per language',
+    summary: 'The texts of the experimental pieces now come from the same locale object of `UIProvider`, so a new language is one file. A menu item gets `exact`, to be the current page only on its own route. And this site now speaks English too.',
+    groups: {
+      novo: [
+        '`exact` on the items of `Sidebar`, `Navbar` and `Layout`: the item is marked as the current page only on its own route, not on the routes inside it. It is what a home that is not `/`, such as `/en`, needs.',
+        'An `experimental` section in the locale object: it holds the texts of `Board`, `CodeBlock`, `DateRangePicker`, `FileUpload`, `Stepper` and `useTableColumnResize`. The `ptBR` and the `en` of the library come with it filled in.',
+        'To take a language to these pieces, write the section in your object, in whole or in part: what is missing stays in English, and the `labels` prop of each piece still wins.',
+        'The six pieces got lighter, because only the English stays inside them.',
+        'Site: every page in Portuguese and in English, with the language in the address, as in `/tema` and `/en/theme`, and two new pages, the theme builder and the forms guide.'
+      ],
+      mudou: [
+        'A locale object written by hand with `locale` set to `pt-BR` and without the `experimental` section used to get Portuguese in these six pieces and now gets English. Apps that pass the `ptBR` of the library see no difference.',
+        'The `ptBR` file grows by about 0.9 kB with gzip, because it carries the texts of the pieces.'
+      ]
+    },
+    migration: {
+      text: 'Nothing to change if you use the `ptBR` or the `en` of the library. If your app writes its own locale object in Portuguese, add the `experimental` section of `ptBR` to it. In a menu whose home is not `/`, mark the home item with `exact`.',
+      blocks: [
+        { label: 'Locale written by hand', code: "import { ptBR } from 'enchase/locales'\n\nimport type { Locale } from 'enchase/locales'\n\nconst locale: Locale = {\n  locale: 'pt-BR',\n  dir: 'ltr',\n  messages: myMessages,\n  experimental: ptBR.experimental\n}" },
+        { label: 'Home away from the root', code: "const sections = [\n  {\n    id: 'site',\n    items: [\n      { id: 'home', label: 'Home', href: '/en', exact: true },\n      { id: 'theme', label: 'Theme', href: '/en/theme' }\n    ]\n  }\n]\n\n<Navbar logo=\"Atlas\" sections={sections} />" }
+      ]
+    }
+  },
   '0.34.0': {
     title: 'Tables with thousands of rows',
     summary: 'The new `useTableVirtualRows` is an experimental hook that makes the `Table` draw only the rows in view. The `Table` also gets three props for apps that show part of a longer list, such as a page that comes from the server. Nothing that already existed changed.',

@@ -1,6 +1,30 @@
 import type { ReleasesTexts } from '../types.ts'
 
 export const releaseTexts: ReleasesTexts = {
+  '0.35.0': {
+    title: 'Um arquivo por idioma',
+    summary: 'Os textos dos complementos experimentais passam a vir do mesmo objeto de idioma do `UIProvider`, então um idioma novo é um arquivo só. Um item de menu ganha `exact`, para ser a página atual só na própria rota. E este site agora também fala inglês.',
+    groups: {
+      novo: [
+        '`exact` nos itens de `Sidebar`, `Navbar` e `Layout`: o item só é marcado como página atual na própria rota, e não nas rotas dentro dela. É o que uma home fora de `/`, como `/en`, precisa.',
+        'Seção `experimental` no objeto de idioma: guarda os textos de `Board`, `CodeBlock`, `DateRangePicker`, `FileUpload`, `Stepper` e `useTableColumnResize`. O `ptBR` e o `en` da biblioteca já vêm com ela preenchida.',
+        'Para levar um idioma a esses complementos, escreva a seção no seu objeto, inteira ou em parte: o que faltar fica em inglês, e a prop `labels` de cada um continua vencendo.',
+        'Os seis complementos ficaram mais leves, porque só o inglês continua dentro deles.',
+        'Site: todas as páginas em português e em inglês, com o idioma no endereço, como em `/tema` e `/en/theme`, e duas páginas novas, o construtor de tema e o guia de formulários.'
+      ],
+      mudou: [
+        'Um objeto de idioma escrito à mão com `locale` igual a `pt-BR` e sem a seção `experimental` recebia português nesses seis complementos e agora recebe inglês. Quem passa o `ptBR` da biblioteca não nota diferença.',
+        'O arquivo do `ptBR` cresce cerca de 0,9 kB com gzip, por levar os textos dos complementos.'
+      ]
+    },
+    migration: {
+      text: 'Nada a mudar se você usa o `ptBR` ou o `en` da biblioteca. Se o seu app escreve o próprio objeto de idioma em português, inclua nele a seção `experimental` do `ptBR`. Num menu cuja home não é `/`, marque o item da home com `exact`.',
+      blocks: [
+        { label: 'Idioma escrito à mão', code: "import { ptBR } from 'enchase/locales'\n\nimport type { Locale } from 'enchase/locales'\n\nconst idioma: Locale = {\n  locale: 'pt-BR',\n  dir: 'ltr',\n  messages: meusTextos,\n  experimental: ptBR.experimental\n}" },
+        { label: 'Home fora da raiz', code: "const secoes = [\n  {\n    id: 'site',\n    items: [\n      { id: 'home', label: 'Home', href: '/en', exact: true },\n      { id: 'theme', label: 'Theme', href: '/en/theme' }\n    ]\n  }\n]\n\n<Navbar logo=\"Atlas\" sections={secoes} />" }
+      ]
+    }
+  },
   '0.34.0': {
     title: 'Tabelas com milhares de linhas',
     summary: 'Chega o `useTableVirtualRows`, um hook experimental que faz a `Table` desenhar só as linhas que estão à vista, e a `Table` ganha três props para quem mostra uma parte de uma lista maior, como uma página que vem do servidor. Nada do que já existia mudou.',
