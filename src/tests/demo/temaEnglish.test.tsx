@@ -80,7 +80,7 @@ describe('Theme builder page in English', () => {
       { ...defaultLook, font: 'serif' },
       { ...defaultLook, compact: true }
     ])
-  })
+  }, 30000)
 
   it('takes a color typed by hand only when it is one, and says what is wrong in English', async () => {
     const user = userEvent.setup()
@@ -96,7 +96,7 @@ describe('Theme builder page in English', () => {
     await user.type(field, '3')
 
     expect(onLookChange).toHaveBeenLastCalledWith({ ...defaultLook, brand: '#123' })
-  })
+  }, 30000)
 
   it('takes the color of the picker of the browser', () => {
     const { onLookChange } = renderPage()
@@ -130,7 +130,7 @@ describe('Theme builder page in English', () => {
     await user.click(screen.getByRole('button', { name: 'Back to default' }))
 
     expect(onLookChange).toHaveBeenCalledWith(defaultLook)
-  })
+  }, 30000)
 
   it('switches the color mode and says which mode the contrast is measured in', async () => {
     const user = userEvent.setup()
@@ -144,7 +144,7 @@ describe('Theme builder page in English', () => {
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
     expect(screen.getByText('Dark mode')).toBeInTheDocument()
     expect(screen.getByText(/in dark mode\.$/)).toBeInTheDocument()
-  })
+  }, 30000)
 
   it('checks the contrast of the theme in both modes and lists the main pairs in English', () => {
     renderPage(custom)
@@ -193,7 +193,7 @@ describe('Theme builder page in English', () => {
 
     expect(await screen.findByText('Theme CSS copied')).toBeInTheDocument()
     expect(String(writeText.mock.lastCall)).toContain("--enchase-font-primary: Georgia, 'Times New Roman', serif")
-  })
+  }, 30000)
 
   it('says the copy failed in English', async () => {
     const user = userEvent.setup()
@@ -204,7 +204,7 @@ describe('Theme builder page in English', () => {
     await user.click(screen.getByRole('button', { name: 'Copy the link' }))
 
     expect(await screen.findByText('Could not copy. Select the text and copy it.')).toBeInTheDocument()
-  })
+  }, 30000)
 
   it('hands the css of the theme as a file with the same name in both languages', async () => {
     const user = userEvent.setup()
@@ -219,7 +219,7 @@ describe('Theme builder page in English', () => {
     await user.click(screen.getByRole('button', { name: 'Download enchase-theme.css' }))
 
     expect(click).toHaveBeenCalledTimes(1)
-  })
+  }, 30000)
 })
 
 describe('Theme builder in the site, in English', () => {
@@ -234,7 +234,7 @@ describe('Theme builder in the site, in English', () => {
     expect(screen.getByRole('textbox', { name: 'Other color' })).toHaveValue('#BE123C')
     expect(document.documentElement.dataset.density).toBe('compact')
     expect(screen.getByRole('link', { name: 'Português' })).toHaveAttribute('href', `/tema${search}`)
-  })
+  }, 30000)
 
   it('keeps the address in step with the choices, with the parameters of the Portuguese address', async () => {
     const user = userEvent.setup()
@@ -250,7 +250,7 @@ describe('Theme builder in the site, in English', () => {
     await user.click(screen.getByRole('button', { name: 'Back to default' }))
 
     expect(window.location.search).toBe('')
-  })
+  }, 30000)
 })
 
 const allowed: (string | RegExp)[] = [

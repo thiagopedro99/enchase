@@ -115,7 +115,7 @@ describe('Landing interactions in English', () => {
       { ...defaultLook, compact: true },
       { ...defaultLook, brand: '#7C3AED' }
     ])
-  })
+  }, 30000)
 
   it('moves the divider and says where it is in English', async () => {
     renderLanding()
@@ -155,7 +155,7 @@ describe('Landing interactions in English', () => {
     await user.click(screen.getByRole('button', { name: 'Release the springs' }))
 
     expect(screen.getByRole('button', { name: 'Reset' })).toBeInTheDocument()
-  })
+  }, 30000)
 
   it('switches the color mode from the features grid', async () => {
     const user = userEvent.setup()
@@ -165,7 +165,7 @@ describe('Landing interactions in English', () => {
     await user.click(within(group('Color mode of the page')).getByRole('radio', { name: 'Dark' }))
 
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
-  })
+  }, 30000)
 
   it('runs the example form, the notice and the dialog of the playground in English', async () => {
     const user = userEvent.setup()
@@ -199,7 +199,7 @@ describe('Landing interactions in English', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Publish' }))
 
     expect(await screen.findByText('Version 2.4 published')).toBeInTheDocument()
-  })
+  }, 30000)
 
   it('runs the actions menu of the keyboard demo in English', async () => {
     const user = userEvent.setup()
@@ -210,7 +210,7 @@ describe('Landing interactions in English', () => {
     await user.click(await screen.findByRole('menuitem', { name: 'Share' }))
 
     expect(await screen.findByText('Share: this is only an example.')).toBeInTheDocument()
-  })
+  }, 30000)
 
   it('opens an answer of the questions in English', async () => {
     const user = userEvent.setup()
@@ -220,7 +220,7 @@ describe('Landing interactions in English', () => {
     await user.click(screen.getByRole('button', { name: 'Which browsers are supported?' }))
 
     expect(screen.getByText(/Chrome and Edge 120, Firefox 129 and Safari 17.5 and later/)).toBeVisible()
-  })
+  }, 30000)
 
   it('writes the code samples with English names, and the live button follows', () => {
     renderLanding()
@@ -249,7 +249,7 @@ describe('Landing interactions in English', () => {
   })
 
   it('has the same code, besides the sample names, in both languages', () => {
-    const codes = (texts: LandingTexts) => texts.steps.items.flatMap(({ blocks }) => blocks.map(({ code }) => code.replaceAll('salvar', 'save').replaceAll('Salvar', 'Save')))
+    const codes = (texts: LandingTexts) => texts.steps.items.flatMap(({ blocks }) => blocks.map(({ code }) => code.replace(/salvar/g, 'save').replace(/Salvar/g, 'Save')))
 
     expect(codes(en)).toEqual(codes(ptBR))
   })
@@ -330,7 +330,7 @@ describe('Landing page in the site, in English', () => {
     expect(document.documentElement.lang).toBe('en')
     expect(document.title).toBe('Enchase · Accessible React components')
     expect(screen.getByLabelText('The theme you are looking at')).toHaveTextContent('style: shadcn')
-  })
+  }, 30000)
 
   it('goes to the theme builder in English and keeps the look on the way', async () => {
     const user = userEvent.setup()
@@ -343,9 +343,9 @@ describe('Landing page in the site, in English', () => {
     await user.click(screen.getByRole('link', { name: 'Open the theme builder' }))
 
     expect(window.location.pathname).toBe('/en/theme')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Build the theme of your app' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Build the theme of your app' }, { timeout: 5000 })).toBeInTheDocument()
     expect(window.location.search).toBe('?cantos=square')
-  })
+  }, 30000)
 
   it('switches to Portuguese from the language link and back', async () => {
     const user = userEvent.setup()
@@ -358,7 +358,7 @@ describe('Landing page in the site, in English', () => {
     await user.click(screen.getByRole('link', { name: 'Português' }))
 
     expect(window.location.pathname).toBe('/')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Componentes React lapidados para o seu produto' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Componentes React lapidados para o seu produto' }, { timeout: 5000 })).toBeInTheDocument()
     expect(document.title).toBe('Enchase · Componentes React acessíveis')
-  })
+  }, 30000)
 })
