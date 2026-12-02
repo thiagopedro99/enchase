@@ -31,7 +31,7 @@
   overflow: hidden;
   padding-block-start: env(safe-area-inset-top, 0px);
   padding-block-end: env(safe-area-inset-bottom, 0px);
-  transform: translate(0, 0);
+  transform: none;
   transition: transform var(--enchase-drawer-duration, var(--enchase-motion-duration-base)) var(--enchase-drawer-ease, var(--enchase-motion-ease-out));
 }
 
