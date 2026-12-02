@@ -76,8 +76,8 @@ const resolveTarget = <Item extends BoardItem>(hit: BoardPosition, from: BoardPo
 export type UseBoardResult<Item extends BoardItem> = ReturnType<typeof useBoard<Item>>
 
 export const useBoard = <Item extends BoardItem>({ columns, items, onMove, getItemLabel, sortable = defaultSortable, readOnly = defaultReadOnly, labels: labelOverrides }: UseBoardOptions<Item>) => {
-  const { dir, locale } = useUIConfig()
-  const labels = useMemo(() => boardLabelsFor(locale, labelOverrides), [locale, labelOverrides])
+  const { dir, experimental } = useUIConfig()
+  const labels = useMemo(() => boardLabelsFor(experimental?.board, labelOverrides), [experimental?.board, labelOverrides])
   const [activeMove, setActiveMove] = useState<BoardMoveState | null>(null)
   const [announcement, setAnnouncement] = useState('')
   const instructionsId = useId()

@@ -18,17 +18,8 @@ export const fileUploadEn: FileUploadLabels = {
   rejectedCount: (name, limit) => `${name} was not added: ${limit === 1 ? 'only one file is allowed' : `no more than ${limit} files are allowed`}.`
 }
 
-export const fileUploadPtBR: FileUploadLabels = {
-  prompt: 'Arraste arquivos ou clique para escolher',
-  remove: (name) => `Remover ${name}`,
-  added: (names) => (names.length === 1 ? `${names[0]} adicionado.` : `${names.length} arquivos adicionados.`),
-  removed: (name) => `${name} removido.`,
-  rejectedType: (name) => `${name} não foi adicionado: este tipo de arquivo não é aceito.`,
-  rejectedSize: (name, limit) => `${name} não foi adicionado: é maior que ${limit}.`,
-  rejectedCount: (name, limit) => `${name} não foi adicionado: ${limit === 1 ? 'só é permitido um arquivo' : `são permitidos no máximo ${limit} arquivos`}.`
-}
-
-export const fileUploadLabelsFor = (locale: string, overrides: Partial<FileUploadLabels> | undefined): FileUploadLabels => ({
-  ...(locale === 'pt-BR' ? fileUploadPtBR : fileUploadEn),
+export const fileUploadLabelsFor = (localized: Partial<FileUploadLabels> | undefined, overrides: Partial<FileUploadLabels> | undefined): FileUploadLabels => ({
+  ...fileUploadEn,
+  ...localized,
   ...overrides
 })

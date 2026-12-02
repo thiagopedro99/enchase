@@ -11,8 +11,8 @@ import type { TableColumn } from '../Table/types.ts'
 import type { TableColumnWidths, TableResizeColumn, UseTableColumnResizeOptions, UseTableColumnResizeReturn } from './types.ts'
 
 export const useTableColumnResize = <Row,>({ columns, widths, defaultWidths, onWidthsChange, minWidth = defaultMinWidth, maxWidth, labels: labelOverrides }: UseTableColumnResizeOptions<Row>): UseTableColumnResizeReturn<Row> => {
-  const { locale } = useUIConfig()
-  const labels = useMemo(() => tableColumnResizeLabelsFor(locale, labelOverrides), [locale, labelOverrides])
+  const { experimental } = useUIConfig()
+  const labels = useMemo(() => tableColumnResizeLabelsFor(experimental?.tableColumnResize, labelOverrides), [experimental?.tableColumnResize, labelOverrides])
   const [current, setCurrent] = useControllableState<TableColumnWidths>(widths, defaultWidths ?? {}, onWidthsChange)
   const keys = columns.map((column) => column.key)
 

@@ -37,10 +37,10 @@ const edges: DateRangeEdge[] = ['start', 'end']
 const read = (text: string | null | undefined) => (text ? parseIsoDate(text) : null)
 
 export const useDateRangePicker = ({ value, defaultValue, onValueChange, min, max, isDateDisabled, locale: localeOverride, disabled, readOnly, open, defaultOpen, onOpenChange, labels: labelOverrides }: DateRangePickerOptions) => {
-  const { locale } = useUIConfig()
+  const { locale, experimental } = useUIConfig()
   const tag = localeOverride || locale
   const format = useMemo(() => createDateFormat(tag), [tag])
-  const labels = dateRangePickerLabelsFor(locale, labelOverrides)
+  const labels = dateRangePickerLabelsFor(experimental?.dateRangePicker, labelOverrides)
   const [current, setCurrent] = useControllableState<DateRange>(value, defaultValue, onValueChange)
   const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange)
   const range = normalizeRange(current)

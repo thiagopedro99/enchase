@@ -34,25 +34,8 @@ export const boardEn: BoardLabels = {
   boardMovedByMenu: (card, position, total, column) => `${card} moved: position ${position} of ${total} in ${column}.`
 }
 
-export const boardPtBR: BoardLabels = {
-  board: 'Quadro',
-  boardMoveCard: (card) => `Mover ${card}`,
-  boardMoveCardTo: (card) => `Mover ${card} para`,
-  boardInstructions: 'Espaço pega o cartão. Com ele pego, as setas movem, espaço solta e Esc cancela.',
-  boardPickedUpInstructions: 'Setas movem, espaço solta, Esc cancela.',
-  boardMoveUp: 'Subir uma posição',
-  boardMoveDown: 'Descer uma posição',
-  boardEmptyColumn: 'Solte um cartão aqui',
-  boardEmptyColumnReadOnly: 'Nenhum cartão',
-  boardCardCount: (count) => `${count} ${count === 1 ? 'cartão' : 'cartões'}`,
-  boardPickedUp: (card, position, total, column) => `${card} pego, posição ${position} de ${total} em ${column}.`,
-  boardStep: (card, position, total, column) => `${card}: posição ${position} de ${total} em ${column}.`,
-  boardDropped: (card, position, total, column) => `${card} solto: posição ${position} de ${total} em ${column}.`,
-  boardCancelled: (card, column) => `Movimento cancelado. ${card} voltou para ${column}.`,
-  boardMovedByMenu: (card, position, total, column) => `${card} movido: posição ${position} de ${total} em ${column}.`
-}
-
-export const boardLabelsFor = (locale: string, overrides: Partial<BoardLabels> | undefined): BoardLabels => ({
-  ...(locale === 'pt-BR' ? boardPtBR : boardEn),
+export const boardLabelsFor = (localized: Partial<BoardLabels> | undefined, overrides: Partial<BoardLabels> | undefined): BoardLabels => ({
+  ...boardEn,
+  ...localized,
   ...overrides
 })

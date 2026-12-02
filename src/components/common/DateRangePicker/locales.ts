@@ -12,14 +12,8 @@ export const dateRangePickerEn: DateRangePickerLabels = {
   rangeSelected: (start, end) => `Date range selected: from ${start} to ${end}.`
 }
 
-export const dateRangePickerPtBR: DateRangePickerLabels = {
-  startDate: 'Data inicial',
-  endDate: 'Data final',
-  chooseRange: 'Escolher período',
-  rangeSelected: (start, end) => `Período selecionado: de ${start} a ${end}.`
-}
-
-export const dateRangePickerLabelsFor = (locale: string, overrides: Partial<DateRangePickerLabels> | undefined): DateRangePickerLabels => ({
-  ...(locale === 'pt-BR' ? dateRangePickerPtBR : dateRangePickerEn),
+export const dateRangePickerLabelsFor = (localized: Partial<DateRangePickerLabels> | undefined, overrides: Partial<DateRangePickerLabels> | undefined): DateRangePickerLabels => ({
+  ...dateRangePickerEn,
+  ...localized,
   ...overrides
 })

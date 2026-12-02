@@ -8,12 +8,8 @@ export const tableColumnResizeEn: TableColumnResizeLabels = {
   pick: 'Click or tap where the column should end. Press Escape to cancel.'
 }
 
-export const tableColumnResizePtBR: TableColumnResizeLabels = {
-  resize: 'Redimensionar coluna',
-  pick: 'Clique ou toque onde a coluna deve terminar. Esc cancela.'
-}
-
-export const tableColumnResizeLabelsFor = (locale: string, overrides: Partial<TableColumnResizeLabels> | undefined): TableColumnResizeLabels => ({
-  ...(locale === 'pt-BR' ? tableColumnResizePtBR : tableColumnResizeEn),
+export const tableColumnResizeLabelsFor = (localized: Partial<TableColumnResizeLabels> | undefined, overrides: Partial<TableColumnResizeLabels> | undefined): TableColumnResizeLabels => ({
+  ...tableColumnResizeEn,
+  ...localized,
   ...overrides
 })

@@ -14,8 +14,8 @@ const stateAt = (index: number, currentIndex: number): StepperStepState => {
 }
 
 export const useStepper = ({ steps, value, defaultValue, onValueChange, linear, labels: labelOverrides }: UseStepperOptions): UseStepperReturn => {
-  const { locale } = useUIConfig()
-  const labels = useMemo(() => stepperLabelsFor(locale, labelOverrides), [locale, labelOverrides])
+  const { experimental } = useUIConfig()
+  const labels = useMemo(() => stepperLabelsFor(experimental?.stepper, labelOverrides), [experimental?.stepper, labelOverrides])
   const [current, setCurrent] = useControllableState<string>(value, defaultValue ?? steps[0]?.value ?? '', onValueChange)
   const currentIndex = steps.findIndex((step) => step.value === current)
   const interactive = onValueChange !== undefined

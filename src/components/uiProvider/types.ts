@@ -57,6 +57,7 @@ export type UIConfig = {
   dir: Direction
   locale: string
   breakpoints: Breakpoints
+  experimental?: Locale['experimental'] | undefined
 }
 
 export type UIProviderProps = {

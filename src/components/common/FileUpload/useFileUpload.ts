@@ -29,8 +29,8 @@ type FocusPlan = { expected: File[]; index: number }
 const carriesFiles = (event: DragEvent) => Array.from(event.dataTransfer?.types ?? []).includes('Files')
 
 export const useFileUpload = ({ value, defaultValue, onValueChange, accept, multiple, maxSize, maxFiles, onReject, disabled, form, labels: labelOverrides }: FileUploadOptions) => {
-  const { locale } = useUIConfig()
-  const labels = fileUploadLabelsFor(locale, labelOverrides)
+  const { locale, experimental } = useUIConfig()
+  const labels = fileUploadLabelsFor(experimental?.fileUpload, labelOverrides)
   const [files, setFiles] = useControllableState<File[]>(value, defaultValue, onValueChange)
   const [announcement, setAnnouncement] = useState('')
   const [hovering, setHovering] = useState(false)

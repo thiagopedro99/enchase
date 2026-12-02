@@ -5,9 +5,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { axe } from '@tests/axe.ts'
 
 import { StepperItem } from '@components/common/Stepper/subcomponentes/StepperItem/index.tsx'
-import { stepperPtBR } from '@components/common/Stepper/locales.ts'
+import { stepperEn } from '@components/common/Stepper/locales.ts'
+import { ptBR } from '@locales/ptBR.ts'
 
 import type { StepperItemView } from '@components/common/Stepper/types.ts'
+
+const stepperPtBR = { ...stepperEn, ...ptBR.experimental?.stepper }
 
 const viewOf = (overrides: Partial<StepperItemView> = {}): StepperItemView => ({ step: { value: 'a', label: 'Conta' }, index: 0, state: 'upcoming', trigger: false, select: vi.fn(), ...overrides })
 

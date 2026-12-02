@@ -12,14 +12,8 @@ export const codeBlockEn: CodeBlockLabels = {
   failed: 'Could not copy'
 }
 
-export const codeBlockPtBR: CodeBlockLabels = {
-  code: 'Código',
-  copy: 'Copiar código',
-  copied: 'Código copiado',
-  failed: 'Não foi possível copiar'
-}
-
-export const codeBlockLabelsFor = (locale: string, overrides: Partial<CodeBlockLabels> | undefined): CodeBlockLabels => ({
-  ...(locale === 'pt-BR' ? codeBlockPtBR : codeBlockEn),
+export const codeBlockLabelsFor = (localized: Partial<CodeBlockLabels> | undefined, overrides: Partial<CodeBlockLabels> | undefined): CodeBlockLabels => ({
+  ...codeBlockEn,
+  ...localized,
   ...overrides
 })

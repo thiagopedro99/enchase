@@ -18,8 +18,8 @@ import type { CodeBlockProps } from './types.ts'
 const filled = (node: unknown) => node !== undefined && node !== null && node !== false && node !== ''
 
 export const CodeBlock = ({ code, children, label, language, copy = defaultCopy, showLineNumbers = defaultShowLineNumbers, wrap = defaultWrap, labels: labelOverrides, ...props }: CodeBlockProps) => {
-  const { locale } = useUIConfig()
-  const labels = useMemo(() => codeBlockLabelsFor(locale, labelOverrides), [locale, labelOverrides])
+  const { experimental } = useUIConfig()
+  const labels = useMemo(() => codeBlockLabelsFor(experimental?.codeBlock, labelOverrides), [experimental?.codeBlock, labelOverrides])
   const labelId = useId()
   const preRef = useRef<HTMLPreElement>(null)
   const scrollable = useOverflow(preRef)

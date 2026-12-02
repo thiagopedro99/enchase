@@ -18,6 +18,7 @@ export const UIProvider = ({ children, motion, locale, labels, breakpoints, navi
       labels: { ...defaultLabels, ...locale?.messages, ...labels },
       dir: locale?.dir ?? defaultDir,
       locale: locale?.locale ?? defaultLocale,
+      experimental: locale?.experimental,
       breakpoints: { ...defaultBreakpoints, ...breakpoints }
     }),
     [motion, locale, labels, breakpoints]

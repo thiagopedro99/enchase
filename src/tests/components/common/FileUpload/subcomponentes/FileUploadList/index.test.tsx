@@ -6,7 +6,10 @@ import { useState } from 'react'
 import { axe } from '@tests/axe.ts'
 
 import { FileUploadList } from '@components/common/FileUpload/subcomponentes/FileUploadList/index.tsx'
-import { fileUploadEn, fileUploadPtBR } from '@components/common/FileUpload/locales.ts'
+import { fileUploadEn } from '@components/common/FileUpload/locales.ts'
+import { ptBR } from '@locales/ptBR.ts'
+
+const fileUploadPtBR = { ...fileUploadEn, ...ptBR.experimental?.fileUpload }
 
 const photo = new File([new Uint8Array(1536)], 'photo.png', { type: 'image/png' })
 

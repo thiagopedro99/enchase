@@ -18,17 +18,8 @@ export const stepperEn: StepperLabels = {
   stepOf: (position, total) => `Step ${position} of ${total}`
 }
 
-export const stepperPtBR: StepperLabels = {
-  steps: 'Etapas',
-  complete: 'concluída',
-  current: 'atual',
-  upcoming: 'a fazer',
-  optional: 'opcional',
-  error: 'com erro',
-  stepOf: (position, total) => `Etapa ${position} de ${total}`
-}
-
-export const stepperLabelsFor = (locale: string, overrides: Partial<StepperLabels> | undefined): StepperLabels => ({
-  ...(locale === 'pt-BR' ? stepperPtBR : stepperEn),
+export const stepperLabelsFor = (localized: Partial<StepperLabels> | undefined, overrides: Partial<StepperLabels> | undefined): StepperLabels => ({
+  ...stepperEn,
+  ...localized,
   ...overrides
 })

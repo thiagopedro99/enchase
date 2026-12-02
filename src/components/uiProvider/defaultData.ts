@@ -1,14 +1,14 @@
 import { defaultMotionSettings } from '../../motion/defaultData.ts'
 import { baseTokens } from '../../styles/tokens/base.ts'
-import { en } from '../../locales/en.ts'
+import { enBase } from '../../locales/enBase.ts'
 
 import type { UIConfig } from './types.ts'
 
-export const defaultLabels = en.messages
+export const defaultLabels = enBase.messages
 
-export const defaultDir = en.dir
+export const defaultDir = enBase.dir
 
-export const defaultLocale = en.locale
+export const defaultLocale = enBase.locale
 
 export const defaultBreakpoints = baseTokens.breakpoints
 
