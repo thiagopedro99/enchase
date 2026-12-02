@@ -31,7 +31,7 @@ const suggestions = () => import('./pages/sugestoes/index.tsx')
 
 export const screens: Record<PageName, Record<Language, LazyExoticComponent<ComponentType<PageProps>>>> = {
   home: { 'pt-BR': screen(landing, none), en: screen(landing, none) },
-  examples: { 'pt-BR': screen(examples, none), en: screen(examples, none) },
+  examples: { 'pt-BR': screen(examples, () => import('./pages/exemplos/texts/pt-BR.tsx')), en: screen(examples, () => import('./pages/exemplos/texts/en.tsx')) },
   theme: { 'pt-BR': screen(theme, none), en: screen(theme, none) },
   forms: { 'pt-BR': screen(forms, () => import('./pages/formularios/texts/pt-BR.tsx')), en: screen(forms, () => import('./pages/formularios/texts/en.tsx')) },
   news: { 'pt-BR': screen(news, none), en: screen(news, none) },

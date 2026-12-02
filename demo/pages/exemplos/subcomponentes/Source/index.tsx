@@ -2,11 +2,13 @@ import { SegmentedControl } from 'enchase'
 import { useId, useState } from 'react'
 
 import CodeBlock from '../../../../components/CodeBlock/index.tsx'
+import { useExemplosTexts } from '../../useExemplosTexts.ts'
 import styles from './styles.module.css'
 
 import type { SourceProps } from './types.ts'
 
 const Source = ({ title, files }: SourceProps) => {
+  const { source } = useExemplosTexts()
   const [name, setName] = useState(files[0]?.name)
   const headingId = useId()
   const file = files.find((entry) => entry.name === name) ?? files[0]
@@ -18,12 +20,12 @@ const Source = ({ title, files }: SourceProps) => {
       <div className={styles.bar}>
         <div className={styles.intro}>
           <h3 id={headingId} className={styles.title}>
-            O código desta tela
+            {source.title}
           </h3>
-          <p className={styles.text}>É o mesmo arquivo que está rodando acima. Copie os {files.length} arquivos para uma pasta e importe o componente.</p>
+          <p className={styles.text}>{source.text(files.length)}</p>
         </div>
 
-        <SegmentedControl ariaLabel={`Arquivos de ${title}`} size="sm" items={files.map((entry) => ({ value: entry.name, label: entry.name }))} value={file.name} onValueChange={setName} />
+        <SegmentedControl ariaLabel={source.files(title)} size="sm" items={files.map((entry) => ({ value: entry.name, label: entry.name }))} value={file.name} onValueChange={setName} />
       </div>
 
       <div className={styles.code}>

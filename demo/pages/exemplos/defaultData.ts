@@ -22,17 +22,13 @@ import activityData from './subcomponentes/ActivityExample/defaultData.ts?raw'
 import activitySource from './subcomponentes/ActivityExample/index.tsx?raw'
 import ActivityExample from './subcomponentes/ActivityExample/index.tsx'
 
-import type { Example } from './types.ts'
+import type { ExampleDefinition } from './types.ts'
 
 export const exampleParameter = 'exemplo'
 
-export const examples: Example[] = [
+export const examples: ExampleDefinition[] = [
   {
     id: 'login',
-    label: 'Login',
-    title: 'Login',
-    summary: 'Um formulário de entrada com validação ao enviar, o botão em carregamento enquanto a resposta não chega e um aviso no fim. Nada é enviado.',
-    address: 'atlas.app/entrar',
     components: ['Card', 'Input', 'Checkbox', 'Link', 'Button', 'Divider', 'useToast'],
     Screen: LoginExample,
     files: [
@@ -42,10 +38,6 @@ export const examples: Example[] = [
   },
   {
     id: 'painel',
-    label: 'Painel',
-    title: 'Painel',
-    summary: 'Uma visão geral com números do período, metas em barras de progresso, a atividade do time e os últimos pedidos. Trocar o período troca os dados.',
-    address: 'atlas.app/visao-geral',
     components: ['SegmentedControl', 'Card', 'Badge', 'Progress', 'Avatar', 'Table'],
     Screen: DashboardExample,
     files: [
@@ -56,10 +48,6 @@ export const examples: Example[] = [
   },
   {
     id: 'tabela',
-    label: 'Tabela com filtros',
-    title: 'Tabela com filtros',
-    summary: 'Uma lista de pedidos com busca, filtro por situação e por período, ordenação e redimensionamento das colunas, seleção de linhas, a linha que abre com o histórico do pedido, ações por linha, paginação e o estado de nenhum resultado. Na tela estreita, a coluna do pedido fica fixa enquanto o resto rola.',
-    address: 'atlas.app/pedidos',
     components: ['Input', 'Select', 'DateRangePicker', 'Table', 'useTableColumnResize', 'Timeline', 'Badge', 'Menu', 'Pagination', 'EmptyState', 'Button', 'useToast'],
     Screen: OrdersExample,
     files: [
@@ -70,10 +58,6 @@ export const examples: Example[] = [
   },
   {
     id: 'registro',
-    label: 'Lista longa',
-    title: 'Lista longa',
-    summary: 'Um registro de atividade com dez mil linhas, busca e filtro por área. A tabela desenha só as linhas que estão à vista, a rolagem se comporta como se todas estivessem lá, uma linha abre com o detalhe e dois botões levam ao começo e ao fim.',
-    address: 'atlas.app/atividade',
     components: ['Table', 'useTableVirtualRows', 'Input', 'Select', 'Badge', 'EmptyState', 'Button', 'Card'],
     Screen: ActivityExample,
     files: [
@@ -84,10 +68,6 @@ export const examples: Example[] = [
   },
   {
     id: 'configuracoes',
-    label: 'Configurações',
-    title: 'Configurações',
-    summary: 'Quatro abas: perfil com validação e botão em carregamento, avisos com chaves e grupos de opção, permissões numa árvore em que marcar o grupo marca os itens, e segurança com uma confirmação antes da ação que não tem volta.',
-    address: 'atlas.app/configuracoes',
     components: ['Tabs', 'Input', 'Select', 'Textarea', 'Switch', 'RadioGroup', 'CheckboxGroup', 'Tree', 'Alert', 'ConfirmModal', 'Avatar'],
     Screen: SettingsExample,
     files: [
@@ -98,10 +78,6 @@ export const examples: Example[] = [
   },
   {
     id: 'cadastro',
-    label: 'Cadastro em etapas',
-    title: 'Cadastro em etapas',
-    summary: 'Um cadastro em três etapas: cada uma valida antes de avançar, o indicador deixa voltar às etapas já feitas, e os documentos entram por arrastar e soltar, com limite de tipo e de tamanho.',
-    address: 'atlas.app/cadastro',
     components: ['Stepper', 'FileUpload', 'Input', 'Select', 'Alert', 'Button', 'Card', 'useToast'],
     Screen: SignupExample,
     files: [

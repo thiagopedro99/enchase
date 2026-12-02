@@ -8,3 +8,9 @@
 .picker {
   max-inline-size: 40rem;
 }
+
+.note {
+  margin: 0;
+  font-size: var(--enchase-font-size-sm);
+  color: var(--enchase-color-text-secondary);
+}

@@ -2,15 +2,23 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe } from '@tests/axe.ts'
-import { renderSite } from './renderSite.tsx'
+import { en as enLocale } from '@locales/en.ts'
+import { ptBR as ptBRLocale } from '@locales/ptBR.ts'
+import { renderApp, renderSite } from './renderSite.tsx'
 
 import { defaultLook } from '@demo/pages/landing/defaultData.ts'
 import { examples } from '@demo/pages/exemplos/defaultData.ts'
+import ptBR from '@demo/pages/exemplos/texts/pt-BR.tsx'
+import en from '@demo/pages/exemplos/texts/en.tsx'
 import Exemplos from '@demo/pages/exemplos/index.tsx'
+import { paths } from '@demo/language.ts'
+
+import type { ExemplosTexts } from '@demo/pages/exemplos/texts/pt-BR.tsx'
+import type { Language } from '@demo/language.ts'
 
 const visit = (address: string) => window.history.replaceState(null, '', address)
 
-const renderPage = (onLookChange = vi.fn()) => ({ ...renderSite(<Exemplos look={defaultLook} onLookChange={onLookChange} />, { route: '/exemplos', toasts: true }), onLookChange })
+const renderPage = (onLookChange = vi.fn()) => ({ ...renderSite(<Exemplos look={defaultLook} onLookChange={onLookChange} />, { page: 'examples', texts: ptBR, route: '/exemplos', toasts: true }), onLookChange })
 
 const screenOf = (title: string) => screen.getByRole('group', { name: `Tela de exemplo: ${title}` })
 
@@ -23,7 +31,7 @@ describe('Examples page', () => {
     renderPage()
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Telas prontas para copiar')
-    expect(within(screen.getByRole('tablist', { name: 'Telas de exemplo' })).getAllByRole('tab').map((tab) => tab.textContent)).toEqual(examples.map(({ label }) => label))
+    expect(within(screen.getByRole('tablist', { name: 'Telas de exemplo' })).getAllByRole('tab').map((tab) => tab.textContent)).toEqual(examples.map(({ id }) => ptBR.examples[id].label))
     expect(screen.getByRole('tab', { name: 'Login' })).toHaveAttribute('aria-selected', 'true')
     expect(within(screenOf('Login')).getByRole('heading', { name: 'Entrar na sua conta' })).toBeVisible()
   })
@@ -461,3 +469,137 @@ describe('Signup example', () => {
   })
 })
 
+
+const renderEnglish = (onLookChange = vi.fn()) => ({ ...renderSite(<Exemplos look={defaultLook} onLookChange={onLookChange} />, { language: 'en', page: 'examples', texts: en, locale: enLocale, route: paths.en.examples, toasts: true }), onLookChange })
+
+const englishScreenOf = (title: string) => screen.getByRole('group', { name: `Example screen: ${title}` })
+
+describe('Examples page in English', () => {
+  it('opens on the sign-in screen, with one tab for each example, and says that the screens are in Portuguese', () => {
+    renderEnglish()
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ready-made screens to copy')
+    expect(within(screen.getByRole('tablist', { name: 'Example screens' })).getAllByRole('tab').map((tab) => tab.textContent)).toEqual(examples.map(({ id }) => en.examples[id].label))
+    expect(screen.getByRole('tab', { name: 'Sign in' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByText('The sample screens are written in Portuguese. The code works the same in any language.')).toBeInTheDocument()
+    expect(within(englishScreenOf('Sign in')).getByRole('heading', { name: 'Entrar na sua conta' })).toBeVisible()
+    expect(document.title).toBe('Examples · Enchase')
+  })
+
+  it('says nothing about the language of the screens in Portuguese', () => {
+    renderPage()
+
+    expect(screen.queryByText(/portugu/i)).not.toBeInTheDocument()
+  })
+
+  it('opens the example that the same address names in Portuguese, and writes the chosen id in the address', async () => {
+    const user = userEvent.setup()
+
+    visit('/en/examples?exemplo=tabela')
+
+    const { unmount } = renderEnglish()
+
+    expect(screen.getByRole('tab', { name: 'Table with filters' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByText('atlas.app/orders')).toBeInTheDocument()
+
+    unmount()
+    visit('/en/examples')
+    renderEnglish()
+
+    await user.click(screen.getByRole('tab', { name: 'Dashboard' }))
+
+    expect(window.location.search).toBe('?exemplo=painel')
+    expect(screen.getByRole('tab', { name: 'Dashboard' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('asks for the style that the visitor picks by its English name', async () => {
+    const user = userEvent.setup()
+    const { onLookChange } = renderEnglish()
+
+    await user.click(within(screen.getByRole('radiogroup', { name: 'Style of the screens' })).getByRole('radio', { name: 'Workbench' }))
+
+    expect(onLookChange).toHaveBeenCalledWith({ ...defaultLook, style: 'workbench' })
+  })
+
+  it('names the files of the example and says how many to copy, and switches between them', async () => {
+    const user = userEvent.setup()
+
+    visit('/en/examples?exemplo=painel')
+    renderEnglish()
+
+    const panel = screen.getByRole('tabpanel', { name: 'Dashboard' })
+    const files = within(panel).getByRole('radiogroup', { name: 'Files for Dashboard' })
+
+    expect(within(panel).getByRole('heading', { level: 3, name: 'The code of this screen' })).toBeInTheDocument()
+    expect(within(panel).getByText('It is the same file that is running above. Copy the 3 files into a folder and import the component.')).toBeInTheDocument()
+    expect(within(panel).getByRole('list', { name: 'Components used in this screen' })).toBeInTheDocument()
+
+    await user.click(within(files).getByRole('radio', { name: 'defaultData.ts' }))
+
+    expect(within(panel).getByLabelText('defaultData.ts')).toHaveTextContent('export const periods')
+    expect(within(panel).getByRole('button', { name: 'Copy: defaultData.ts' })).toBeInTheDocument()
+  })
+
+  it('opens from the English address, with no notice that the page is untranslated', async () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+    visit(paths.en.examples)
+    await renderApp()
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Ready-made screens to copy' })).toBeInTheDocument()
+    expect(screen.queryByText('This page has not been translated yet')).not.toBeInTheDocument()
+  })
+
+  it.each(examples.map(({ id }) => id))('never skips a heading level and has no axe violations in the %s example', async (id) => {
+    visit(`/en/examples?exemplo=${id}`)
+
+    const { container } = renderEnglish()
+
+    headingLevels().forEach((level, index, levels) => expect(level - (levels[index - 1] ?? 0)).toBeLessThanOrEqual(1))
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})
+
+const attributes = ['aria-label', 'title', 'placeholder', 'alt']
+
+const screenSelector = '[role="group"][aria-label^="Tela de exemplo: "], [role="group"][aria-label^="Example screen: "]'
+
+const insideScreen = (node: Node) => Boolean(node.parentElement?.closest(screenSelector))
+
+const textsOf = (language: Language, texts: ExemplosTexts, id: string) => {
+  visit(`${paths[language].examples}?exemplo=${id}`)
+
+  const { container, unmount } = renderSite(<Exemplos look={defaultLook} onLookChange={vi.fn()} />, { language, page: 'examples', texts, locale: language === 'en' ? enLocale : ptBRLocale, route: paths[language].examples, toasts: true })
+  const found = new Set<string>([document.title])
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT)
+
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!insideScreen(node) && !node.parentElement?.closest('code, pre, style, script')) found.add((node.textContent ?? '').replace(/\s+/g, ' ').trim())
+  }
+
+  container.querySelectorAll('[aria-label], [title], [placeholder], [alt]').forEach((element) => {
+    if (!insideScreen(element)) attributes.forEach((attribute) => found.add(element.getAttribute(attribute) ?? ''))
+  })
+
+  unmount()
+
+  return [...found].filter((text) => /\p{L}/u.test(text))
+}
+
+describe('Nothing left in Portuguese on the examples page', () => {
+  const sameInBoth = ['Enchase', 'Material 2', 'Material 3', 'shadcn', 'Workbench', 'GitHub', 'npm', 'index.tsx', 'defaultData.ts', 'styles.module.css', 'tsx', 'css']
+
+  it('has no text of the Portuguese page in the English one, around the sample screen and its code panel, in any of the six examples, except proper nouns, file names and component names', () => {
+    const componentNames = new Set(examples.flatMap(({ components }) => components))
+
+    examples.forEach(({ id }) => {
+      const portuguese = new Set(textsOf('pt-BR', ptBR, id))
+      const english = textsOf('en', en, id)
+
+      expect(
+        english.filter((text) => portuguese.has(text) && !sameInBoth.includes(text) && !componentNames.has(text)),
+        id
+      ).toEqual([])
+      expect(english.length, id).toBeGreaterThan(20)
+    })
+  })
+})
