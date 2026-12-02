@@ -126,6 +126,30 @@ describe('Site in English', () => {
     expect(within(menu('Main navigation')).getByRole('link', { name: 'Theme' })).toHaveAttribute('href', '/en/theme')
   })
 
+  it('tells the browser and the crawlers the address of the page in each language, and describes the site in the language of the page', async () => {
+    const description = document.createElement('meta')
+
+    description.name = 'description'
+    description.content = ptBR.description
+    document.head.append(description)
+    visit('/en/theme')
+
+    const first = await renderApp()
+    const alternates = () => [...document.head.querySelectorAll('link[rel="alternate"]')].map((link) => `${link.getAttribute('hreflang')} ${link.getAttribute('href')}`)
+
+    expect(alternates()).toEqual([`pt-BR ${window.location.origin}/tema`, `en ${window.location.origin}/en/theme`, `x-default ${window.location.origin}/tema`])
+    expect(description.content).toBe(en.description)
+
+    first.unmount()
+    visit('/novidades')
+    await renderApp()
+
+    expect(alternates()).toEqual([`pt-BR ${window.location.origin}/novidades`, `en ${window.location.origin}/en/news`, `x-default ${window.location.origin}/novidades`])
+    expect(description.content).toBe(ptBR.description)
+
+    description.remove()
+  })
+
   it('offers the same page in the other language, with the rest of the address, and remembers the choice', async () => {
     const user = userEvent.setup()
 

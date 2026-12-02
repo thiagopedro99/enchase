@@ -1,5 +1,6 @@
 export const ptBR = {
   name: 'Português',
+  description: 'Componentes React acessíveis e configuráveis, prontos para usar. WCAG 2.2 AA, movimento padronizado e cinco estilos visuais.',
   navigation: {
     home: 'Início',
     examples: 'Exemplos',

@@ -2,6 +2,7 @@ import type { SiteTexts } from './pt-BR.ts'
 
 export const en: SiteTexts = {
   name: 'English',
+  description: 'Accessible, configurable React components, ready to use. WCAG 2.2 AA, standardized motion and five visual styles.',
   navigation: {
     home: 'Home',
     examples: 'Examples',

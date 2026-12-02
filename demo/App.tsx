@@ -7,6 +7,7 @@ import { navigate, usePath, useSearch } from './router.ts'
 import { themeOf } from './pages/landing/defaultData.ts'
 import { lookOf } from './pages/tema/defaultData.ts'
 import { SiteProvider } from './site.ts'
+import { syncHead } from './head.ts'
 import { screens } from './screens.ts'
 import { siteOf } from './siteOf.ts'
 import styles from './styles.module.css'
@@ -24,8 +25,8 @@ const App = () => {
   const site = useMemo(() => siteOf(language, page, search), [language, page, search])
 
   useEffect(() => {
-    document.documentElement.lang = language
-  }, [language])
+    syncHead(site)
+  }, [site])
 
   return (
     <ColorModeProvider theme={theme}>
