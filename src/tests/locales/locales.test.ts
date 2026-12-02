@@ -68,9 +68,9 @@ describe('locales', () => {
     }
   })
 
-  it('writes in the English locale the same texts that each experimental piece keeps as its fallback', () => {
+  it('builds the English locale from the very English that each experimental piece keeps as its fallback', () => {
     for (const [piece, texts] of Object.entries(pieces)) {
-      expect(textsOf((en.experimental as Record<string, Texts>)[piece]), piece).toEqual(textsOf(texts))
+      expect((en.experimental as Record<string, Texts>)[piece], piece).toBe(texts)
     }
   })
 
