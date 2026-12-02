@@ -1,12 +1,12 @@
 import { createElement, lazy } from 'react'
 
+import { dictionaries } from './dictionaries.ts'
 import { TextsProvider } from './site.ts'
 
 import type { Language, PageName } from './language.ts'
+import type { Loader } from './dictionaries.ts'
 import type { PageProps } from './types.ts'
 import type { ComponentType, LazyExoticComponent } from 'react'
-
-type Loader<Value> = () => Promise<{ default: Value }>
 
 const screen = (page: Loader<ComponentType<PageProps>>, texts: Loader<unknown>) =>
   lazy(async () => {
@@ -27,11 +27,12 @@ const news = () => import('./pages/novidades/index.tsx')
 
 const suggestions = () => import('./pages/sugestoes/index.tsx')
 
-export const screens: Record<PageName, Record<Language, LazyExoticComponent<ComponentType<PageProps>>>> = {
-  home: { 'pt-BR': screen(landing, () => import('./pages/landing/texts/pt-BR.tsx')), en: screen(landing, () => import('./pages/landing/texts/en.tsx')) },
-  examples: { 'pt-BR': screen(examples, () => import('./pages/exemplos/texts/pt-BR.tsx')), en: screen(examples, () => import('./pages/exemplos/texts/en.tsx')) },
-  theme: { 'pt-BR': screen(theme, () => import('./pages/tema/texts/pt-BR.tsx')), en: screen(theme, () => import('./pages/tema/texts/en.tsx')) },
-  forms: { 'pt-BR': screen(forms, () => import('./pages/formularios/texts/pt-BR.tsx')), en: screen(forms, () => import('./pages/formularios/texts/en.tsx')) },
-  news: { 'pt-BR': screen(news, () => import('./pages/novidades/texts/pt-BR.tsx')), en: screen(news, () => import('./pages/novidades/texts/en.tsx')) },
-  suggestions: { 'pt-BR': screen(suggestions, () => import('./pages/sugestoes/texts/pt-BR.tsx')), en: screen(suggestions, () => import('./pages/sugestoes/texts/en.tsx')) }
-}
+const pages: Record<PageName, Loader<ComponentType<PageProps>>> = { home: landing, examples, theme, forms, news, suggestions }
+
+const pageNames = Object.keys(pages) as PageName[]
+
+const screensOf = (language: Language) => Object.fromEntries(pageNames.map((page) => [page, screen(pages[page], dictionaries[page][language])])) as Record<PageName, LazyExoticComponent<ComponentType<PageProps>>>
+
+const byLanguage = { 'pt-BR': screensOf('pt-BR'), en: screensOf('en') }
+
+export const screens = Object.fromEntries(pageNames.map((page) => [page, { 'pt-BR': byLanguage['pt-BR'][page], en: byLanguage.en[page] }])) as Record<PageName, Record<Language, LazyExoticComponent<ComponentType<PageProps>>>>

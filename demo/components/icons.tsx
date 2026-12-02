@@ -30,3 +30,10 @@ export const GithubIcon = (props: SiteIconProps) => (
     <path d="M9 18c-4.51 2-5-2-7-2" />
   </Icon>
 )
+
+export const SearchIcon = (props: SiteIconProps) => (
+  <Icon name="search" {...props}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5" />
+  </Icon>
+)

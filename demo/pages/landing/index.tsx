@@ -3,7 +3,7 @@ import { useEffect, useMemo } from 'react'
 
 import { navigationSectionsOf, sectionIds } from './defaultData.ts'
 import Playground from './subcomponentes/Playground/index.tsx'
-import LanguageLink from '../../components/LanguageLink/index.tsx'
+import SiteActions from '../../components/SiteActions/index.tsx'
 import { brand, footerPropsOf, pageLinksOf } from '../../defaultData.ts'
 import { useSite } from '../../site.ts'
 import Marquee from './subcomponentes/Marquee/index.tsx'
@@ -35,7 +35,7 @@ const Landing = ({ look, onLookChange }: LandingProps) => {
   useDensity(look.compact)
 
   return (
-    <Layout className={styles.landing} navigation="navbar" translucent maxWidth="full" padding={false} brand={brand} navigationSections={navigationSections} activePageSectionId={activeSectionId} footerProps={footerProps} persistentActions={<LanguageLink />}>
+    <Layout className={styles.landing} navigation="navbar" translucent maxWidth="full" padding={false} brand={brand} navigationSections={navigationSections} activePageSectionId={activeSectionId} footerProps={footerProps} persistentActions={<SiteActions />}>
       {!translated && (
         <Container maxWidth="xl" className={styles.notice}>
           <Alert variant="info" title={texts.untranslated.title}>

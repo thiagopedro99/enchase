@@ -2,7 +2,7 @@ import { Alert, Container, Layout } from 'enchase'
 import { useEffect, useMemo } from 'react'
 
 import { brand, footerPropsOf, siteNavigationOf } from '../../defaultData.ts'
-import LanguageLink from '../LanguageLink/index.tsx'
+import SiteActions from '../SiteActions/index.tsx'
 import { useSite } from '../../site.ts'
 import styles from './styles.module.css'
 
@@ -30,7 +30,7 @@ const SitePage = ({ title, actions, children }: SitePageProps) => {
       persistentActions={
         <>
           {actions}
-          <LanguageLink />
+          <SiteActions />
         </>
       }
     >

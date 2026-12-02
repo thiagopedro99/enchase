@@ -1,0 +1,17 @@
+.dialog {
+  align-self: flex-start;
+  margin-block-start: clamp(1rem, 10vh, 6rem);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--enchase-space-md);
+  min-block-size: 22rem;
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--enchase-font-size-sm);
+  color: var(--enchase-color-text-secondary);
+}

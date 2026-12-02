@@ -85,6 +85,8 @@ The site speaks Portuguese and English, and the address says which: `/tema` and 
 - `demo/screens.ts` loads each page with the texts of one language only, on demand, so a visitor never downloads the other language.
 - A page that has no English texts yet is listed in `untranslated` in `demo/language.ts`: its English address shows the Portuguese page with a notice, and the first visit of a browser in another language is not sent there.
 
+The search of the site (the button in the top bar, Ctrl K or `/`) is `demo/components/Search`, built with the `Modal` and the `Combobox` of the library. Its index is made when the dialog first opens, never before: `demo/search/site.ts` reads the dictionaries of the pages in the language of the visitor (pages, sections, examples, lessons and one entry for each version of `/novidades`), and `demo/search/docs.ts` fetches `index.json` from the Storybook under `/docs/`, so every docs page and every story is found with no list to keep by hand; when that file cannot be read the search still covers the site. A new page or a new section with an anchor gets its entry in `demo/search/site.ts`.
+
 The page `/tema` builds a theme from the choices of the visitor (`demo/pages/tema`): it keeps them in the address, as `?estilo=workbench&cor=BE123C&cantos=pill`, so a link opens the same theme, and it only writes what differs from the default look.
 
 The page `/formularios` is the forms guide of the site, in Portuguese (`demo/pages/formularios`). Each form in it is one file under `subcomponentes`, and the page shows that same file as the code, so a form there only imports what an app can install (`enchase`, React, `react-hook-form`, `@hookform/resolvers` and `zod`) and has no comment; a test checks both.
