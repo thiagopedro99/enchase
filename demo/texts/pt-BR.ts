@@ -23,7 +23,7 @@ export const ptBR = {
     placeholder: 'Um componente, uma página, uma versão',
     hint: 'Digite para buscar nas páginas do site, nas versões e na documentação dos componentes. As setas escolhem e Enter abre.',
     docs: 'Documentação',
-    labelOf: (title: string, context: string) => (context ? `${title} (${context})` : title)
+    site: 'Site'
   },
   untranslated: {
     title: 'Esta página ainda não foi traduzida',

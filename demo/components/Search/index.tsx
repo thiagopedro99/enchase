@@ -17,6 +17,7 @@ const typing = (target: EventTarget | null) => target instanceof HTMLElement && 
 const Search = () => {
   const { language, texts, paths } = useSite()
   const field = useRef<HTMLInputElement>(null)
+  const body = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [index, setIndex] = useState<{ language: string; entries: SearchEntry[] }>()
@@ -58,7 +59,7 @@ const Search = () => {
     return query.trim() ? search(entries, query, resultLimit) : entries.filter(({ id }) => pageIds.includes(id))
   }, [entries, query])
 
-  const options = useMemo(() => found.map(({ id, title, context }) => ({ value: id, label: texts.search.labelOf(title, context) })), [found, texts])
+  const options = useMemo(() => found.map(({ id, title, group, description }) => ({ value: id, label: title, group, ...(description ? { description } : {}) })), [found])
 
   const close = () => {
     setOpen(false)
@@ -85,9 +86,9 @@ const Search = () => {
       </Tooltip>
 
       <Modal open={open} onClose={close} title={texts.search.title} size="md" initialFocus={field} className={styles.dialog}>
-        <div className={styles.body}>
+        <div ref={body} className={styles.body}>
           <p className={styles.hint}>{texts.search.hint}</p>
-          <Combobox ref={field} label={texts.search.label} placeholder={texts.search.placeholder} options={options} filter={false} loading={open && !entries} value={null} fullWidth open onInputChange={setQuery} onValueChange={go} />
+          <Combobox ref={field} label={texts.search.label} placeholder={texts.search.placeholder} options={options} filter={false} loading={open && !entries} value={null} fullWidth open container={() => body.current} onInputChange={setQuery} onValueChange={go} />
         </div>
       </Modal>
     </>

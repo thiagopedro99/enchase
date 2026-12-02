@@ -16,7 +16,7 @@ import Search from '@demo/components/Search/index.tsx'
 import type { SearchEntry } from '@demo/search/types.ts'
 import type { Language } from '@demo/language.ts'
 
-const entry = (title: string, more: Partial<SearchEntry> = {}): SearchEntry => ({ id: title, title, context: '', text: '', href: `/${title}`, weight: 0, ...more })
+const entry = (title: string, more: Partial<SearchEntry> = {}): SearchEntry => ({ id: title, title, group: '', text: '', href: `/${title}`, weight: 0, ...more })
 
 const titles = (entries: SearchEntry[]) => entries.map(({ title }) => title)
 
@@ -54,7 +54,7 @@ afterEach(() => {
 })
 
 describe('Ranking of the search', () => {
-  const entries = [entry('Tabela com filtros', { context: 'Exemplos' }), entry('Table', { weight: 3 }), entry('Timeline'), entry('Formulários', { text: 'validação com tabela de campos' }), entry('Configurações')]
+  const entries = [entry('Tabela com filtros', { description: 'Exemplos' }), entry('Table', { weight: 3 }), entry('Timeline'), entry('Formulários', { text: 'validação com tabela de campos' }), entry('Configurações')]
 
   it('finds nothing for an empty query', () => {
     expect(search(entries, '  ', 10)).toEqual([])
@@ -87,7 +87,7 @@ describe('Entries of the documentation', () => {
   it('turns a docs page into the name of the component and a story into the component and the story, with the address of each', () => {
     const entries = docsEntriesOf(stories, 'Documentação')
 
-    expect(entries.find(({ id }) => id === 'docs-components-table--docs')).toMatchObject({ title: 'Table', context: 'Documentação', native: true, href: expect.stringMatching(/\?path=\/docs\/components-table--docs$/) })
+    expect(entries.find(({ id }) => id === 'docs-components-table--docs')).toMatchObject({ title: 'Table', group: 'Documentação', description: 'Components', native: true, href: expect.stringMatching(/\?path=\/docs\/components-table--docs$/) })
     expect(entries.find(({ id }) => id === 'docs-components-table--sortable')).toMatchObject({ title: 'Table: Sortable', family: 'Components/Table', href: expect.stringMatching(/\?path=\/story\/components-table--sortable$/) })
     expect(entries.find(({ id }) => id === 'docs-system-forms-guide--docs')?.title).toBe('Forms guide')
     expect(docsEntriesOf({}, 'Documentação')).toEqual([])
@@ -120,7 +120,7 @@ describe('Entries of the site', () => {
 })
 
 describe('Search of the site', () => {
-  it('opens from its button on the pages of the site, with no axe violations besides the list that the library draws outside the landmarks', async () => {
+  it('opens from its button on the pages of the site, with the list inside the dialog and no axe violations', async () => {
     const user = userEvent.setup()
     const { baseElement } = renderSearch()
 
@@ -131,8 +131,10 @@ describe('Search of the site', () => {
     expect(screen.getByRole('dialog', { name: 'Buscar' })).toBeInTheDocument()
     expect(await screen.findByRole('option', { name: 'Início' })).toBeInTheDocument()
     expect(optionsShown()).toEqual(['Início', 'Exemplos', 'Tema', 'Formulários', 'Novidades', 'Sugestões'])
+    expect(within(screen.getByRole('group', { name: 'Site' })).getAllByRole('option')).toHaveLength(6)
+    expect(screen.getByRole('dialog')).toContainElement(screen.getByRole('listbox'))
     expect(field()).toHaveFocus()
-    expect(await axe(baseElement, { rules: { region: { enabled: false } } })).toHaveNoViolations()
+    expect(await axe(baseElement)).toHaveNoViolations()
   })
 
   it('opens with Ctrl K and with the slash, but not while the visitor is typing somewhere', async () => {
@@ -167,18 +169,22 @@ describe('Search of the site', () => {
     await screen.findByRole('option', { name: 'Início' })
     await user.type(field(), 'table')
 
-    expect(optionsShown().slice(0, 4)).toEqual(['Table (Documentação)', 'Table: Small (Documentação)', 'Table: Striped (Documentação)', 'Table: Bordered (Documentação)'])
-    expect(optionsShown()).not.toContain('Table: Sortable (Documentação)')
+    const docs = () => within(screen.getByRole('group', { name: 'Documentação' })).getAllByRole('option')
+
+    expect(docs().map((option) => option.getAttribute('aria-labelledby') ?? option.textContent)).toHaveLength(4)
+    expect(screen.getByRole('option', { name: 'Table' })).toHaveAccessibleDescription('Components')
+    expect(screen.getByRole('option', { name: 'Table: Small' })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: 'Table: Sortable' })).not.toBeInTheDocument()
 
     await user.clear(field())
     await user.type(field(), '0.34')
 
-    expect(optionsShown()).toEqual(['0.34.0: Tabelas com milhares de linhas (Novidades)'])
+    expect(within(screen.getByRole('group', { name: 'Novidades' })).getAllByRole('option').map((option) => option.textContent)).toEqual(['0.34.0: Tabelas com milhares de linhas'])
 
     await user.clear(field())
     await user.type(field(), 'servidor')
 
-    expect(optionsShown()[0]).toBe('O erro que vem do servidor (Formulários)')
+    expect(screen.getByRole('option', { name: 'O erro que vem do servidor' })).toHaveAccessibleDescription('Formulários')
   })
 
   it('goes to the place that was chosen and closes', async () => {
@@ -188,7 +194,7 @@ describe('Search of the site', () => {
     await user.click(screen.getByRole('button', { name: 'Buscar' }))
     await screen.findByRole('option', { name: 'Início' })
     await user.type(field(), 'lista longa')
-    await user.click(screen.getByRole('option', { name: 'Lista longa (Exemplos)' }))
+    await user.click(screen.getByRole('option', { name: 'Lista longa' }))
 
     expect(`${window.location.pathname}${window.location.search}`).toBe('/exemplos?exemplo=registro')
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
@@ -220,7 +226,7 @@ describe('Search of the site', () => {
     expect(screen.getByRole('dialog', { name: 'Search' })).toBeInTheDocument()
 
     await user.type(field(), 'long list')
-    await user.click(screen.getByRole('option', { name: 'Long list (Examples)' }))
+    await user.click(screen.getByRole('option', { name: 'Long list' }))
 
     expect(`${window.location.pathname}${window.location.search}`).toBe('/en/examples?exemplo=registro')
   })

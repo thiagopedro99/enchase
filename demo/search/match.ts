@@ -29,7 +29,7 @@ export const search = (entries: SearchEntry[], query: string, limit: number) => 
     .map((entry) => {
       const title = plain(entry.title)
       const titleWords = wordsOf(entry.title)
-      const text = plain(`${entry.context} ${entry.text}`)
+      const text = plain(`${entry.group} ${entry.description ?? ''} ${entry.text}`)
       const scores = tokens.map((token) => scoreOf(token, title, titleWords, text))
 
       return { entry, score: scores.includes(0) ? 0 : scores.reduce((sum, score) => sum + score, 0) + entry.weight }

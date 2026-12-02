@@ -1,7 +1,8 @@
 export interface SearchEntry {
   id: string
   title: string
-  context: string
+  group: string
+  description?: string
   text: string
   href: string
   native?: boolean

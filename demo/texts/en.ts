@@ -25,7 +25,7 @@ export const en: SiteTexts = {
     placeholder: 'A component, a page, a version',
     hint: 'Type to search the pages of the site, the versions and the documentation of the components. The arrows choose and Enter opens.',
     docs: 'Documentation',
-    labelOf: (title, context) => (context ? `${title} (${context})` : title)
+    site: 'Site'
   },
   untranslated: {
     title: 'This page has not been translated yet',

@@ -20,7 +20,7 @@ const load = async <Texts>(page: PageName, language: Language) => (await diction
 
 const titled = (value: unknown): value is { title: string; text: string } => typeof value === 'object' && value !== null && 'title' in value && 'text' in value && typeof value.title === 'string' && typeof value.text === 'string'
 
-export const siteEntries = async (language: Language, paths: Record<PageName, string>, { navigation }: SiteTexts): Promise<SearchEntry[]> => {
+export const siteEntries = async (language: Language, paths: Record<PageName, string>, { navigation, search }: SiteTexts): Promise<SearchEntry[]> => {
   const [landing, examples, theme, forms, news, suggestions] = await Promise.all([
     load<LandingTexts>('home', language),
     load<ExemplosTexts>('examples', language),
@@ -30,9 +30,11 @@ export const siteEntries = async (language: Language, paths: Record<PageName, st
     load<SugestoesTexts>('suggestions', language)
   ])
 
-  const page = (name: PageName, text: string): SearchEntry => ({ id: `page-${name}`, title: navigation[name], context: '', text, href: paths[name], weight: pageWeight })
+  const page = (name: PageName, text: string): SearchEntry => ({ id: `page-${name}`, title: navigation[name], group: search.site, text, href: paths[name], weight: pageWeight })
 
-  const part = (id: string, name: PageName, title: string, text: string, suffix: string): SearchEntry => ({ id, title, context: navigation[name], text, href: `${paths[name]}${suffix}`, weight: partWeight })
+  const part = (id: string, name: PageName, title: string, text: string, suffix: string): SearchEntry => ({ id, title, group: search.site, description: navigation[name], text, href: `${paths[name]}${suffix}`, weight: partWeight })
+
+  const release = (id: string, title: string, text: string, suffix: string): SearchEntry => ({ id, title, group: navigation.news, text, href: `${paths.news}${suffix}`, weight: partWeight })
 
   return [
     page('home', landing.hero.lead),
@@ -54,7 +56,7 @@ export const siteEntries = async (language: Language, paths: Record<PageName, st
     ...releases.map(({ version }) => {
       const { title, summary, groups } = news.releases[version]
 
-      return part(`news-${version}`, 'news', `${version}: ${title}`, `${summary} ${Object.values(groups).flat().join(' ')}`, `#${anchorOf(version)}`)
+      return release(`news-${version}`, `${version}: ${title}`, `${summary} ${Object.values(groups).flat().join(' ')}`, `#${anchorOf(version)}`)
     }),
     page('suggestions', `${suggestions.header.title} ${suggestions.header.lead}`)
   ].filter(({ title }) => title !== '')
