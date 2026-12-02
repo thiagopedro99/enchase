@@ -1,0 +1,26 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.label {
+  box-sizing: border-box;
+  margin: 0;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow-wrap: anywhere;
+}
+
+:where(.label) {
+  padding-block: var(--enchase-combobox-group-label-padding-block, var(--enchase-space-sm) var(--enchase-space-xs));
+  padding-inline: var(--enchase-combobox-group-label-padding-inline, var(--enchase-combobox-option-padding-inline, var(--enchase-space-md)));
+  font-family: inherit;
+  font-size: var(--enchase-combobox-group-label-font-size, var(--enchase-font-size-sm));
+  font-weight: var(--enchase-combobox-group-label-font-weight, var(--enchase-font-weight-semibold));
+  line-height: var(--enchase-combobox-group-label-line-height, var(--enchase-line-height-normal, 1.5));
+  color: var(--enchase-combobox-group-label-color, var(--enchase-color-text-secondary));
+}

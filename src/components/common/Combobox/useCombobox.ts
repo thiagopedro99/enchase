@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 
 import { visibleOptions } from './filterOptions.ts'
+import { arrangeOptions } from './groupOptions.ts'
 import { useControllableState } from '@hooks/useControllableState.ts'
 import { useListNavigation } from '@hooks/useListNavigation.ts'
 
@@ -39,7 +40,8 @@ export const useCombobox = ({ options, multiple, value, defaultValue, onValueCha
   const labelOf = (optionValue: string) => options.find((option) => option.value === optionValue)?.label ?? remembered.get(optionValue)
   const selectedLabel = !multiple && selected[0] !== undefined ? (labelOf(selected[0]) ?? '') : ''
   const text = typed ?? selectedLabel
-  const visible = useMemo(() => visibleOptions(options, typed ?? '', filter), [options, typed, filter])
+  const arranged = useMemo(() => arrangeOptions(options), [options])
+  const visible = useMemo(() => visibleOptions(arranged, typed ?? '', filter), [arranged, typed, filter])
   const navigate = useListNavigation({ items: visible.map((option) => ({ disabled: option.disabled })) })
   const shown = isOpen && !disabled
   const searching = typed !== null && typed.trim() !== '' && !loading

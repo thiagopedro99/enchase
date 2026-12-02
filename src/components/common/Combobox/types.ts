@@ -6,6 +6,8 @@ import type { MotionOverride } from '@motion/types.ts'
 export interface ComboboxOption {
   value: string
   label: string
+  description?: string | undefined
+  group?: string | undefined
   disabled?: boolean | undefined
 }
 

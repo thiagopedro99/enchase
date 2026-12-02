@@ -180,4 +180,45 @@ describe('ComboboxOptions', () => {
 
     expect(await axe(container)).toHaveNoViolations()
   })
+
+  it('names an option by its label and describes it by its description, with ids built from the id of the option', () => {
+    renderWithProviders(<Harness options={[{ value: 'a', label: 'Alpha', description: 'First letter' }, ...fruits]} />)
+    const alpha = option('Alpha')
+
+    expect(alpha).toHaveAttribute('aria-labelledby', 'fruit-option-0-label')
+    expect(alpha).toHaveAttribute('aria-describedby', 'fruit-option-0-description')
+    expect(alpha).toHaveAccessibleDescription('First letter')
+    expect(option('Apple')).not.toHaveAttribute('aria-labelledby')
+  })
+
+  it('wraps the options of a group, which is named by its heading, and numbers the options across the groups', () => {
+    renderWithProviders(
+      <Harness
+        options={[
+          { value: 'n', label: 'None' },
+          { value: 'a', label: 'Alpha', group: 'Greek' },
+          { value: 'b', label: 'Beta', group: 'Greek' }
+        ]}
+      />
+    )
+
+    expect(screen.getByRole('group', { name: 'Greek' }).querySelectorAll('[role="option"]')).toHaveLength(2)
+    expect(screen.getAllByRole('option').map((item) => item.id)).toEqual(['fruit-option-0', 'fruit-option-1', 'fruit-option-2'])
+    expect(screen.getByRole('group', { name: 'Greek' }).firstElementChild).toHaveAttribute('id', 'fruit-group-1')
+  })
+
+  it('has no accessibility violations with descriptions and groups', async () => {
+    const { container } = renderWithProviders(
+      <Harness
+        selected={['a']}
+        active={0}
+        options={[
+          { value: 'a', label: 'Alpha', description: 'First letter', group: 'Greek' },
+          { value: 'b', label: 'Beta', group: 'Greek' }
+        ]}
+      />
+    )
+
+    expect(await axe(container)).toHaveNoViolations()
+  })
 })
