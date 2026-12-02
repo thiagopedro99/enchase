@@ -22,4 +22,5 @@ export const visibleTexts = (root: ParentNode = document.body) => {
   return found
 }
 
-export const leftInPortuguese = (portuguese: Set<string>, english: Set<string>, allowed: string[]) => [...english].filter((text) => portuguese.has(text) && !allowed.includes(text))
+export const leftInPortuguese = (portuguese: Set<string>, english: Set<string>, allowed: (string | RegExp)[]) =>
+  [...english].filter((text) => portuguese.has(text) && !allowed.some((item) => (typeof item === 'string' ? item === text : item.test(text))))

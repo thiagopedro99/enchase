@@ -7,6 +7,7 @@ import { renderApp, renderSite } from './renderSite.tsx'
 import { snippetOf } from '@demo/pages/landing/subcomponentes/Playground/defaultData.ts'
 import { defaultLook, themeOf } from '@demo/pages/landing/defaultData.ts'
 import { lookOf, searchOf } from '@demo/pages/tema/defaultData.ts'
+import ptBR from '@demo/pages/tema/texts/pt-BR.tsx'
 import Tema from '@demo/pages/tema/index.tsx'
 
 import type { Look } from '@demo/pages/landing/types.ts'
@@ -17,7 +18,7 @@ const custom: Look = { style: 'workbench', brand: '#BE123C', shape: 'pill', font
 
 const customAddress = '/tema?estilo=workbench&cor=BE123C&cantos=pill&fonte=serif&densidade=compacta'
 
-const renderPage = (look = defaultLook, onLookChange = vi.fn()) => ({ ...renderSite(<Tema look={look} onLookChange={onLookChange} />, { route: '/tema', toasts: true }), onLookChange })
+const renderPage = (look = defaultLook, onLookChange = vi.fn()) => ({ ...renderSite(<Tema look={look} onLookChange={onLookChange} />, { route: '/tema', texts: ptBR, page: 'theme', toasts: true }), onLookChange })
 
 const code = () => screen.getByLabelText('O tema no seu app', { selector: 'pre' })
 
