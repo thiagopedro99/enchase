@@ -5,13 +5,13 @@ import { axe } from '@tests/axe.ts'
 import { renderApp, renderSite } from './renderSite.tsx'
 
 import StylePicker from '@demo/pages/landing/subcomponentes/StylePicker/index.tsx'
-import { steps } from '@demo/pages/landing/subcomponentes/Steps/defaultData.ts'
+import ptBR from '@demo/pages/landing/texts/pt-BR.tsx'
 import { highlight } from '@demo/components/CodeBlock/highlight.ts'
 import { defaultLook } from '@demo/pages/landing/defaultData.ts'
 import { docsUrl, repositoryUrl } from '@demo/defaultData.ts'
 import Landing from '@demo/pages/landing/index.tsx'
 
-const renderLanding = (onLookChange = vi.fn()) => ({ ...renderSite(<Landing look={defaultLook} onLookChange={onLookChange} />, { toasts: true }), onLookChange })
+const renderLanding = (onLookChange = vi.fn()) => ({ ...renderSite(<Landing look={defaultLook} onLookChange={onLookChange} />, { texts: ptBR, toasts: true }), onLookChange })
 
 const group = (name: string) => screen.getByRole('radiogroup', { name })
 
@@ -275,7 +275,7 @@ describe('Landing features', () => {
 
 describe('Landing code', () => {
   it('keeps every character of the code when it colors the tokens', () => {
-    for (const { blocks } of steps) {
+    for (const { blocks } of ptBR.steps.items) {
       for (const { code, language } of blocks) {
         expect(
           highlight(code, language)
