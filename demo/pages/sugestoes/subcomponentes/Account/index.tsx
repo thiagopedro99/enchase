@@ -17,7 +17,7 @@ const Account = ({ account, onLeave }: AccountProps) => {
   if (account.status === 'anonymous') {
     return (
       <ButtonLink href={loginUrl} native variant="outline" size="sm" className={styles.login} aria-label={texts.signInLabel} onClick={remember}>
-        <GithubIcon size={16} />
+        <GithubIcon size={16} className={styles.mark} />
         {texts.signIn}
       </ButtonLink>
     )
@@ -27,7 +27,7 @@ const Account = ({ account, onLeave }: AccountProps) => {
     <div className={styles.account}>
       <Avatar size="xs" name={account.user.login} className={styles.avatar} {...(account.user.avatarUrl ? { src: account.user.avatarUrl } : {})} />
       <span className={styles.name}>@{account.user.login}</span>
-      <Button variant="ghost" size="sm" onClick={onLeave}>
+      <Button variant="ghost" size="sm" className={styles.leave} onClick={onLeave}>
         {texts.leave}
       </Button>
     </div>

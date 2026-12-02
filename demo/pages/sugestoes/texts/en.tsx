@@ -25,11 +25,11 @@ const en: SugestoesTexts = {
     title: 'Suggestions board',
     ariaLabel: 'Progress of the suggestions',
     statuses: {
-      analise: { label: 'Under review', text: 'It came in and we have yet to evaluate it.' },
+      analise: { label: 'Under review', text: 'Received, not evaluated yet.' },
       backlog: { label: 'Backlog', text: 'Approved, waiting its turn.' },
       desenvolvimento: { label: 'In development', text: 'Being built now.' },
       lancado: { label: 'Released', text: 'Already in a published version.' },
-      recusado: { label: 'Won’t do', text: 'Evaluated and declined, with the reason.' }
+      recusado: { label: 'Won’t do', text: 'Declined, with the reason.' }
     }
   },
   loading: 'Loading the suggestions',
