@@ -120,7 +120,7 @@ const LanguagesDemo = () => {
           <FileUpload label="Files" multiple accept="image/*" defaultValue={[sampleFile('photo.png', 84_000, 'image/png')]} fullWidth />
         </UIProvider>
       </div>
-      <div style={noteStyle}>The language of the provider decides the texts of the field and how the sizes are written. Only English and pt-BR have texts of their own: for another language, give the labels prop, as the CustomLabels story does. With the direction set to rtl, as in ar, the field mirrors.</div>
+      <div style={noteStyle}>The language of the provider decides the texts of the field and how the sizes are written. Only English and pt-BR come with texts, in the `experimental.fileUpload` section of the locale: for another language, write that section in your own locale or give the labels prop, as the CustomLabels story does. With the direction set to rtl, as in ar, the field mirrors.</div>
     </div>
   )
 }
@@ -243,7 +243,7 @@ const meta = {
       table: { defaultValue: { summary: String(defaultHideList) } }
     },
     labels: {
-      description: 'Texts of the field, to replace the ones of the language: `prompt` (the invitation in the area), `remove(name)` (the name of each remove button), `added(names)`, `removed(name)` (announcements), and `rejectedType(name)`, `rejectedSize(name, limit)` and `rejectedCount(name, limit)` (why a file was refused, with the limit already written for the size). English and pt-BR come with the component, chosen by the `locale` of the provider; for any other language, English applies unless you give them. See the CustomLabels story.',
+      description: 'Texts of the field, to replace the ones of the language: `prompt` (the invitation in the area), `remove(name)` (the name of each remove button), `added(names)`, `removed(name)` (announcements), and `rejectedType(name)`, `rejectedSize(name, limit)` and `rejectedCount(name, limit)` (why a file was refused, with the limit already written for the size). English is built into the component, and another language comes from the `experimental.fileUpload` section of the `locale` of the provider (`ptBR` fills it, and a `locale` of your own can write it in part); without it, English applies unless you give them. See the CustomLabels story.',
       control: false,
       table: { type: { summary: 'Partial<FileUploadLabels>' } }
     },

@@ -965,7 +965,7 @@ Configuration shared by all the components: language and texts, breakpoints, mot
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | *required* | The app. The components read the configuration of the nearest `UIProvider`; without one, the defaults apply. |
 | `motion` | `{ mode?, preset?, recipes? }` | `{ mode: 'auto', preset: 'standard' }` | Motion of all the components: `{ mode, preset, recipes }`. With `mode`, `"auto"` respects `prefers-reduced-motion` and `"never"` turns off all motion. `preset` scales the duration and the distance: `"off"`, `"subtle"`, `"standard"` or `"expressive"`. `recipes` adjusts `fade`, `pop`, `slide`, `press`, `lift`, `resize`, `spin` and `shimmer`, as in `{ slide: { distance: 48 } }`. |
-| `locale` | `Locale` | `en` | Language, in the format `{ locale, dir, messages }`, such as `ptBR` and `en` from `enchase/locales`. It sets the accessibility texts of the components and the direction (`ltr` or `rtl`) they use. The `locale` tag also decides how dates and numbers are written: a malformed tag, or one that the `Intl` of the environment does not know, falls back to `en` with no error. The `dir` of the `<html>` is still up to the app. |
+| `locale` | `Locale` | `en` | Language, in the format `{ locale, dir, messages, experimental? }`, such as `ptBR` and `en` from `enchase/locales`. It sets the accessibility texts of the components and the direction (`ltr` or `rtl`) they use. The optional `experimental` section holds the texts of the experimental pieces that have texts of their own (`board`, `codeBlock`, `dateRangePicker`, `fileUpload`, `stepper` and `tableColumnResize`), each one optional and partial: what it leaves out is English, and the language of those pieces never comes from the `locale` tag. The `locale` tag also decides how dates and numbers are written: a malformed tag, or one that the `Intl` of the environment does not know, falls back to `en` with no error. The `dir` of the `<html>` is still up to the app. |
 | `labels` | `Partial<UILabels>` | — | Replaces individual texts of the locale, such as `{ closeModal: "Dismiss" }`. |
 | `breakpoints` | `Partial<Breakpoints>` | `{ xs: '0px', sm: '576px', md: '768px', lg: '992px', xl: '1200px', xxl: '1400px' }` | Width of each breakpoint (`xs`, `sm`, `md`, `lg`, `xl` and `xxl`), in any CSS width value, such as `{ md: "1000px" }`. They apply to `Container`, `Layout`, `Navbar`, `Sidebar` and `useBreakpoint`. |
 | `navigate` | `(href: string) => void` | — | Called with the `href` when there is a plain click on an app route (an `href` that starts with `/`). Connect it to your router, as in `(href) => router.push(href)`. Without it, the links reload the page. |
@@ -1064,6 +1064,7 @@ Returns:
 | `dir` | `Direction` |
 | `locale` | `string` |
 | `breakpoints` | `Breakpoints` |
+| `experimental` | `Locale['experimental'] \| undefined` |
 
 ## Headless hooks
 

@@ -166,7 +166,7 @@ const meta = {
     },
     labels: {
       description:
-        'Texts of the stepper, to replace the ones of the language: `steps` (the default name of the navigation), `complete`, `current`, `upcoming` and `error` (the state of each step, written in hidden text), `optional` (the text next to an optional step) and `stepOf(position, total)` (the text "Step 2 of 4" of the narrow layout). English and pt-BR come with the component, chosen by the `locale` of the provider; for any other language, English applies unless you give them. See the CustomLabels story.',
+        'Texts of the stepper, to replace the ones of the language: `steps` (the default name of the navigation), `complete`, `current`, `upcoming` and `error` (the state of each step, written in hidden text), `optional` (the text next to an optional step) and `stepOf(position, total)` (the text "Step 2 of 4" of the narrow layout). English is built into the component, and another language comes from the `experimental.stepper` section of the `locale` of the provider (`ptBR` fills it, and a `locale` of your own can write it in part); without it, English applies unless you give them. See the CustomLabels story.',
       control: false,
       table: { type: { summary: 'Partial<StepperLabels>' } }
     },
@@ -302,7 +302,7 @@ export const CustomLabels: Story = {
     docs: {
       description: {
         story:
-          'English and Portuguese come with the component and follow the `locale` of the provider. For another language, `labels` gives the texts: the name of the navigation, the state of each step, the optional mark and the "Step 2 of 4" text. A text that is left out keeps the one of the language.'
+          'English is built into the component, and another language comes from the `experimental.stepper` section of the `locale` of the provider (`ptBR` fills it). `labels` gives the texts of one stepper: the name of the navigation, the state of each step, the optional mark and the "Step 2 of 4" text. A text that is left out keeps the one of the language.'
       }
     }
   },

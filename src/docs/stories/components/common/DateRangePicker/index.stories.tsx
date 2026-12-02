@@ -80,7 +80,7 @@ const LanguagesDemo = () => {
           <DateRangePicker label="Trip" defaultValue={tripRange} />
         </UIProvider>
       </div>
-      <div style={noteStyle}>The language of the provider decides the order and the separators of the text, the names in the calendar, the first day of the week, the direction and the texts of the field. Only English and pt-BR have texts of their own: for another language, give the `labels` prop, as the CustomLabels story does.</div>
+      <div style={noteStyle}>The language of the provider decides the order and the separators of the text, the names in the calendar, the first day of the week, the direction and the texts of the field. Only English and pt-BR come with texts, in the `experimental.dateRangePicker` section of the locale: for another language, write that section in your own locale or give the `labels` prop, as the CustomLabels story does.</div>
     </div>
   )
 }
@@ -216,7 +216,7 @@ const meta = {
       control: 'text'
     },
     labels: {
-      description: 'Texts of the field, to replace the ones of the language: `startDate` and `endDate` (the names of the inputs), `chooseRange` (the name of the dialog) and `rangeSelected(start, end)` (the announcement, which receives the two dates written in full). English and pt-BR come with the component, chosen by the `locale` of the provider; for any other language, English applies unless you give them. The name of the button and of the buttons of the calendar come from the labels of the provider (`openCalendar`, `previousMonth` and `nextMonth`). See the CustomLabels story.',
+      description: 'Texts of the field, to replace the ones of the language: `startDate` and `endDate` (the names of the inputs), `chooseRange` (the name of the dialog) and `rangeSelected(start, end)` (the announcement, which receives the two dates written in full). English is built into the component, and another language comes from the `experimental.dateRangePicker` section of the `locale` of the provider (`ptBR` fills it, and a `locale` of your own can write it in part); without it, English applies unless you give them. The name of the button and of the buttons of the calendar come from the labels of the provider (`openCalendar`, `previousMonth` and `nextMonth`). See the CustomLabels story.',
       control: false,
       table: { type: { summary: 'Partial<DateRangePickerLabels>' } }
     },

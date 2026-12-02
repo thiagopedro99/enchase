@@ -105,7 +105,7 @@ const meta = {
     },
     labels: {
       description:
-        'Texts of the block, to replace the ones of the language: `code` (the default name of a `<pre>` that scrolls and has no label), `copy` (the name of the button), `copied` and `failed` (what the live region says). English and pt-BR come with the component, chosen by the `locale` of the provider; for any other language, English applies unless you give them. See the CustomLabels story.',
+        'Texts of the block, to replace the ones of the language: `code` (the default name of a `<pre>` that scrolls and has no label), `copy` (the name of the button), `copied` and `failed` (what the live region says). English is built into the component, and another language comes from the `experimental.codeBlock` section of the `locale` of the provider (`ptBR` fills it, and a `locale` of your own can write it in part); without it, English applies unless you give them. See the CustomLabels story.',
       control: false,
       table: { type: { summary: 'Partial<CodeBlockLabels>' } }
     },
@@ -230,7 +230,7 @@ export const CustomLabels: Story = {
     controls: { disable: true },
     docs: {
       description: {
-        story: 'English and pt-BR come with the component and follow the `locale` of the provider. For another language, `labels` gives the texts: the name of the button, what the live region says when it copied and when it could not, and the default name of a `<pre>` that scrolls. A text that is left out keeps the one of the language.'
+        story: 'English is built into the component, and another language comes from the `experimental.codeBlock` section of the `locale` of the provider (`ptBR` fills it). `labels` gives the texts of one block: the name of the button, what the live region says when it copied and when it could not, and the default name of a `<pre>` that scrolls. A text that is left out keeps the one of the language.'
       }
     }
   },
