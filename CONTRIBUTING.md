@@ -76,6 +76,13 @@ The same Worker signs a visitor in with GitHub and records a vote as the 👍 of
 
 The site sends a `Content-Security-Policy` header, in `nginx.conf`, on every page but the Storybook under `/docs/`: scripts and fonts only from the site, images from the site and from the avatars of GitHub, and requests only to the site and to `api.github.com`, plus the script and the address of Cloudflare Web Analytics, which Cloudflare adds to the pages. A new external address in the site needs a new entry there.
 
+The site speaks Portuguese and English, and the address says which: `/tema` and `/en/theme` are the same page (`demo/language.ts` has the table of addresses). The texts are plain typed objects, with no translation library:
+
+- `demo/texts/pt-BR.ts` and `demo/texts/en.ts` hold the texts of the frame of the site (menu, footer, copy buttons), and `useSite()` gives them with the language and the addresses of that language.
+- Each page has `texts/pt-BR.tsx` and `texts/en.tsx` in its own folder. The Portuguese file gives the type, so a text that is missing in English fails the build. A sentence with code or a value inside it is a function in the dictionary. The page reads them with `useTexts`.
+- `demo/screens.ts` loads each page with the texts of one language only, on demand, so a visitor never downloads the other language.
+- A page that has no English texts yet is listed in `untranslated` in `demo/language.ts`: its English address shows the Portuguese page with a notice, and the first visit of a browser in another language is not sent there.
+
 The page `/tema` builds a theme from the choices of the visitor (`demo/pages/tema`): it keeps them in the address, as `?estilo=workbench&cor=BE123C&cantos=pill`, so a link opens the same theme, and it only writes what differs from the default look.
 
 The page `/formularios` is the forms guide of the site, in Portuguese (`demo/pages/formularios`). Each form in it is one file under `subcomponentes`, and the page shows that same file as the code, so a form there only imports what an app can install (`enchase`, React, `react-hook-form`, `@hookform/resolvers` and `zod`) and has no comment; a test checks both.

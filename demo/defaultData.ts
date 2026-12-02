@@ -1,4 +1,6 @@
 import type { FooterProps, SidebarItem, SidebarSection } from 'enchase'
+import type { PageName } from './language.ts'
+import type { SiteTexts } from './texts/pt-BR.ts'
 
 export const brand = 'Enchase'
 
@@ -14,42 +16,28 @@ export const suggestUrl = `${repositoryUrl}/issues/new?template=feature_request.
 
 export const docsUrl = import.meta.env.DEV ? 'http://localhost:6006' : '/docs/'
 
-export const routes = {
-  home: '/',
-  examples: '/exemplos',
-  theme: '/tema',
-  forms: '/formularios',
-  news: '/novidades',
-  suggestions: '/sugestoes'
+const pageOrder: Exclude<PageName, 'home'>[] = ['examples', 'theme', 'forms', 'news', 'suggestions']
+
+const pageIds: Record<PageName, string> = {
+  home: 'inicio',
+  examples: 'exemplos',
+  theme: 'tema',
+  forms: 'formularios',
+  news: 'novidades',
+  suggestions: 'sugestoes'
 }
 
-export const pageLinks: SidebarItem[] = [
-  { id: 'exemplos', label: 'Exemplos', href: routes.examples },
-  { id: 'tema', label: 'Tema', href: routes.theme },
-  { id: 'formularios', label: 'Formulários', href: routes.forms },
-  { id: 'novidades', label: 'Novidades', href: routes.news },
-  { id: 'sugestoes', label: 'Sugestões', href: routes.suggestions },
-  { id: 'docs', label: 'Documentação', href: docsUrl, native: true }
-]
+export const pageLinksOf = ({ navigation }: SiteTexts, paths: Record<PageName, string>): SidebarItem[] => [...pageOrder.map((page) => ({ id: pageIds[page], label: navigation[page], href: paths[page] })), { id: 'docs', label: navigation.docs, href: docsUrl, native: true }]
 
-export const siteNavigation: SidebarSection[] = [
+export const siteNavigationOf = (texts: SiteTexts, paths: Record<PageName, string>): SidebarSection[] => [
   {
     id: 'site',
-    items: [{ id: 'inicio', label: 'Início', href: routes.home }, ...pageLinks]
+    items: [{ id: pageIds.home, label: texts.navigation.home, href: paths.home }, ...pageLinksOf(texts, paths)]
   }
 ]
 
-export const footerProps: FooterProps = {
+export const footerPropsOf = ({ navigation, footer }: SiteTexts, paths: Record<PageName, string>): FooterProps => ({
   companyName: brand,
-  notice: 'Licença MIT.',
-  links: [
-    { label: 'Documentação', href: docsUrl },
-    { label: 'GitHub', href: repositoryUrl },
-    { label: 'npm', href: packageUrl },
-    { label: 'Exemplos', href: routes.examples },
-    { label: 'Tema', href: routes.theme },
-    { label: 'Formulários', href: routes.forms },
-    { label: 'Novidades', href: routes.news },
-    { label: 'Sugestões', href: routes.suggestions }
-  ]
-}
+  notice: footer.notice,
+  links: [{ label: footer.docs, href: docsUrl }, { label: 'GitHub', href: repositoryUrl }, { label: 'npm', href: packageUrl }, ...pageOrder.map((page) => ({ label: navigation[page], href: paths[page] }))]
+})

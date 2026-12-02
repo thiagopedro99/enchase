@@ -19,3 +19,7 @@
     clip-path: circle(150vmax at var(--landing-reveal-x) var(--landing-reveal-y));
   }
 }
+
+.notice {
+  padding-block-start: calc(var(--enchase-navbar-bar-height) + var(--enchase-space-lg));
+}

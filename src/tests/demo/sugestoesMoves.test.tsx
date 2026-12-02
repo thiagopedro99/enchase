@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderWithProviders } from '@tests/renderWithProviders.tsx'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe } from '@tests/axe.ts'
+import { renderSite } from './renderSite.tsx'
 
 import { sessionEndpoint, statusEndpoint } from '@demo/pages/sugestoes/account.ts'
 import { apiEndpoint } from '@demo/pages/sugestoes/loadSuggestions.ts'
@@ -37,7 +37,7 @@ const serve = ({ canMove = true, signed = true, move = moved }: Options = {}) =>
 
 const sent = (fetcher: ReturnType<typeof serve>) => fetcher.mock.calls.filter(([input]) => String(input) === statusEndpoint(1)).map(([, init]) => ({ method: init?.method, body: JSON.parse(String(init?.body)) }))
 
-const renderPage = () => renderWithProviders(<Sugestoes />, { route: '/sugestoes', toasts: true })
+const renderPage = () => renderSite(<Sugestoes />, { route: '/sugestoes', toasts: true })
 
 const column = (name: RegExp) => screen.getByRole('region', { name })
 

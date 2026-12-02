@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderWithProviders } from '@tests/renderWithProviders.tsx'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe } from '@tests/axe.ts'
+import { renderSite } from './renderSite.tsx'
 
 import { commentsEndpoint, issuesEndpoint, plainText, reasonsOf, toSuggestion } from '@demo/pages/sugestoes/github.ts'
 import { apiEndpoint } from '@demo/pages/sugestoes/loadSuggestions.ts'
@@ -69,7 +69,7 @@ const serve = (items: GithubIssue[] = issues) =>
 
 const asked = (fetcher: { mock: { calls: unknown[][] } }) => fetcher.mock.calls.map(([input]) => String(input)).filter((url) => url !== sessionEndpoint)
 
-const renderPage = () => renderWithProviders(<Sugestoes />, { route: '/sugestoes', toasts: true })
+const renderPage = () => renderSite(<Sugestoes />, { route: '/sugestoes', toasts: true })
 
 beforeEach(() => {
   window.sessionStorage.clear()

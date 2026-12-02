@@ -1,14 +1,13 @@
-import { renderWithProviders } from '@tests/renderWithProviders.tsx'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe } from '@tests/axe.ts'
+import { renderApp, renderSite } from './renderSite.tsx'
 
 import { snippetOf } from '@demo/pages/landing/subcomponentes/Playground/defaultData.ts'
 import { defaultLook, themeOf } from '@demo/pages/landing/defaultData.ts'
 import { lookOf, searchOf } from '@demo/pages/tema/defaultData.ts'
 import Tema from '@demo/pages/tema/index.tsx'
-import App from '@demo/App.tsx'
 
 import type { Look } from '@demo/pages/landing/types.ts'
 
@@ -18,7 +17,7 @@ const custom: Look = { style: 'workbench', brand: '#BE123C', shape: 'pill', font
 
 const customAddress = '/tema?estilo=workbench&cor=BE123C&cantos=pill&fonte=serif&densidade=compacta'
 
-const renderPage = (look = defaultLook, onLookChange = vi.fn()) => ({ ...renderWithProviders(<Tema look={look} onLookChange={onLookChange} />, { route: '/tema', toasts: true }), onLookChange })
+const renderPage = (look = defaultLook, onLookChange = vi.fn()) => ({ ...renderSite(<Tema look={look} onLookChange={onLookChange} />, { route: '/tema', toasts: true }), onLookChange })
 
 const code = () => screen.getByLabelText('O tema no seu app', { selector: 'pre' })
 
@@ -191,9 +190,9 @@ describe('Theme builder page', () => {
 })
 
 describe('Theme builder in the site', () => {
-  it('opens on the look that the address holds, and paints the page with it', () => {
+  it('opens on the look that the address holds, and paints the page with it', async () => {
     visit(customAddress)
-    render(<App />)
+    await renderApp()
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Monte o tema do seu app')
     expect(code()).toHaveTextContent('style: workbench')
@@ -206,7 +205,7 @@ describe('Theme builder in the site', () => {
     const entries = window.history.length
 
     visit('/tema')
-    render(<App />)
+    await renderApp()
 
     await user.click(within(screen.getByRole('radiogroup', { name: 'Cantos' })).getByRole('radio', { name: 'Pílula' }))
 
@@ -223,7 +222,7 @@ describe('Theme builder in the site', () => {
 
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
     visit('/')
-    render(<App />)
+    await renderApp()
 
     await user.click(within(screen.getByRole('radiogroup', { name: 'Cantos' })).getByRole('radio', { name: 'Reto' }))
     await user.click(screen.getByRole('link', { name: 'Abrir o construtor de tema' }))

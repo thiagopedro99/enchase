@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderWithProviders } from '@tests/renderWithProviders.tsx'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe } from '@tests/axe.ts'
+import { renderSite } from './renderSite.tsx'
 
 import { draftKey, intentKey } from '@demo/pages/sugestoes/defaultData.ts'
 import { apiEndpoint } from '@demo/pages/sugestoes/loadSuggestions.ts'
@@ -42,7 +42,7 @@ const serve = ({ items = board, session = signed, send = () => reply({ suggestio
 
 const sent = (fetcher: ReturnType<typeof serve>) => fetcher.mock.calls.filter(([, init]) => init?.method === 'POST').map(([, init]) => JSON.parse(String(init?.body)))
 
-const renderPage = () => renderWithProviders(<Sugestoes />, { route: '/sugestoes', toasts: true })
+const renderPage = () => renderSite(<Sugestoes />, { route: '/sugestoes', toasts: true })
 
 const open = async (user: ReturnType<typeof userEvent.setup>) => {
   await screen.findByText('@visitor')

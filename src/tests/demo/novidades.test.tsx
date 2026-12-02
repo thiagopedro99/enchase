@@ -1,8 +1,8 @@
-import { renderWithProviders } from '@tests/renderWithProviders.tsx'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { axe } from '@tests/axe.ts'
+import { renderSite } from './renderSite.tsx'
 
 import { currentVersion, releases } from '@demo/pages/novidades/defaultData.ts'
 import Novidades from '@demo/pages/novidades/index.tsx'
@@ -48,13 +48,13 @@ describe('Release notes data', () => {
 
 describe('Release notes page', () => {
   it('has no axe violations', async () => {
-    const { container } = renderWithProviders(<Novidades />, { route: '/novidades' })
+    const { container } = renderSite(<Novidades />, { route: '/novidades' })
 
     expect(await axe(container)).toHaveNoViolations()
   })
 
   it('exposes one h1 and never skips a heading level', () => {
-    renderWithProviders(<Novidades />, { route: '/novidades' })
+    renderSite(<Novidades />, { route: '/novidades' })
 
     const levels = headingLevels()
 
@@ -64,7 +64,7 @@ describe('Release notes page', () => {
   })
 
   it('draws one article per version, named by its title', () => {
-    renderWithProviders(<Novidades />, { route: '/novidades' })
+    renderSite(<Novidades />, { route: '/novidades' })
 
     expect(screen.getAllByRole('article').map((article) => article.getAttribute('aria-labelledby'))).toHaveLength(releases.length)
 
@@ -74,7 +74,7 @@ describe('Release notes page', () => {
   it('keeps only the versions that change behavior when the switch is on', async () => {
     const user = userEvent.setup()
 
-    renderWithProviders(<Novidades />, { route: '/novidades' })
+    renderSite(<Novidades />, { route: '/novidades' })
 
     await user.click(screen.getByRole('switch', { name: 'Só as que mudam comportamento' }))
 
@@ -86,7 +86,7 @@ describe('Release notes page', () => {
   })
 
   it('marks the current page in the menu and names the page in the title', () => {
-    renderWithProviders(<Novidades />, { route: '/novidades' })
+    renderSite(<Novidades />, { route: '/novidades' })
 
     const menu = screen.getByRole('navigation', { name: 'Navegação principal' })
 
@@ -95,7 +95,7 @@ describe('Release notes page', () => {
   })
 
   it('sends the technical changelog to GitHub in a new tab', () => {
-    renderWithProviders(<Novidades />, { route: '/novidades' })
+    renderSite(<Novidades />, { route: '/novidades' })
 
     const link = screen.getByRole('link', { name: /^Changelog técnico/ })
 

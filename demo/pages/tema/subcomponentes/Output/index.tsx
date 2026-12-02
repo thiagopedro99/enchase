@@ -5,7 +5,7 @@ import { useMemo } from 'react'
 import { snippetOf } from '../../../landing/subcomponentes/Playground/defaultData.ts'
 import CodeBlock from '../../../../components/CodeBlock/index.tsx'
 import { searchOf, themeFileName } from '../../defaultData.ts'
-import { routes } from '../../../../defaultData.ts'
+import { useSite } from '../../../../site.ts'
 import styles from './styles.module.css'
 
 import type { OutputProps } from './types.ts'
@@ -14,8 +14,9 @@ const size = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
 
 const Output = ({ look, theme }: OutputProps) => {
   const toast = useToast()
+  const { paths } = useSite()
   const css = useMemo(() => themeCss(theme), [theme])
-  const link = `${window.location.origin}${routes.theme}${searchOf(look)}`
+  const link = `${window.location.origin}${paths.theme}${searchOf(look)}`
 
   const copy = (text: string, done: string) => {
     navigator.clipboard.writeText(text).then(

@@ -2,7 +2,7 @@ import { ButtonLink, Card, Container, SegmentedControl, Switch } from 'enchase'
 
 import CodeBlock from '../../../../components/CodeBlock/index.tsx'
 import { brands, defaultBrand } from '../../defaultData.ts'
-import { routes } from '../../../../defaultData.ts'
+import { useSite } from '../../../../site.ts'
 import { shapeItems, snippetOf } from './defaultData.ts'
 import SectionHeading from '../SectionHeading/index.tsx'
 import StylePicker from '../StylePicker/index.tsx'
@@ -20,6 +20,7 @@ const brandItems = brands.map(({ value, label }) => ({
 }))
 
 const Playground = ({ look, onLookChange }: PlaygroundProps) => {
+  const { paths } = useSite()
   const change = (patch: Partial<Look>) => onLookChange({ ...look, ...patch })
 
   return (
@@ -40,7 +41,7 @@ const Playground = ({ look, onLookChange }: PlaygroundProps) => {
             <Switch label="Densidade compacta" helperText="Controles e espaços menores, para telas de trabalho." checked={look.compact} onChange={(event) => change({ compact: event.target.checked })} />
             <CodeBlock label="O tema que você está vendo" language="tsx" code={snippetOf(look)} copy />
             <div>
-              <ButtonLink href={routes.theme} variant="outline">
+              <ButtonLink href={paths.theme} variant="outline">
                 Abrir o construtor de tema
               </ButtonLink>
             </div>

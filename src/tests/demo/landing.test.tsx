@@ -1,8 +1,8 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { renderWithProviders } from '@tests/renderWithProviders.tsx'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
 import { axe } from '@tests/axe.ts'
+import { renderApp, renderSite } from './renderSite.tsx'
 
 import StylePicker from '@demo/pages/landing/subcomponentes/StylePicker/index.tsx'
 import { steps } from '@demo/pages/landing/subcomponentes/Steps/defaultData.ts'
@@ -10,9 +10,8 @@ import { highlight } from '@demo/components/CodeBlock/highlight.ts'
 import { defaultLook } from '@demo/pages/landing/defaultData.ts'
 import { docsUrl, repositoryUrl } from '@demo/defaultData.ts'
 import Landing from '@demo/pages/landing/index.tsx'
-import App from '@demo/App.tsx'
 
-const renderLanding = (onLookChange = vi.fn()) => ({ ...renderWithProviders(<Landing look={defaultLook} onLookChange={onLookChange} />, { toasts: true }), onLookChange })
+const renderLanding = (onLookChange = vi.fn()) => ({ ...renderSite(<Landing look={defaultLook} onLookChange={onLookChange} />, { toasts: true }), onLookChange })
 
 const group = (name: string) => screen.getByRole('radiogroup', { name })
 
@@ -170,7 +169,7 @@ describe('Landing style picker', () => {
     vi.stubGlobal('ResizeObserver', observerOf(width))
     onTestFinished(() => void vi.unstubAllGlobals())
 
-    renderWithProviders(<StylePicker name="Estilo" value="shadcn" onChange={vi.fn()} />)
+    renderSite(<StylePicker name="Estilo" value="shadcn" onChange={vi.fn()} />)
 
     expect(screen.getByRole(role, { name: 'Estilo' })).toBeInTheDocument()
     expect(screen.queryByRole(role === 'combobox' ? 'radiogroup' : 'combobox', { name: 'Estilo' })).not.toBeInTheDocument()
@@ -313,7 +312,7 @@ describe('App', () => {
   it('renders the landing page and writes the theme that the controls pick', async () => {
     const user = userEvent.setup()
 
-    render(<App />)
+    await renderApp()
 
     const snippet = screen.getByLabelText('O tema que você está vendo')
 
@@ -342,7 +341,7 @@ describe('App', () => {
   it('paints the brand from the hero and switches the color mode from the features grid', async () => {
     const user = userEvent.setup()
 
-    render(<App />)
+    await renderApp()
 
     await user.click(within(group('Pinte esta página')).getByRole('radio', { name: 'Carmim' }))
 
@@ -357,8 +356,8 @@ describe('App', () => {
     expect(document.documentElement).toHaveAttribute('data-theme', 'light')
   })
 
-  it('does not draw a breadcrumb trail', () => {
-    render(<App />)
+  it('does not draw a breadcrumb trail', async () => {
+    await renderApp()
 
     expect(screen.queryByRole('navigation', { name: 'Trilha de navegação' })).not.toBeInTheDocument()
   })

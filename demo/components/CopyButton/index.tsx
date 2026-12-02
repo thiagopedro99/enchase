@@ -1,16 +1,18 @@
 import { Button, Tooltip, useToast } from 'enchase'
 
 import { CopyIcon } from '../icons.tsx'
+import { useSite } from '../../site.ts'
 
 import type { CopyButtonProps } from './types.ts'
 
 const CopyButton = ({ text, label, done }: CopyButtonProps) => {
   const toast = useToast()
+  const { texts } = useSite()
 
   const copy = () => {
     navigator.clipboard.writeText(text).then(
       () => toast.success(done, 3000),
-      () => toast.error('Não foi possível copiar. Selecione o texto e copie.', 5000)
+      () => toast.error(texts.copy.failed, 5000)
     )
   }
 

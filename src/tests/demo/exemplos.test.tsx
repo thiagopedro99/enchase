@@ -1,8 +1,8 @@
-import { renderWithProviders } from '@tests/renderWithProviders.tsx'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe } from '@tests/axe.ts'
+import { renderSite } from './renderSite.tsx'
 
 import { defaultLook } from '@demo/pages/landing/defaultData.ts'
 import { examples } from '@demo/pages/exemplos/defaultData.ts'
@@ -10,7 +10,7 @@ import Exemplos from '@demo/pages/exemplos/index.tsx'
 
 const visit = (address: string) => window.history.replaceState(null, '', address)
 
-const renderPage = (onLookChange = vi.fn()) => ({ ...renderWithProviders(<Exemplos look={defaultLook} onLookChange={onLookChange} />, { route: '/exemplos', toasts: true }), onLookChange })
+const renderPage = (onLookChange = vi.fn()) => ({ ...renderSite(<Exemplos look={defaultLook} onLookChange={onLookChange} />, { route: '/exemplos', toasts: true }), onLookChange })
 
 const screenOf = (title: string) => screen.getByRole('group', { name: `Tela de exemplo: ${title}` })
 

@@ -1,12 +1,8 @@
 import { useSyncExternalStore } from 'react'
 
-import { routes } from './defaultData.ts'
+import { knownPlaceOf, paths, trimPath } from './language.ts'
 
 const listeners = new Set<() => void>()
-
-const pages: string[] = Object.values(routes)
-
-const trim = (path: string) => path.replace(/\/+$/, '') || routes.home
 
 const subscribe = (notify: () => void) => {
   listeners.add(notify)
@@ -28,7 +24,7 @@ const settle = (hash: string) => {
 export const navigate = (href: string) => {
   const url = new URL(href, window.location.href)
 
-  if (!pages.includes(trim(url.pathname))) {
+  if (!knownPlaceOf(url.pathname)) {
     window.location.assign(href)
 
     return
@@ -42,8 +38,8 @@ export const navigate = (href: string) => {
 export const usePath = () =>
   useSyncExternalStore(
     subscribe,
-    () => trim(window.location.pathname),
-    () => routes.home
+    () => trimPath(window.location.pathname),
+    () => paths['pt-BR'].home
   )
 
 export const setSearch = (search: string) => {
@@ -53,6 +49,7 @@ export const setSearch = (search: string) => {
 
 export const replaceSearch = (search: string) => {
   window.history.replaceState(null, '', `${window.location.pathname}${search}${window.location.hash}`)
+  listeners.forEach((notify) => notify())
 }
 
 export const useSearch = () =>

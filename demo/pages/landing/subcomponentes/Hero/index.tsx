@@ -2,7 +2,8 @@ import { Badge, ButtonLink, Container, Link } from 'enchase'
 import { ChevronRightIcon } from 'enchase/icons'
 import { useRef } from 'react'
 
-import { docsUrl, repositoryUrl, routes } from '../../../../defaultData.ts'
+import { docsUrl, repositoryUrl } from '../../../../defaultData.ts'
+import { useSite } from '../../../../site.ts'
 import InstallCommand from '../InstallCommand/index.tsx'
 import { version } from '../../defaultData.ts'
 import BrandDial from '../BrandDial/index.tsx'
@@ -14,6 +15,7 @@ import type { PointerEvent } from 'react'
 
 const Hero = ({ look, onLookChange }: HeroProps) => {
   const glow = useRef<HTMLSpanElement>(null)
+  const { paths } = useSite()
 
   const follow = ({ currentTarget, clientX, clientY, pointerType }: PointerEvent<HTMLElement>) => {
     if (pointerType !== 'mouse' || !glow.current) return
@@ -39,7 +41,7 @@ const Hero = ({ look, onLookChange }: HeroProps) => {
 
       <Container maxWidth="xl" className={styles.content}>
         <div className={styles.copy}>
-          <Link href={routes.news} className={styles.announcement}>
+          <Link href={paths.news} className={styles.announcement}>
             <Badge variant="primary" size="sm">
               Novo na {version}
             </Badge>

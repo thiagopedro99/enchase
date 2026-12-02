@@ -3,11 +3,11 @@ import { material2 } from 'enchase/styles/material2'
 import { material3 } from 'enchase/styles/material3'
 import { shadcn } from 'enchase/styles/shadcn'
 
-import { pageLinks, repositoryUrl } from '../../defaultData.ts'
+import { repositoryUrl } from '../../defaultData.ts'
 
 import type { ThemeInput, ThemeStyle } from 'enchase/theme'
 import type { Look, LookFont, LookStyle } from './types.ts'
-import type { SidebarSection } from 'enchase'
+import type { SidebarItem, SidebarSection } from 'enchase'
 
 export const version = '0.34'
 
@@ -56,13 +56,9 @@ export const themeOf = ({ style, brand: color, shape, font }: Look): ThemeInput 
   ...(fontFamilies[font] ? { fonts: { primary: fontFamilies[font] } } : {})
 })
 
-export const navigationSections: SidebarSection[] = [
+export const navigationSectionsOf = (pageLinks: SidebarItem[]): SidebarSection[] => [
   {
     id: 'landing',
-    items: [
-      { id: 'recursos', label: 'Recursos', href: '#recursos' },
-      { id: 'playground', label: 'Ao vivo', href: '#playground' },
-      ...pageLinks
-    ]
+    items: [{ id: 'recursos', label: 'Recursos', href: '#recursos' }, { id: 'playground', label: 'Ao vivo', href: '#playground' }, ...pageLinks]
   }
 ]

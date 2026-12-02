@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, render, screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { renderApp } from './renderSite.tsx'
 
 import { navigate } from '@demo/router.ts'
-import App from '@demo/App.tsx'
 
 const menu = () => screen.getByRole('navigation', { name: 'Navegação principal' })
 
-const title = () => screen.getByRole('heading', { level: 1 })
+const titled = (text: string) => screen.findByRole('heading', { level: 1, name: new RegExp(text) }, { timeout: 5000 })
 
 const visit = (path: string) => window.history.replaceState(null, '', path)
 
@@ -27,45 +27,45 @@ afterEach(() => {
 })
 
 describe('Site routes', () => {
-  it('opens the landing page at the root and starts in the shadcn style', () => {
+  it('opens the landing page at the root and starts in the shadcn style', async () => {
     visit('/')
-    render(<App />)
+    await renderApp()
 
-    expect(title()).toHaveTextContent('Componentes React')
+    expect(await titled('Componentes React')).toBeInTheDocument()
     expect(screen.getByLabelText('O tema que você está vendo')).toHaveTextContent('style: shadcn')
   })
 
-  it('opens each page by its address, with or without the trailing slash', () => {
+  it('opens each page by its address, with or without the trailing slash', async () => {
     visit('/novidades/')
 
-    const first = render(<App />)
+    const first = await renderApp()
 
-    expect(title()).toHaveTextContent('O que mudou em cada versão')
+    expect(await titled('O que mudou em cada versão')).toBeInTheDocument()
 
     first.unmount()
     visit('/sugestoes')
-    render(<App />)
+    await renderApp()
 
-    expect(title()).toHaveTextContent('O que você quer ver na Enchase?')
+    expect(await titled('O que você quer ver na Enchase?')).toBeInTheDocument()
   })
 
-  it('falls back to the landing page on an address it does not know', () => {
+  it('falls back to the landing page on an address it does not know', async () => {
     visit('/nada')
-    render(<App />)
+    await renderApp()
 
-    expect(title()).toHaveTextContent('Componentes React')
+    expect(await titled('Componentes React')).toBeInTheDocument()
   })
 
   it('moves between the pages from the menu without reloading, and back with the browser', async () => {
     const user = userEvent.setup()
 
     visit('/')
-    render(<App />)
+    await renderApp()
 
     await user.click(within(menu()).getByRole('link', { name: 'Novidades' }))
 
     expect(window.location.pathname).toBe('/novidades')
-    expect(title()).toHaveTextContent('O que mudou em cada versão')
+    expect(await titled('O que mudou em cada versão')).toBeInTheDocument()
 
     await user.click(within(menu()).getByRole('link', { name: 'Sugestões' }))
 
@@ -75,27 +75,27 @@ describe('Site routes', () => {
     await user.click(within(menu()).getByRole('link', { name: 'Início' }))
 
     expect(window.location.pathname).toBe('/')
-    expect(title()).toHaveTextContent('Componentes React')
+    expect(await titled('Componentes React')).toBeInTheDocument()
 
     visit('/novidades')
     act(() => {
       window.dispatchEvent(new PopStateEvent('popstate'))
     })
 
-    expect(title()).toHaveTextContent('O que mudou em cada versão')
+    expect(await titled('O que mudou em cada versão')).toBeInTheDocument()
   })
 
   it('keeps the look picked on the landing page when the visitor comes back to it', async () => {
     const user = userEvent.setup()
 
     visit('/')
-    render(<App />)
+    await renderApp()
 
     await user.click(within(screen.getByRole('radiogroup', { name: 'Estilo' })).getByRole('radio', { name: 'Workbench' }))
     await user.click(within(menu()).getByRole('link', { name: 'Novidades' }))
     await user.click(within(menu()).getByRole('link', { name: 'Início' }))
 
-    expect(screen.getByLabelText('O tema que você está vendo')).toHaveTextContent('style: workbench')
+    expect(await screen.findByLabelText('O tema que você está vendo', undefined, { timeout: 5000 })).toHaveTextContent('style: workbench')
   })
 
   it('leaves an address of another app to the browser', () => {

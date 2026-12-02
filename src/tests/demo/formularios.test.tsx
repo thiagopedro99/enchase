@@ -1,16 +1,15 @@
-import { renderWithProviders } from '@tests/renderWithProviders.tsx'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe } from '@tests/axe.ts'
+import { renderApp, renderSite } from './renderSite.tsx'
 
 import { anatomyFiles, lessonFiles } from '@demo/pages/formularios/defaultData.ts'
 import Formularios from '@demo/pages/formularios/index.tsx'
-import App from '@demo/App.tsx'
 
 const visit = (address: string) => window.history.replaceState(null, '', address)
 
-const renderPage = () => renderWithProviders(<Formularios />, { route: '/formularios', toasts: true })
+const renderPage = () => renderSite(<Formularios />, { route: '/formularios', toasts: true })
 
 const formOf = (name: string) => screen.getByRole('group', { name })
 
@@ -66,12 +65,12 @@ describe('Forms guide page', () => {
 
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
     visit('/')
-    render(<App />)
+    await renderApp()
 
     await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('link', { name: 'Formulários' }))
 
     expect(window.location.pathname).toBe('/formularios')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Formulários com validação')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Formulários com validação' }, { timeout: 5000 })).toBeInTheDocument()
   })
 })
 

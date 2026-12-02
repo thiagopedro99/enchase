@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderWithProviders } from '@tests/renderWithProviders.tsx'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe } from '@tests/axe.ts'
+import { renderSite } from './renderSite.tsx'
 
 import { sessionEndpoint, threadEndpoint } from '@demo/pages/sugestoes/account.ts'
 import { apiEndpoint } from '@demo/pages/sugestoes/loadSuggestions.ts'
@@ -50,7 +50,7 @@ const serve = ({ signed = true, session, thread: read = () => reply(thread), sen
 
 const sent = (fetcher: ReturnType<typeof serve>) => fetcher.mock.calls.filter(([, init]) => init?.method === 'POST').map(([, init]) => JSON.parse(String(init?.body)))
 
-const renderPage = () => renderWithProviders(<Sugestoes />, { route: '/sugestoes', toasts: true })
+const renderPage = () => renderSite(<Sugestoes />, { route: '/sugestoes', toasts: true })
 
 const openPanel = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(await screen.findByRole('link', { name: 'Sticky columns' }))

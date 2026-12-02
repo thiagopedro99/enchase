@@ -1,9 +1,11 @@
-import { Layout, useScrollSpy } from 'enchase'
-import { useEffect } from 'react'
+import { Alert, Container, Layout, useScrollSpy } from 'enchase'
+import { useEffect, useMemo } from 'react'
 
-import { navigationSections, sectionIds } from './defaultData.ts'
+import { navigationSectionsOf, sectionIds } from './defaultData.ts'
 import Playground from './subcomponentes/Playground/index.tsx'
-import { brand, footerProps } from '../../defaultData.ts'
+import LanguageLink from '../../components/LanguageLink/index.tsx'
+import { brand, footerPropsOf, pageLinksOf } from '../../defaultData.ts'
+import { useSite } from '../../site.ts'
 import Marquee from './subcomponentes/Marquee/index.tsx'
 import Bento from './subcomponentes/Bento/index.tsx'
 import Steps from './subcomponentes/Steps/index.tsx'
@@ -18,6 +20,9 @@ import type { LandingProps, LookChange } from './types.ts'
 
 const Landing = ({ look, onLookChange }: LandingProps) => {
   const activeSectionId = useScrollSpy(sectionIds)
+  const { texts, paths, translated } = useSite()
+  const navigationSections = useMemo(() => navigationSectionsOf(pageLinksOf(texts, paths)), [texts, paths])
+  const footerProps = useMemo(() => footerPropsOf(texts, paths), [texts, paths])
 
   const paint: LookChange = (next, origin) => revealFrom(origin, () => onLookChange(next))
 
@@ -28,7 +33,14 @@ const Landing = ({ look, onLookChange }: LandingProps) => {
   useDensity(look.compact)
 
   return (
-    <Layout className={styles.landing} navigation="navbar" translucent maxWidth="full" padding={false} brand={brand} navigationSections={navigationSections} activePageSectionId={activeSectionId} footerProps={footerProps}>
+    <Layout className={styles.landing} navigation="navbar" translucent maxWidth="full" padding={false} brand={brand} navigationSections={navigationSections} activePageSectionId={activeSectionId} footerProps={footerProps} persistentActions={<LanguageLink />}>
+      {!translated && (
+        <Container maxWidth="xl" className={styles.notice}>
+          <Alert variant="info" title={texts.untranslated.title}>
+            {texts.untranslated.text}
+          </Alert>
+        </Container>
+      )}
       <Hero look={look} onLookChange={paint} />
       <Marquee />
       <Bento look={look} onLookChange={paint} />
