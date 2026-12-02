@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Button, Combobox, Flex } from 'enchase'
 import { fieldVariants, labelPlacements, requiredArgType, requiredStoryDescription, variantArgType, variantLabels, variantsStoryDescription } from '@docs/shared/fields.ts'
 import { containerArgType } from '@docs/shared/argTypes.ts'
-import { countries, defaultFullWidth, defaultLoading, defaultMultiple, defaultOpen, frameworks, searchCountries, searchDelay } from './defaultData.ts'
+import { cities, countries, defaultFullWidth, defaultLoading, defaultMultiple, defaultOpen, frameworks, members, plans, searchCountries, searchDelay } from './defaultData.ts'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ComboboxOption } from 'enchase'
@@ -77,6 +77,17 @@ const AsyncDemo = () => {
   return <Combobox label="Country" placeholder="Type to search" options={results} filter={false} loading={loading} onInputChange={search} helperText="The options come from a pretend server that answers after a short wait" />
 }
 
+const MembersDemo = () => {
+  const [value, setValue] = useState(['ana', 'diego'])
+
+  return (
+    <div style={{ display: 'grid', gap: '0.75rem', justifyItems: 'start' }}>
+      <Combobox multiple label="Reviewers" placeholder="Add a reviewer" options={members} value={value} onValueChange={setValue} filter={(option, query) => `${option.label} ${option.description ?? ''}`.toLowerCase().includes(query.toLowerCase())} helperText="The filter looks at the name and at the role" />
+      <div style={noteStyle}>Chosen values: {value.length === 0 ? 'none' : value.join(', ')}</div>
+    </div>
+  )
+}
+
 const FormDemo = () => {
   const [submitted, setSubmitted] = useState<string | null>(null)
 
@@ -121,7 +132,7 @@ const meta = {
   },
   argTypes: {
     options: {
-      description: 'The options, in order. Each one has `value` (unique), `label` (the text that is shown, filtered and read) and, optionally, `disabled`: a disabled option stays in the list, is skipped by the arrow keys and cannot be chosen. The label of a chosen option is remembered, so a list that the app replaces while the user searches does not blank the field or the tags.',
+      description: 'The options, in order. Each one has `value` (unique), `label` (the text that is shown, filtered and read) and, optionally, `description`, `group` and `disabled`. A `description` is a second line under the label, in a smaller size and the secondary text color: it is not part of the name of the option, which stays the label, but its description, so a screen reader reads it after the name. A `group` draws the options that share it together under that text as a heading, in a `role="group"` named by it: the groups come in the order in which each first appears, after the options that have no group, and a group with no option left after filtering is not drawn. The arrow keys follow the order in which the options are drawn and never stop on a heading. The default filter looks at the label only, so pass your own `filter` to search the description too. A disabled option stays in the list, is skipped by the arrow keys and cannot be chosen. The label of a chosen option is remembered, so a list that the app replaces while the user searches does not blank the field or the tags. See the WithDescriptions, WithGroups and GroupsAndDescriptions stories.',
       control: false,
       table: { type: { summary: 'ComboboxOption[]' } }
     },
@@ -265,6 +276,28 @@ export const Multiple: Story = {
     docs: { description: { story: 'With `multiple` the chosen options are tags before the input. The list stays open for the next choice, a click on a chosen option unchooses it, and Backspace in the empty field removes the last tag.' } }
   },
   render: () => <MultipleDemo />
+}
+
+export const WithDescriptions: Story = {
+  args: { label: 'Plan', placeholder: 'Choose a plan', options: plans, defaultOpen: true },
+  parameters: {
+    docs: { description: { story: 'An option can carry a `description`: a second line under the label that wraps with it. The name of the option stays the label, the description is read after it, and the field shows the label once the option is chosen. The default filter looks at the label only.' } }
+  }
+}
+
+export const WithGroups: Story = {
+  args: { label: 'City', placeholder: 'Search a city', options: cities, defaultOpen: true },
+  parameters: {
+    docs: { description: { story: 'Options that share a `group` are drawn together under a heading. The options without a group come first, then each group in the order in which it first appears in `options`. The arrow keys move through the options in the order they are drawn, and a group with no option left after filtering disappears.' } }
+  }
+}
+
+export const GroupsAndDescriptions: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: 'Groups and descriptions work together, with `multiple` too. This list searches the description as well, with a `filter` of its own.' } }
+  },
+  render: () => <MembersDemo />
 }
 
 export const Controlled: Story = {
