@@ -124,6 +124,12 @@ describe('Site in English', () => {
         .map((link) => link.textContent)
     ).toEqual(expect.arrayContaining(['Home', 'Examples', 'Theme', 'Forms', 'News', 'Suggestions', 'Documentation']))
     expect(within(menu('Main navigation')).getByRole('link', { name: 'Theme' })).toHaveAttribute('href', '/en/theme')
+    expect(
+      within(menu('Main navigation'))
+        .getAllByRole('link')
+        .filter((link) => link.getAttribute('aria-current') === 'page')
+        .map((link) => link.textContent)
+    ).toEqual(['News'])
   })
 
   it('tells the browser and the crawlers the address of the page in each language, and describes the site in the language of the page', async () => {

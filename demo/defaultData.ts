@@ -32,7 +32,7 @@ export const pageLinksOf = ({ navigation }: SiteTexts, paths: Record<PageName, s
 export const siteNavigationOf = (texts: SiteTexts, paths: Record<PageName, string>): SidebarSection[] => [
   {
     id: 'site',
-    items: [{ id: pageIds.home, label: texts.navigation.home, href: paths.home }, ...pageLinksOf(texts, paths)]
+    items: [{ id: pageIds.home, label: texts.navigation.home, href: paths.home, exact: true }, ...pageLinksOf(texts, paths)]
   }
 ]
 
