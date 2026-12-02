@@ -20,7 +20,7 @@ A change to any of these can break an app:
 - The CSS class names, which are generated.
 - The code under `src/`, which is not an entry of the package.
 - The `eject/` folder of the package: it is generated, and the `enchase eject` command is the way to read it.
-- Anything experimental (see below).
+- Anything experimental (see below), including the `experimental` section of a `Locale` (see below).
 
 ## Before 1.0
 
@@ -61,6 +61,8 @@ When a name is replaced by a more fitting one and the old one costs nothing to k
 An entry under `enchase/experimental/*` is experimental: it may change or go away in a minor version, and the notes list every change. The path of an experimental entry says so, and it does not count for the three minor versions in a row without a break that 1.0 asks for.
 
 A hook, a command or a component that was experimental is promoted when it has stayed the same for two minor versions in a row and is documented and tested: for a hook, its signature, [HEADLESS.md](HEADLESS.md) and a spec in real browsers that covers its focus and its pointer; for the `enchase eject` command, its interface (the commands and the options), the format of `enchase.eject.json` and the set of files that each component copies (`eject/index.json`); for a component, its props, the CSS hooks and the `data-slot` names it keeps, and what [ACCESSIBILITY.md](ACCESSIBILITY.md) promises for it. The notes of the release that promotes it say so, and say where it lives from then on.
+
+The `experimental` section of a `Locale` (`ptBR.experimental.board`, `.codeBlock`, `.dateRangePicker`, `.fileUpload`, `.stepper` and `.tableColumnResize`) holds the texts of the experimental pieces that have texts of their own, and it follows the experimental rules piece by piece: the member `experimental` of `Locale` is stable, optional, and a locale without it is valid, but the keys of the section, the texts of each piece, the label types (`BoardLabels` and the like) and the English that each piece keeps as its fallback may change in a minor version, with the change in the notes, and a piece that goes away takes its key with it. `npm run check:api` reads the member `experimental` of `Locale` by its name and its optionality only, and never reports a change inside what it holds as a break of a stable entry; it reports it with the entry of the piece, where it never fails. The texts of a piece move from the section to `messages` when the piece is promoted, and the notes of that release say so. Until then, the library does not pick a language for these pieces from the `locale` string: a locale written by an app that has no `experimental` section keeps them in English, and the app spreads `ptBR.experimental` into its object to get the Portuguese texts.
 
 `enchase/experimental/board` is experimental today, and it is a different kind from the aliases below: `Board` is a new component, not a deprecated path to something already stable. It is documented and tested like the rest of the library, but its props, its CSS hooks and its keyboard behavior may still change in a minor version, and the notes list every change. Promotion moves it into the main `enchase` entry point in a future release, once it has gone two minor versions in a row without a break; until then, `enchase/board` does not exist.
 
