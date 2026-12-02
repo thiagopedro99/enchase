@@ -567,3 +567,50 @@ describe('Layout with a translucent top bar', () => {
     }
   })
 })
+
+describe('Layout with an item with exact', () => {
+  const english = (exact: boolean | undefined) => [
+    {
+      id: 'en',
+      items: [
+        { id: 'home', label: 'Home', href: '/en', exact },
+        { id: 'theme', label: 'Theme', href: '/en/theme' }
+      ]
+    }
+  ]
+
+  const menu = (name: string) => within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('link', { name }).getAttribute('aria-current')
+
+  it('marks only the real page in the menu when the item with exact is the root of the pages inside it', () => {
+    renderWithProviders(page({ navigationSections: english(true) }), { route: '/en/theme' })
+
+    expect(menu('Home')).toBeNull()
+    expect(menu('Theme')).toBe('page')
+  })
+
+  it.each(['/en', '/en/', '/en?x=1', '/en#y'])('marks the item with exact in the menu on its own route, as %s', (route) => {
+    renderWithProviders(page({ navigationSections: english(true) }), { route })
+
+    expect(menu('Home')).toBe('page')
+    expect(menu('Theme')).toBeNull()
+  })
+
+  it('keeps marking an item without exact in the menu on the pages inside it', () => {
+    renderWithProviders(page({ navigationSections: english(undefined) }), { route: '/en/theme' })
+
+    expect(menu('Home')).toBe('page')
+    expect(menu('Theme')).toBe('page')
+  })
+
+  it('puts the item with exact before the page in the breadcrumb, as the home at / is, and draws no trail on its own route', () => {
+    const { unmount } = renderWithProviders(page({ navigationSections: english(true) }), { route: '/en/theme' })
+    const trail = () => screen.queryByRole('navigation', { name: 'Trilha de navegação' })
+
+    expect(within(trail() as HTMLElement).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/en')
+    expect(within(trail() as HTMLElement).getByText('Theme')).toHaveAttribute('aria-current', 'page')
+    unmount()
+    renderWithProviders(page({ navigationSections: english(true) }), { route: '/en' })
+
+    expect(trail()).not.toBeInTheDocument()
+  })
+})

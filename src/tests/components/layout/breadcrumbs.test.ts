@@ -90,3 +90,44 @@ describe('deriveBreadcrumbs', () => {
     expect(derive('/sobre', undefined, { sections: landing }).map((item) => item.value)).toEqual(['home', 'current-page'])
   })
 })
+
+describe('deriveBreadcrumbs with an item with exact', () => {
+  const english = (exact: boolean | undefined): SidebarSection[] => [
+    {
+      id: 'en',
+      items: [
+        { id: 'home', label: 'Home', href: '/en', exact },
+        { id: 'theme', label: 'Theme', href: '/en/theme' },
+        { id: 'news', label: 'News', href: '/en/news' }
+      ]
+    }
+  ]
+
+  const trailOf = (currentHref: string, exact: boolean) => derive(currentHref, undefined, { sections: english(exact) }).map((item) => item.value)
+
+  it('puts the exact root before the page, as the home at / is, and not as the current page', () => {
+    expect(trailOf('/en/theme', true)).toEqual(['home', 'theme'])
+    expect(trailOf('/en/news/2026', true)).toEqual(['home', 'news'])
+    expect(trailOf('/en/other', true)).toEqual(['home', 'current-page'])
+  })
+
+  it('ends the trail on the exact item on its own route, however the route is written', () => {
+    for (const route of ['/en', '/en/', '/en?x=1', '/en#y']) expect(trailOf(route, true), route).toEqual(['home'])
+  })
+
+  it('does not take an exact item that is not an ancestor of the page for its root', () => {
+    expect(trailOf('/fr/theme', true)).toEqual(['current-page'])
+    expect(trailOf('/entry', true)).toEqual(['current-page'])
+  })
+
+  it('keeps the home at / as the root when there is one', () => {
+    const both: SidebarSection[] = [{ id: 'nav', items: [{ id: 'site', label: 'Site', href: '/' }, ...english(true)[0].items] }]
+
+    expect(derive('/en/theme', undefined, { sections: both }).map((item) => item.value)).toEqual(['site', 'theme'])
+  })
+
+  it('derives from an item without exact as it did, with no root and the item as the current page', () => {
+    expect(trailOf('/en/theme', false)).toEqual(['theme'])
+    expect(trailOf('/en/other', false)).toEqual(['home'])
+  })
+})

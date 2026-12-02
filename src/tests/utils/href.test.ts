@@ -83,6 +83,27 @@ describe('isCurrentHref', () => {
     expect(isCurrentHref('/?a=1', '/#top')).toBe(true)
   })
 
+  it('matches only the route itself with exact, never one that is inside it', () => {
+    expect(isCurrentHref('/en', '/en', true)).toBe(true)
+    expect(isCurrentHref('/en', '/en/theme', true)).toBe(false)
+    expect(isCurrentHref('/en', '/en/theme/deep', true)).toBe(false)
+    expect(isCurrentHref('/en', '/en/theme', false)).toBe(true)
+    expect(isCurrentHref('/en', '/en/theme', undefined)).toBe(true)
+  })
+
+  it.each(['/en', '/en/', '/en?x=1', '/en#y'])('ignores the trailing slash, the query and the hash with exact: %s', (location) => {
+    expect(isCurrentHref('/en', location, true)).toBe(true)
+    expect(isCurrentHref('/en/', location, true)).toBe(true)
+    expect(isCurrentHref('/en?a=1#b', location, true)).toBe(true)
+  })
+
+  it('keeps the root only on the root with or without exact, and does not match a name that only starts the same way', () => {
+    expect(isCurrentHref('/', '/', true)).toBe(true)
+    expect(isCurrentHref('/', '/docs', true)).toBe(false)
+    expect(isCurrentHref('/', '/docs', false)).toBe(false)
+    expect(isCurrentHref('/en', '/entry', true)).toBe(false)
+  })
+
   it('is false when the current location is unknown', () => {
     expect(isCurrentHref('/docs', undefined)).toBe(false)
   })

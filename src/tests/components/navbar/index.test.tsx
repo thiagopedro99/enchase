@@ -481,3 +481,64 @@ describe('Navbar persistent actions', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 })
+
+describe('Navbar item with exact', () => {
+  const english = (exact: boolean | undefined): SidebarSection[] => [
+    {
+      id: 'en',
+      items: [
+        { id: 'home', label: 'Home', href: '/en', exact },
+        { id: 'theme', label: 'Theme', href: '/en/theme' }
+      ]
+    }
+  ]
+
+  const root = (exact: boolean | undefined): SidebarSection[] => [
+    {
+      id: 'root',
+      items: [
+        { id: 'home', label: 'Home', href: '/', exact },
+        { id: 'docs', label: 'Docs', href: '/docs' }
+      ]
+    }
+  ]
+
+  const current = (name: string) => {
+    const nav = screen.getByRole('navigation', { name: 'Navegação principal', hidden: true })
+
+    return within(nav).getByRole('link', { name, hidden: true }).getAttribute('aria-current')
+  }
+
+  it('marks only the real page when the item with exact is the root of the pages inside it', () => {
+    renderWithProviders(<Navbar sections={english(true)} />, { route: '/en/theme' })
+
+    expect(current('Home')).toBeNull()
+    expect(current('Theme')).toBe('page')
+  })
+
+  it.each(['/en', '/en/', '/en?x=1', '/en#y'])('marks the item with exact on its own route, as %s', (route) => {
+    renderWithProviders(<Navbar sections={english(true)} />, { route })
+
+    expect(current('Home')).toBe('page')
+    expect(current('Theme')).toBeNull()
+  })
+
+  it('keeps marking an item without exact on the pages inside it', () => {
+    renderWithProviders(<Navbar sections={english(undefined)} />, { route: '/en/theme' })
+
+    expect(current('Home')).toBe('page')
+    expect(current('Theme')).toBe('page')
+  })
+
+  it.each([true, false, undefined])('marks the root only on the root with exact %s', (exact) => {
+    const { unmount } = renderWithProviders(<Navbar sections={root(exact)} />, { route: '/docs' })
+
+    expect(current('Home')).toBeNull()
+    expect(current('Docs')).toBe('page')
+    unmount()
+    renderWithProviders(<Navbar sections={root(exact)} />, { route: '/' })
+
+    expect(current('Home')).toBe('page')
+    expect(current('Docs')).toBeNull()
+  })
+})
