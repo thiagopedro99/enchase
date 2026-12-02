@@ -229,7 +229,7 @@ A text field with a list of options under it. Typing filters the options and mak
 | `value` | `string \| null \| string[]` | — | Value of the chosen option when the field is controlled, or the list of the chosen values with `multiple`. It also requires onValueChange. Pass `null`, or an empty list, to control it with nothing chosen. See the Controlled story. |
 | `defaultValue` | `string \| null \| string[]` | — | Option chosen at the start, or the list of the chosen ones with `multiple`, for use without external control. Without it, nothing is chosen. |
 | `onValueChange` | `((value: string \| null) => void) \| ((value: string[]) => void)` | — | Called with the value of the option the user has just chosen, or `null` when the user empties the field and leaves it, and with the whole list of the chosen values, in the order they were chosen, with `multiple`. It is not called for an option that is disabled. |
-| `options` | `ComboboxOption[]` | *required* | The options, in order. Each one has `value` (unique), `label` (the text that is shown, filtered and read) and, optionally, `disabled`: a disabled option stays in the list, is skipped by the arrow keys and cannot be chosen. The label of a chosen option is remembered, so a list that the app replaces while the user searches does not blank the field or the tags. |
+| `options` | `ComboboxOption[]` | *required* | The options, in order. Each one has `value` (unique), `label` (the text that is shown, filtered and read) and, optionally, `description`, `group` and `disabled`. A `description` is a second line under the label, in a smaller size and the secondary text color: it is not part of the name of the option, which stays the label, but its description, so a screen reader reads it after the name. A `group` draws the options that share it together under that text as a heading, in a `role="group"` named by it: the groups come in the order in which each first appears, after the options that have no group, and a group with no option left after filtering is not drawn. The arrow keys follow the order in which the options are drawn and never stop on a heading. The default filter looks at the label only, so pass your own `filter` to search the description too. A disabled option stays in the list, is skipped by the arrow keys and cannot be chosen. The label of a chosen option is remembered, so a list that the app replaces while the user searches does not blank the field or the tags. See the WithDescriptions, WithGroups and GroupsAndDescriptions stories. |
 | `label` | `string` | — | Label of the field, tied to the input and used as the name of the list. Without it, give the input an `aria-label`. |
 | `labelPlacement` | `'start' \| 'floating' \| 'stacked'` | `'floating'` | Where the label sits: floating (inside the field, moves up to the outline on focus or when filled), stacked (above the control, with no notch in the outline) or start (before the control, on the same line: the column of the label is as wide as `--enchase-input-label-width`, 7.5rem by default, and the error and the helper text go under the control). Without the prop, the style of the theme (createTheme) applies: floating in the default style and stacked in shadcn. With a variant other than outlined, a floating label is drawn above the field. |
 | `variant` | `'outlined' \| 'filled' \| 'borderless' \| 'underlined'` | `'outlined'` | Look of the field: `outlined` (the default, a border around the field), `filled` (a filled background with a line at its base), `borderless` (no border: the focus is a ring and the limit of the field is up to you, see WCAG 1.4.11) or `underlined` (only a line at its base). Only `outlined` has a floating label: with any other variant, a floating label is drawn above the field, like `stacked`. |
@@ -1888,6 +1888,19 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-combobox-input-min-height-multiple` | `2rem` | `min-block-size` |
 | `--enchase-combobox-input-min-width` | `6rem` | `flex` |
 
+### ComboboxGroup
+
+| Hook | Default | Property |
+| --- | --- | --- |
+| `--enchase-combobox-group-label-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-combobox-group-label-font-size` | `calc(var(--enchase-combobox-option-font-size, var(--enchase-font-size-base)) * 0.875)` | `font-size` |
+| `--enchase-combobox-group-label-font-weight` | `600` (`--enchase-font-weight-semibold`) | `font-weight` |
+| `--enchase-combobox-group-label-line-height` | `1.5` (`--enchase-line-height-normal`) | `line-height` |
+| `--enchase-combobox-group-label-padding-block` | `var(--enchase-space-sm) var(--enchase-space-xs)` | `padding-block` |
+| `--enchase-combobox-group-label-padding-inline` | `var(--enchase-combobox-option-padding-inline, var(--enchase-space-md))` | `padding-inline` |
+| `--enchase-combobox-option-font-size` | `1rem` (`--enchase-font-size-base`) | `font-size` (also in ComboboxOptions) |
+| `--enchase-combobox-option-padding-inline` | `1rem` (`--enchase-space-md`) | `padding-inline` (also in ComboboxOptions) |
+
 ### ComboboxOptions
 
 | Hook | Default | Property |
@@ -1899,13 +1912,15 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-combobox-option-background-selected` | `transparent` | `background-color` |
 | `--enchase-combobox-option-color` | `var(--enchase-color-text-primary)` | `color` |
 | `--enchase-combobox-option-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
-| `--enchase-combobox-option-font-size` | `1rem` (`--enchase-font-size-base`) | `font-size` |
+| `--enchase-combobox-option-description-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-combobox-option-description-font-size` | `calc(var(--enchase-combobox-option-font-size, var(--enchase-font-size-base)) * 0.875)` | `font-size` |
+| `--enchase-combobox-option-description-font-weight` | `400` (`--enchase-font-weight-regular`) | `font-weight` |
+| `--enchase-combobox-option-description-gap` | `0px` | `gap` |
 | `--enchase-combobox-option-font-weight` | `400` (`--enchase-font-weight-regular`) | `font-weight` |
 | `--enchase-combobox-option-font-weight-selected` | `600` (`--enchase-font-weight-semibold`) | `font-weight` |
 | `--enchase-combobox-option-gap` | `0.5rem` (`--enchase-space-sm`) | `gap` |
 | `--enchase-combobox-option-line-height` | `1.5` (`--enchase-line-height-normal`) | `line-height` |
 | `--enchase-combobox-option-padding-block` | `0.25rem` (`--enchase-space-xs`) | `padding-block` |
-| `--enchase-combobox-option-padding-inline` | `1rem` (`--enchase-space-md`) | `padding-inline` |
 | `--enchase-combobox-option-radius` | `0.625rem` (`--enchase-radius-button`) | `border-radius` |
 
 ### ComboboxToggle
