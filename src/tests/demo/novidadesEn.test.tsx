@@ -6,7 +6,7 @@ import { renderApp, renderSite } from './renderSite.tsx'
 import { leftInPortuguese, visibleTexts } from './newsAndSuggestionsGuard.ts'
 import { en as locale } from '@locales/en.ts'
 
-import { currentVersion, oldestVersion, releases } from '@demo/pages/novidades/defaultData.ts'
+import { oldestVersion, releases } from '@demo/pages/novidades/defaultData.ts'
 import ptBR from '@demo/pages/novidades/texts/pt-BR.tsx'
 import Novidades from '@demo/pages/novidades/index.tsx'
 import en from '@demo/pages/novidades/texts/en.tsx'
@@ -67,7 +67,7 @@ describe('Release notes page in English', () => {
 
     const article = screen.getByRole('article', { name: 'Tables with thousands of rows' })
 
-    expect(within(article).getByText(currentVersion)).toBeInTheDocument()
+    expect(within(article).getByText('0.34.0')).toBeInTheDocument()
     expect(within(article).getByText('December 1, 2026')).toBeInTheDocument()
     expect(within(screen.getByRole('complementary', { name: 'Versions' })).getAllByText('Dec 1')).toHaveLength(2)
   })

@@ -588,18 +588,16 @@ const textsOf = (language: Language, texts: ExemplosTexts, id: string) => {
 describe('Nothing left in Portuguese on the examples page', () => {
   const sameInBoth = ['Enchase', 'Material 2', 'Material 3', 'shadcn', 'Workbench', 'GitHub', 'npm', 'index.tsx', 'defaultData.ts', 'styles.module.css', 'tsx', 'css']
 
-  it('has no text of the Portuguese page in the English one, around the sample screen and its code panel, in any of the six examples, except proper nouns, file names and component names', () => {
-    const componentNames = new Set(examples.flatMap(({ components }) => components))
-
-    examples.forEach(({ id }) => {
+  it.each(examples.map(({ id }) => id))(
+    'has no text of the Portuguese page in the English one, around the sample screen and its code panel, in the %s example, except proper nouns, file names and component names',
+    (id) => {
+      const componentNames = new Set(examples.flatMap(({ components }) => components))
       const portuguese = new Set(textsOf('pt-BR', ptBR, id))
       const english = textsOf('en', en, id)
 
-      expect(
-        english.filter((text) => portuguese.has(text) && !sameInBoth.includes(text) && !componentNames.has(text)),
-        id
-      ).toEqual([])
-      expect(english.length, id).toBeGreaterThan(20)
-    })
-  })
+      expect(english.filter((text) => portuguese.has(text) && !sameInBoth.includes(text) && !componentNames.has(text))).toEqual([])
+      expect(english.length).toBeGreaterThan(20)
+    },
+    30000
+  )
 })

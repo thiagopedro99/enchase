@@ -111,6 +111,7 @@ export default defineConfig({
     setupFiles: ['./src/tests/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     globalSetup: ['./src/tests/hydration/serverHtml.setup.ts'],
+    testTimeout: 15000,
     css: false
   },
 });

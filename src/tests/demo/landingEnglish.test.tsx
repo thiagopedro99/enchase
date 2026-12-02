@@ -85,7 +85,7 @@ describe('Landing page in English', () => {
     renderLanding()
 
     expect(screen.getByText(`New in ${version}`)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Tables with thousands of rows/ })).toHaveAttribute('href', '/en/news')
+    expect(screen.getByRole('link', { name: new RegExp(en.hero.news) })).toHaveAttribute('href', '/en/news')
     expect(screen.getByRole('link', { name: 'Open the theme builder' })).toHaveAttribute('href', '/en/theme')
   })
 
