@@ -1,0 +1,12 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3rem, 2rem + 4vw, 5rem);
+  padding-block: var(--enchase-space-xl) clamp(3rem, 2rem + 4vw, 6rem);
+}
+
+.wiring {
+  --enchase-table-element-min-width: 30rem;
+
+  margin-block: var(--enchase-space-xs);
+}

@@ -5,6 +5,7 @@ import { ptBR } from 'enchase/locales'
 import { themeOf } from './pages/landing/defaultData.ts'
 import { lookOf } from './pages/tema/defaultData.ts'
 import Sugestoes from './pages/sugestoes/index.tsx'
+import Formularios from './pages/formularios/index.tsx'
 import Exemplos from './pages/exemplos/index.tsx'
 import Novidades from './pages/novidades/index.tsx'
 import Landing from './pages/landing/index.tsx'
@@ -24,9 +25,10 @@ const App = () => {
         <ToastProvider>
           {path === routes.examples && <Exemplos look={look} onLookChange={setLook} />}
           {path === routes.theme && <Tema look={look} onLookChange={setLook} />}
+          {path === routes.forms && <Formularios />}
           {path === routes.news && <Novidades />}
           {path === routes.suggestions && <Sugestoes />}
-          {path !== routes.examples && path !== routes.theme && path !== routes.news && path !== routes.suggestions && <Landing look={look} onLookChange={setLook} />}
+          {path !== routes.examples && path !== routes.theme && path !== routes.forms && path !== routes.news && path !== routes.suggestions && <Landing look={look} onLookChange={setLook} />}
         </ToastProvider>
       </UIProvider>
     </ColorModeProvider>

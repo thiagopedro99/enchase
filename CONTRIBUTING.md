@@ -78,6 +78,8 @@ The site sends a `Content-Security-Policy` header, in `nginx.conf`, on every pag
 
 The page `/tema` builds a theme from the choices of the visitor (`demo/pages/tema`): it keeps them in the address, as `?estilo=workbench&cor=BE123C&cantos=pill`, so a link opens the same theme, and it only writes what differs from the default look.
 
+The page `/formularios` is the forms guide of the site, in Portuguese (`demo/pages/formularios`). Each form in it is one file under `subcomponentes`, and the page shows that same file as the code, so a form there only imports what an app can install (`enchase`, React, `react-hook-form`, `@hookform/resolvers` and `zod`) and has no comment; a test checks both.
+
 The page `/novidades` is written by hand in `demo/pages/novidades/defaultData.ts`, in Portuguese, from the notes of `CHANGELOG.md`. A test fails when the version of `package.json` has no entry there, so write the entry in the release commit.
 
 ## Publishing

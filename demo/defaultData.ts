@@ -18,6 +18,7 @@ export const routes = {
   home: '/',
   examples: '/exemplos',
   theme: '/tema',
+  forms: '/formularios',
   news: '/novidades',
   suggestions: '/sugestoes'
 }
@@ -25,6 +26,7 @@ export const routes = {
 export const pageLinks: SidebarItem[] = [
   { id: 'exemplos', label: 'Exemplos', href: routes.examples },
   { id: 'tema', label: 'Tema', href: routes.theme },
+  { id: 'formularios', label: 'Formulários', href: routes.forms },
   { id: 'novidades', label: 'Novidades', href: routes.news },
   { id: 'sugestoes', label: 'Sugestões', href: routes.suggestions },
   { id: 'docs', label: 'Documentação', href: docsUrl, native: true }
@@ -46,6 +48,7 @@ export const footerProps: FooterProps = {
     { label: 'npm', href: packageUrl },
     { label: 'Exemplos', href: routes.examples },
     { label: 'Tema', href: routes.theme },
+    { label: 'Formulários', href: routes.forms },
     { label: 'Novidades', href: routes.news },
     { label: 'Sugestões', href: routes.suggestions }
   ]

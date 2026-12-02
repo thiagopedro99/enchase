@@ -1,0 +1,68 @@
+.lesson {
+  display: flex;
+  flex-direction: column;
+  gap: var(--enchase-space-lg);
+  min-inline-size: 0;
+  scroll-margin-block-start: calc(var(--enchase-navbar-bar-height) + var(--enchase-space-lg));
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--enchase-space-sm);
+  max-inline-size: 46rem;
+  color: var(--enchase-color-text-secondary);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--enchase-font-size-2xl);
+  font-weight: var(--enchase-font-weight-semibold);
+  color: var(--enchase-color-text-primary);
+}
+
+.text p,
+.text ul {
+  margin: 0;
+}
+
+.text ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--enchase-space-xs);
+  padding-inline-start: 1.25rem;
+}
+
+.text code {
+  font-family: var(--enchase-font-mono);
+  font-size: 0.9em;
+  color: var(--enchase-color-text-primary);
+}
+
+.work {
+  display: grid;
+  align-items: start;
+  gap: var(--enchase-space-lg);
+}
+
+@media (min-width: 992px) {
+  .work {
+    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+  }
+
+  .demo {
+    position: sticky;
+    inset-block-start: calc(var(--enchase-navbar-bar-height) + var(--enchase-space-lg));
+  }
+}
+
+.demo {
+  min-inline-size: 0;
+}
+
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: var(--enchase-space-md);
+  min-inline-size: 0;
+}
