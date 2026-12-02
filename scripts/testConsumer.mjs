@@ -30,6 +30,8 @@ import { contrastChecks, createTheme, defineStyle, validateTheme } from 'enchase
 import type { ContrastCheck, RadiusOverrides, ShapePreset, ThemeInput, ThemeStyle, ThemeStyleMode } from 'enchase/theme'
 import { en, ptBR } from 'enchase/locales'
 import type { Locale } from 'enchase/locales'
+import { Stepper } from 'enchase/experimental/stepper'
+import type { StepperLabels } from 'enchase/experimental/stepper'
 import { useTabs } from 'enchase/headless/tabs'
 import type { UseTabsOptions, UseTabsReturn } from 'enchase/headless/tabs'
 import { usePagination } from 'enchase/headless/pagination'
@@ -49,6 +51,10 @@ import 'enchase/theme.css'
 const sections: SidebarSection[] = [{ id: 'main', items: [{ id: 'home', label: 'Home', href: '/' }] }]
 const labels: Partial<UILabels> = { closeModal: 'Close', previousPage: 'Back', increaseValue: 'More' }
 const locale: Locale = ptBR
+const stepperTexts: Partial<StepperLabels> = { steps: 'Étapes', stepOf: (position: number, total: number) => 'Étape ' + position + ' sur ' + total }
+const handWritten: Locale = { locale: 'fr', dir: 'ltr', messages: en.messages, experimental: { stepper: stepperTexts, board: { board: 'Tableau' } } }
+const withoutSection: Locale = { locale: 'fr', dir: 'ltr', messages: en.messages }
+const spread: Locale = { ...ptBR, experimental: { ...ptBR.experimental, stepper: { ...ptBR.experimental?.stepper, steps: 'Passos' } } }
 const props: LayoutProps = { children: null, navigationSections: sections, translucent: true }
 const docsLink: ButtonLinkProps = { href: '/docs', native: true, externalIcon: false }
 const iconLink: ButtonLinkProps = { href: 'https://example.com', target: '_blank', iconOnly: true, 'aria-label': 'Example (opens in a new tab)' }
@@ -91,6 +97,7 @@ const Toaster = () => {
 declare const maybeMessage: string | undefined
 declare const maybeCount: number | undefined
 declare const maybeTheme: ThemeInput | undefined
+declare const maybeSection: Locale['experimental']
 declare const maybeHandler: (() => void) | undefined
 
 const tabsOptions: UseTabsOptions = { items: [{ value: 'a' }, { value: 'b', disabled: true }], activation: 'manual', value: maybeMessage, onValueChange: (value: string) => void value }
@@ -209,6 +216,18 @@ export const Refs = () => {
     </div>
   )
 }
+
+export const CustomLocales = () => (
+  <>
+    <UIProvider locale={handWritten}>
+      <Stepper steps={[{ value: 'a', label: 'One' }]} labels={{ steps: 'Passos' }} />
+    </UIProvider>
+    <UIProvider locale={{ ...spread, experimental: maybeSection }}>
+      <Stepper steps={[{ value: 'a', label: 'One' }]} />
+    </UIProvider>
+    <UIProvider locale={withoutSection}>{null}</UIProvider>
+  </>
+)
 
 export const OptionalValues = () => (
   <ColorModeProvider theme={maybeTheme}>
