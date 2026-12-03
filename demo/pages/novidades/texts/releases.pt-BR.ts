@@ -1,6 +1,32 @@
 import type { ReleasesTexts } from '../types.ts'
 
 export const releaseTexts: ReleasesTexts = {
+  '0.36.0': {
+    title: 'Opções com descrição e grupo',
+    summary: 'As opções do `Combobox` ganham uma segunda linha de descrição e um título de grupo. E o que abre dentro de um `Modal` ou de um `Drawer` com `container` passa a aparecer no lugar certo. Este site ganhou uma busca, feita com as duas novidades.',
+    groups: {
+      novo: [
+        '`description` nas opções do `Combobox`: uma segunda linha embaixo do rótulo. O leitor de tela diz o rótulo e depois a descrição, e o campo continua mostrando só o rótulo depois da escolha.',
+        '`group` nas opções do `Combobox`: as opções do mesmo grupo aparecem juntas sob um título, e as setas nunca param no título. Um grupo sem opção depois do filtro não é desenhado.',
+        'As duas funcionam com `multiple`. O filtro padrão continua olhando só o rótulo: passe um `filter` seu para buscar também na descrição.',
+        'Site: uma busca no topo de todas as páginas, também com Ctrl K, que encontra as páginas do site, as versões e a documentação de cada componente.'
+      ],
+      mudou: [
+        'O painel do `Modal` e o do `Drawer` deixam de ter `transform` em repouso. Animação, cantos, rolagem e foco continuam iguais. Um elemento com `position: fixed` dentro deles passa a se posicionar pela janela, e não pelo painel.'
+      ],
+      corrigido: [
+        'Com `container` dentro de um `Modal` ou de um `Drawer`, a lista do `Combobox`, o `Popover`, o `Menu`, os calendários e o `Tooltip` abrem no lugar certo e não são cortados pelo painel.',
+        'Uma lista do `Combobox` ou um `Popover` largo, perto da borda direita da janela, não fica mais espremido.'
+      ]
+    },
+    migration: {
+      text: 'Nada a mudar na maioria dos apps. Se você tinha um elemento fixo seu dentro de um `Modal` ou de um `Drawer` que dependia do painel para se posicionar ou para ser cortado, troque para `position: absolute` dentro de um pai posicionado.',
+      blocks: [
+        { label: 'Opções com descrição e grupo', code: "const opcoes = [\n  { value: 'table', label: 'Table', description: 'Componentes', group: 'Documentação' },\n  { value: 'forms', label: 'Formulários com validação', group: 'Site' },\n  { value: 'theme', label: 'Construtor de tema', group: 'Site' }\n]\n\n<Combobox label=\"Buscar\" options={opcoes} onValueChange={abrir} />" },
+        { label: 'Lista dentro de um diálogo', code: "const corpo = useRef<HTMLDivElement>(null)\n\n<Modal open={aberto} onClose={fechar} title=\"Buscar\">\n  <div ref={corpo}>\n    <Combobox label=\"Buscar\" options={opcoes} container={() => corpo.current} />\n  </div>\n</Modal>" }
+      ]
+    }
+  },
   '0.35.0': {
     title: 'Um arquivo por idioma',
     summary: 'Os textos dos complementos experimentais passam a vir do mesmo objeto de idioma do `UIProvider`, então um idioma novo é um arquivo só. Um item de menu ganha `exact`, para ser a página atual só na própria rota. E este site agora também fala inglês.',

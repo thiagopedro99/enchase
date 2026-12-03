@@ -53,7 +53,7 @@ const ptBR = {
   },
   hero: {
     announcement: (version: string) => `Novo na ${version}`,
-    news: 'Um arquivo por idioma',
+    news: 'Opções com descrição e grupo',
     title: (accent: (word: string) => ReactNode) => (
       <>
         Componentes React {accent('lapidados')} para o seu produto

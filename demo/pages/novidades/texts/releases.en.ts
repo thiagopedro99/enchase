@@ -1,6 +1,32 @@
 import type { ReleasesTexts } from '../types.ts'
 
 export const releaseTexts: ReleasesTexts = {
+  '0.36.0': {
+    title: 'Options with a description and a group',
+    summary: 'The options of the `Combobox` get a second line of description and a group heading. And what opens inside a `Modal` or a `Drawer` with `container` now shows in the right place. This site got a search, built with both.',
+    groups: {
+      novo: [
+        '`description` on the options of the `Combobox`: a second line under the label. The screen reader says the label and then the description, and the field still shows only the label after a choice.',
+        '`group` on the options of the `Combobox`: the options of the same group appear together under a heading, and the arrows never stop on the heading. A group with no option left by the filter is not drawn.',
+        'Both work with `multiple`. The default filter still looks at the label only: pass a `filter` of your own to search the description too.',
+        'Site: a search at the top of every page, also with Ctrl K, that finds the pages of the site, the versions and the documentation of each component.'
+      ],
+      mudou: [
+        'The panel of the `Modal` and of the `Drawer` no longer has a `transform` at rest. Animation, corners, scrolling and focus are the same. An element with `position: fixed` inside them is now placed against the window, not against the panel.'
+      ],
+      corrigido: [
+        'With `container` inside a `Modal` or a `Drawer`, the list of the `Combobox`, the `Popover`, the `Menu`, the calendars and the `Tooltip` open in the right place and are not cut by the panel.',
+        'A wide list of the `Combobox` or a wide `Popover`, near the right edge of the window, is no longer squeezed.'
+      ]
+    },
+    migration: {
+      text: 'Nothing to change in most apps. If you had a fixed element of your own inside a `Modal` or a `Drawer` that relied on the panel to be placed or to be cut, switch it to `position: absolute` inside a positioned parent.',
+      blocks: [
+        { label: 'Options with a description and a group', code: "const options = [\n  { value: 'table', label: 'Table', description: 'Components', group: 'Documentation' },\n  { value: 'forms', label: 'Forms with validation', group: 'Site' },\n  { value: 'theme', label: 'Theme builder', group: 'Site' }\n]\n\n<Combobox label=\"Search\" options={options} onValueChange={open} />" },
+        { label: 'List inside a dialog', code: "const body = useRef<HTMLDivElement>(null)\n\n<Modal open={open} onClose={close} title=\"Search\">\n  <div ref={body}>\n    <Combobox label=\"Search\" options={options} container={() => body.current} />\n  </div>\n</Modal>" }
+      ]
+    }
+  },
   '0.35.0': {
     title: 'One file per language',
     summary: 'The texts of the experimental pieces now come from the same locale object of `UIProvider`, so a new language is one file. A menu item gets `exact`, to be the current page only on its own route. And this site now speaks English too.',

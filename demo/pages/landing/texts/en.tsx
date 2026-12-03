@@ -53,7 +53,7 @@ const en: LandingTexts = {
   },
   hero: {
     announcement: (version) => `New in ${version}`,
-    news: 'One file per language',
+    news: 'Options with a description and a group',
     title: (accent) => (
       <>
         {accent('Polished')} React components for your product
