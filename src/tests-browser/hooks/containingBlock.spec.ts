@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { computePosition as floatingCompute, flip, hide, offset, shift, size } from '@floating-ui/dom'
 
 import { computePosition } from '../../positioning/index.ts'
+import { isContainingBlock } from '../../positioning/containingBlock.ts'
 
 import type { PlacementInput } from '../../positioning/index.ts'
 
@@ -9,7 +10,24 @@ const tolerance = 0.5
 
 const placements: PlacementInput[] = ['bottom-start', 'bottom', 'top-start', 'top-end', 'right', 'left-start']
 
-const makers = ['transform: translate(23px, 17px)', 'transform: translate(0, 0) scale(1)', 'filter: blur(0px)', 'contain: paint', 'will-change: transform', 'perspective: 900px'] as const
+const makers = ['transform: translate(23px, 17px)', 'transform: translate(0, 0) scale(1)', 'filter: blur(0px)', 'backdrop-filter: blur(0px)', 'contain: paint', 'will-change: transform', 'perspective: 900px'] as const
+
+const probed = [
+  ...makers,
+  'translate: 5px 3px',
+  'scale: 1.0001',
+  'rotate: 0.01deg',
+  'will-change: filter',
+  'will-change: translate',
+  'contain: layout',
+  'contain: strict',
+  'contain: content',
+  'container-type: inline-size',
+  'container-type: size',
+  'filter: none',
+  'will-change: opacity',
+  'contain: style'
+] as const
 
 const clips = ['visible', 'hidden', 'auto'] as const
 
@@ -106,6 +124,21 @@ describe('positioner inside an ancestor that is the containing block of fixed bo
 
     expect(divergences.slice(0, 3)).toEqual([])
   }, 120000)
+
+  it.each(probed)('treats a frame with %s as the containing block of a fixed box exactly when this browser does', (maker) => {
+    const frame = make(document.body, `position: absolute; left: 120px; top: 90px; width: 300px; height: 200px; border: 2px solid black; box-sizing: border-box; ${maker}`)
+    const probe = make(frame, 'position: fixed; left: 0; top: 0; width: 10px; height: 10px')
+    const box = probe.getBoundingClientRect()
+    const area = frame.getBoundingClientRect()
+    const inFrame = Math.abs(box.left - (area.left + 2)) < 1 && Math.abs(box.top - (area.top + 2)) < 1
+    const inWindow = Math.abs(box.left) < 1 && Math.abs(box.top) < 1
+
+    const browser = inFrame ? 'frame' : inWindow ? 'window' : `neither (probe at ${box.left},${box.top})`
+    const library = isContainingBlock(getComputedStyle(frame)) ? 'frame' : 'window'
+    const detected = CSS.supports('-webkit-backdrop-filter', 'none') ? 'WebKit' : 'not WebKit'
+
+    expect(`${maker}: the library puts a fixed box in the ${library}, this browser (${detected}) puts it in the ${browser}`).toBe(`${maker}: the library puts a fixed box in the ${browser}, this browser (${detected}) puts it in the ${browser}`)
+  })
 
   it('puts a fixed box at the offset of its transformed frame, not at the corner of the window', () => {
     const frame = make(document.body, 'position: absolute; left: 100px; top: 80px; width: 400px; height: 300px; transform: translate(10px, 20px); border: 2px solid black; box-sizing: border-box')
