@@ -13,7 +13,7 @@ Componentes React acessíveis por contrato: tema com contraste validado, CSS pri
 
 > Versão `0.x`: a API ainda pode mudar entre versões menores.
 
-[Documentação no Storybook](https://enchase.othiagosilva.com.br/docs/) · [Demonstração](https://enchase.othiagosilva.com.br/)
+[Documentação no Storybook](https://enchase-docs.othiagosilva.com.br/) · [Demonstração](https://enchase.othiagosilva.com.br/)
 
 ## O que a biblioteca garante (e o que não garante)
 
@@ -127,7 +127,7 @@ O pacote traz um arquivo por módulo e declara `sideEffects` só para CSS, entã
 
 ## Componentes
 
-Cada componente tem uma story no [Storybook publicado](https://enchase.othiagosilva.com.br/docs/) (ou `npm run storybook`, em `Components/<Name>`).
+Cada componente tem uma story no [Storybook publicado](https://enchase-docs.othiagosilva.com.br/) (ou `npm run storybook`, em `Components/<Name>`).
 
 | Componente | Exemplo mínimo |
 | --- | --- |

@@ -52,7 +52,7 @@ The project has not run this script and does not plan to. It is here for whoever
 
 ### How
 
-Open each story in the [Storybook](https://enchase.othiagosilva.com.br/docs/) (`iframe.html?id=<story>` shows only the story), and test in these combinations:
+Open each story in the [Storybook](https://enchase-docs.othiagosilva.com.br/) (`iframe.html?id=<story>` shows only the story), and test in these combinations:
 
 | Screen reader | System and browser |
 | --- | --- |
