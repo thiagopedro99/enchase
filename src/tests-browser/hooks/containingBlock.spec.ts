@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { computePosition as floatingCompute, flip, hide, offset, shift, size } from '@floating-ui/dom'
 import { isContainingBlock as floatingIsContainingBlock } from '@floating-ui/utils/dom'
 
@@ -72,6 +72,12 @@ const followsFrame = (maker: string) => {
 
   return Math.abs(box.left - area.left) < 1 && Math.abs(box.top - area.top) < 1
 }
+
+const moduleUrl = new URL('../../positioning/containingBlock.ts', import.meta.url).href
+
+const copies = { count: 0 }
+
+const freshModule = async (): Promise<{ isContainingBlock: typeof isContainingBlock }> => import(`${moduleUrl}?copy=${(copies.count += 1)}`)
 
 const filterMakers = ['filter: blur(0px)', 'backdrop-filter: blur(0px)']
 
@@ -200,6 +206,17 @@ describe('the answer of the library about filter and backdrop-filter, measured o
       }
     ],
     [
+      'with a page stylesheet that sets hostile rules, all important, on every div that sits directly under the root element and on the divs inside them',
+      () => {
+        const style = document.createElement('style')
+
+        style.textContent = 'html > div, html > div div { transform: scale(2) !important; position: static !important; display: none !important; filter: none !important; backdrop-filter: none !important; contain: strict !important; will-change: transform !important; visibility: visible !important; margin: 50px !important; left: 300px !important; top: 300px !important; width: 500px !important; height: 500px !important; overflow: hidden !important; opacity: 0 !important }'
+        document.head.append(style)
+
+        return () => style.remove()
+      }
+    ],
+    [
       'with the page zoomed before the first measure',
       () => {
         document.documentElement.style.zoom = '1.5'
@@ -215,9 +232,8 @@ describe('the answer of the library about filter and backdrop-filter, measured o
     const restore = prepare()
 
     try {
-      vi.resetModules()
-      const fresh = await import('../../positioning/containingBlock.ts')
-      const before = { html: document.documentElement.children.length, hidden: document.querySelectorAll('[aria-hidden]').length, scrollX: window.scrollX, scrollY: window.scrollY }
+      const fresh = await freshModule()
+      const before = { html: document.documentElement.children.length, scrollX: window.scrollX, scrollY: window.scrollY }
 
       for (const maker of filterMakers) {
         const frame = make(document.body, `position: absolute; left: 120px; top: 90px; width: 300px; height: 200px; ${maker}`)
@@ -230,9 +246,69 @@ describe('the answer of the library about filter and backdrop-filter, measured o
       }
 
       expect({ html: document.documentElement.children.length, scrollX: window.scrollX, scrollY: window.scrollY }).toEqual({ html: before.html, scrollX: before.scrollX, scrollY: before.scrollY })
-      expect(document.querySelectorAll('[aria-hidden]').length).toBe(before.hidden)
     } finally {
       restore()
     }
+  })
+})
+
+describe('the probe of the library against a page that styles every div it can reach', () => {
+  const hostile = ['transform: scale(2)', 'translate: 40px', 'position: static', 'display: none', 'filter: none', 'backdrop-filter: none', 'contain: strict', 'will-change: transform', 'visibility: visible', 'pointer-events: auto', 'margin: 50px', 'padding: 30px', 'border: 5px solid', 'left: 300px', 'top: 300px', 'width: 500px', 'height: 500px', 'overflow: hidden', 'opacity: 0', 'zoom: 2']
+
+  const computedWhileMeasuring = async (rules: string, property: string) => {
+    const style = document.createElement('style')
+    const seen: Record<string, string>[] = []
+    const original = Element.prototype.getBoundingClientRect
+
+    style.textContent = `html > div, html > div div { ${rules} }`
+    document.head.append(style)
+    Element.prototype.getBoundingClientRect = function (this: Element) {
+      if (this.parentElement === document.documentElement && this !== document.body && this !== document.head) {
+        const computed = getComputedStyle(this)
+
+        seen.push(Object.fromEntries(['transform', 'translate', 'position', 'display', 'visibility', 'contain', 'willChange', 'pointerEvents', 'opacity', 'marginTop', 'paddingTop', 'borderTopWidth', 'overflow', 'left', 'top', 'width', 'height', 'filter', 'backdropFilter'].map((name) => [name, computed[name as 'transform']])))
+      }
+
+      return original.call(this)
+    }
+
+    try {
+      const fresh = await freshModule()
+      const frame = make(document.body, `position: absolute; left: 120px; top: 90px; width: 300px; height: 200px; ${property}`)
+
+      return { answer: fresh.isContainingBlock(getComputedStyle(frame)), seen: seen[0] }
+    } finally {
+      Element.prototype.getBoundingClientRect = original
+      style.remove()
+    }
+  }
+
+  it.each([...hostile.map((rule) => [rule, `${rule} !important`] as const), ['all of them', hostile.map((rule) => `${rule} !important`).join('; ')] as const])('draws the frame of the probe with its own computed style when the page says %s', async (_name, rules) => {
+    const { answer, seen } = await computedWhileMeasuring(rules, 'filter: blur(0px)')
+
+    expect({ answer, seen }).toEqual({
+      answer: followsFrame('filter: blur(0px)'),
+      seen: {
+        transform: 'none',
+        translate: 'none',
+        position: 'fixed',
+        display: 'block',
+        visibility: 'hidden',
+        contain: 'none',
+        willChange: 'auto',
+        pointerEvents: 'none',
+        opacity: '1',
+        marginTop: '0px',
+        paddingTop: '0px',
+        borderTopWidth: '0px',
+        overflow: 'visible',
+        left: '37px',
+        top: '41px',
+        width: '9px',
+        height: '9px',
+        filter: 'blur(0px)',
+        backdropFilter: 'none'
+      }
+    })
   })
 })

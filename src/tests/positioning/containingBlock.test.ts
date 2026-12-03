@@ -14,9 +14,9 @@ const rect = (left: number, top: number, width: number, height: number) => ({ le
 
 const layout = (follows: boolean) =>
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-    const framed = (this as HTMLElement).style.getPropertyValue('width') === '10px'
+    const framed = (this as HTMLElement).style.getPropertyValue('width') === '9px'
 
-    if (framed) return rect(37, 41, 10, 10)
+    if (framed) return rect(37, 41, 9, 9)
 
     return follows ? rect(37, 41, 1, 1) : rect(0, 0, 1, 1)
   })
@@ -135,7 +135,6 @@ describe('isContainingBlock with filter and backdrop-filter', () => {
     isContainingBlock(styleOf({ backdropFilter: 'blur(2px)' }))
 
     expect(document.documentElement.outerHTML).toBe(before)
-    expect(document.documentElement.querySelectorAll('[aria-hidden]')).toHaveLength(0)
     expect(scroll).not.toHaveBeenCalled()
   })
 
@@ -145,9 +144,9 @@ describe('isContainingBlock with filter and backdrop-filter', () => {
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       const element = this as HTMLElement
 
-      if (element.style.getPropertyValue('width') === '10px') seen = element.style.cssText
+      if (element.style.getPropertyValue('width') === '9px') seen = element.style.cssText
 
-      return element.style.getPropertyValue('width') === '10px' ? rect(37, 41, 10, 10) : rect(37, 41, 1, 1)
+      return element.style.getPropertyValue('width') === '9px' ? rect(37, 41, 9, 9) : rect(37, 41, 1, 1)
     })
     const { isContainingBlock } = await load()
 

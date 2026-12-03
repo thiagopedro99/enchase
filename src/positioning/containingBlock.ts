@@ -2,54 +2,44 @@ import type { Frame } from './types.ts'
 
 const alwaysProperties = ['transform', 'translate', 'scale', 'rotate', 'perspective'] as const
 
-type FilterProperty = 'filter' | 'backdropFilter'
+type FilterProperty = 'filter' | 'backdrop-filter'
 
 const state: Partial<Record<FilterProperty, boolean>> = {}
 
 const isSet = (value: string | undefined) => !!value && value !== 'none'
 
-const neutral = ['visibility:hidden', 'pointer-events:none', 'display:block', 'margin:0', 'padding:0', 'border:0', 'overflow:visible', 'right:auto', 'bottom:auto', 'transform:none', 'translate:none', 'scale:none', 'rotate:none', 'perspective:none', 'filter:none', 'backdrop-filter:none', '-webkit-backdrop-filter:none', 'will-change:auto', 'contain:none', 'transition:none', 'animation:none']
-
-const declare = (declarations: string[]) => declarations.map((declaration) => `${declaration}!important`).join(';')
+const styled = (declarations: string) => `all:initial;position:fixed;visibility:hidden;pointer-events:none;${declarations};`.replace(/;/g, '!important;')
 
 const probeFilter = (property: FilterProperty) => {
-  if (typeof document === 'undefined' || !document.documentElement) return true
-
-  const frame = document.createElement('div')
-  const probe = document.createElement('div')
-  const filter = property === 'filter' ? ['filter:blur(0px)'] : ['backdrop-filter:blur(0px)', '-webkit-backdrop-filter:blur(0px)']
-
-  frame.setAttribute('aria-hidden', 'true')
-  frame.style.cssText = declare([...neutral, 'position:fixed', 'left:37px', 'top:41px', 'width:10px', 'height:10px', ...filter])
-  probe.style.cssText = declare([...neutral, 'position:fixed', 'left:0', 'top:0', 'width:1px', 'height:1px'])
-  frame.append(probe)
+  let frame: HTMLElement | undefined
 
   try {
+    frame = document.createElement('div')
+    const child = frame.appendChild(document.createElement('div'))
+
+    frame.style.cssText = styled(`left:37px;top:41px;width:9px;height:9px;${property}:blur(0px);-webkit-${property}:blur(0px)`)
+    child.style.cssText = styled('left:0;top:0')
     document.documentElement.append(frame)
 
     const outer = frame.getBoundingClientRect()
-    const inner = probe.getBoundingClientRect()
+    const inner = child.getBoundingClientRect()
 
-    if (!outer.width && !outer.height) return true
-
-    return Math.abs(inner.left - outer.left) < 1 && Math.abs(inner.top - outer.top) < 1
+    return !outer.width || Math.abs(inner.left - outer.left) + Math.abs(inner.top - outer.top) < 1
   } catch {
     return true
   } finally {
-    frame.remove()
+    frame?.remove()
   }
 }
 
 const followsFilter = (property: FilterProperty) => (state[property] ??= probeFilter(property))
-
-const backdropOf = (style: CSSStyleDeclaration) => style.backdropFilter || (style as CSSStyleDeclaration & { webkitBackdropFilter?: string }).webkitBackdropFilter
 
 export const isContainingBlock = (style: CSSStyleDeclaration) =>
   alwaysProperties.some((property) => isSet(style[property])) ||
   /transform|translate|scale|rotate|perspective|filter/.test(style.willChange) ||
   /paint|layout|strict|content/.test(style.contain) ||
   (isSet(style.filter) && followsFilter('filter')) ||
-  (isSet(backdropOf(style)) && followsFilter('backdropFilter'))
+  (isSet(style.backdropFilter || (style as { webkitBackdropFilter?: string }).webkitBackdropFilter) && followsFilter('backdrop-filter'))
 
 const identity: Frame = { x: 0, y: 0 }
 
@@ -62,9 +52,7 @@ const containingBlockOf = (element: HTMLElement): HTMLElement | undefined => {
 }
 
 export const fixedFrameOf = (floating: HTMLElement): Frame => {
-  if (getComputedStyle(floating).position !== 'fixed') return identity
-
-  const block = containingBlockOf(floating)
+  const block = getComputedStyle(floating).position === 'fixed' ? containingBlockOf(floating) : undefined
 
   if (!block) return identity
 
