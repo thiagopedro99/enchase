@@ -25,6 +25,9 @@ on:
       - skill.md
       - .github/workflows/site.yml
 
+permissions:
+  contents: read
+
 concurrency:
   group: site-${{ github.ref }}
   cancel-in-progress: true

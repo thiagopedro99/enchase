@@ -23,6 +23,9 @@ on:
       - 'scripts/auditStories.mjs'
       - '.github/workflows/stories-a11y.yml'
 
+permissions:
+  contents: read
+
 concurrency:
   group: stories-a11y-${{ github.ref }}
   cancel-in-progress: true

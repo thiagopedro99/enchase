@@ -38,6 +38,9 @@ on:
       - tsconfig.worker.json
   workflow_call:
 
+permissions:
+  contents: read
+
 concurrency:
   group: package-${{ github.ref_name == 'main' && github.run_id || github.ref }}
   cancel-in-progress: true
