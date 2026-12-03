@@ -26,3 +26,27 @@ updates:
       actions:
         patterns:
           - '*'
+  - package-ecosystem: npm
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    versioning-strategy: increase
+    open-pull-requests-limit: 5
+    groups:
+      storybook:
+        patterns:
+          - storybook
+          - '@storybook/*'
+      vitest:
+        patterns:
+          - vitest
+          - '@vitest/*'
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      - dependency-name: playwright
