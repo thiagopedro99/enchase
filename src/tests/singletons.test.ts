@@ -16,7 +16,7 @@ const allowed: Record<string, string> = {
   'src/components/common/FileUpload/defaultData.ts:defaultValue': 'an empty default that nothing writes to',
   'src/components/footer/defaultData.ts:defaultLinks': 'an empty default that nothing writes to',
   'src/components/layout/defaultData.ts:defaultNavigationSections': 'an empty default that nothing writes to',
-  'src/positioning/containingBlock.ts:state': 'the engine of the browser, found once for each copy',
+  'src/positioning/containingBlock.ts:state': 'what this browser does with a filter and a backdrop-filter, measured once for each copy',
   'src/styles/theme/style.ts:validated': 'a cache of the objects already validated: one for each copy only repeats the work',
   'src/utils/dateFormat.ts:nativeDigits': 'the digits of the locale, found once for each copy',
   'src/utils/dateFormat.ts:formatters': 'a cache of formatters: one for each copy only repeats the work',
