@@ -14,7 +14,9 @@ export const issuesUrl = `${repositoryUrl}/issues`
 
 export const suggestUrl = `${repositoryUrl}/issues/new?template=feature_request.md`
 
-export const docsUrl = import.meta.env.DEV ? 'http://localhost:6006' : '/docs/'
+export const docsUrl = import.meta.env.DEV ? 'http://localhost:6006/' : 'https://enchase-docs.othiagosilva.com.br/'
+
+export const docsIndexUrl = import.meta.env.DEV ? `${docsUrl}index.json` : '/storybook-index.json'
 
 const pageOrder: Exclude<PageName, 'home'>[] = ['examples', 'theme', 'forms', 'news', 'suggestions']
 

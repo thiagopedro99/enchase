@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { forget } from '@worker/token.ts'
 
-import { account, accountEnv, answered, bodyOf, callsTo, commentsOf, graphqlEndpoint, headerOf, hour, issueEndpoint, keyValue, limiter, site, start as startTime, tracked, userToken } from './defaultData.ts'
+import { account, accountEnv, answered, bodyOf, callsTo, commentsOf, graphqlEndpoint, headerOf, hour, issueEndpoint, keyValue, limiter, site, start as startTime, tracked, userToken, storybook } from './defaultData.ts'
 import { call, signIn } from './support.ts'
 
 const stored = new Map<string, Response>()
@@ -160,6 +160,7 @@ describe('Worker comments, write', () => {
 
   it.each([
     ['another site', 'https://evil.example'],
+    ['the Storybook, which is on another address', storybook],
     ['no origin at all', null]
   ])('refuses a comment that comes from %s', async (_name, origin) => {
     const { env, pair, fetcher } = await signed()

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { forget } from '@worker/token.ts'
 
-import { account, accountEnv, answered, bodyOf, callsTo, headerOf, hour, issuesCreateEndpoint, keyValue, labelsEndpoint, limiter, site, start as startTime, tokenEndpoint, userToken } from './defaultData.ts'
+import { account, accountEnv, answered, bodyOf, callsTo, headerOf, hour, issuesCreateEndpoint, keyValue, labelsEndpoint, limiter, site, start as startTime, tokenEndpoint, userToken, storybook } from './defaultData.ts'
 import { call, signIn } from './support.ts'
 
 const purged: string[] = []
@@ -126,6 +126,7 @@ describe('Worker suggestion', () => {
 
   it.each([
     ['another site', 'https://evil.example'],
+    ['the Storybook, which is on another address', storybook],
     ['no origin at all', null]
   ])('refuses a suggestion that comes from %s', async (_name, origin) => {
     const { env, pair, fetcher } = await signed()

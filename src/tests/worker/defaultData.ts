@@ -62,6 +62,8 @@ export const headerOf = (fetcher: ReturnType<typeof github>, url: string, name: 
 
 export const site = 'https://enchase.othiagosilva.com.br'
 
+export const storybook = 'https://enchase-docs.othiagosilva.com.br'
+
 export const oauthEndpoint = 'https://github.com/login/oauth/access_token'
 
 export const userEndpoint = 'https://api.github.com/user'

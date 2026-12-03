@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { account, accountEnv, answered, board, graphqlEndpoint, headerOf, keyValue, limiter, permissionEndpoint, queriesOf, repositoryEndpoint, site, start as startTime, userToken } from './defaultData.ts'
+import { account, accountEnv, answered, board, graphqlEndpoint, headerOf, keyValue, limiter, permissionEndpoint, queriesOf, repositoryEndpoint, site, start as startTime, userToken, storybook } from './defaultData.ts'
 import { call, sessionName, signIn } from './support.ts'
 
 const purged: string[] = []
@@ -246,6 +246,8 @@ describe('Worker vote', () => {
     ['another site', 'https://evil.example', 'PUT'],
     ['another site', 'https://evil.example', 'DELETE'],
     ['a page of plain http', site.replace('https', 'http'), 'PUT'],
+    ['the Storybook, which is on another address', storybook, 'PUT'],
+    ['the Storybook, which is on another address', storybook, 'DELETE'],
     ['no origin at all', null, 'PUT']
   ])('refuses a vote that comes from %s (%s, %s)', async (_name, origin, method) => {
     const { env, pair, fetcher } = await signed()

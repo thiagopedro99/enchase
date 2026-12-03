@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { forget } from '@worker/token.ts'
 
-import { account, accountEnv, answered, bodyOf, callsTo, commentsOf, headerOf, issueEndpoint, keyValue, limiter, maintainer, milestonesEndpoint, milestonesList, permissionEndpoint, site, start as startTime, userToken } from './defaultData.ts'
+import { account, accountEnv, answered, bodyOf, callsTo, commentsOf, headerOf, issueEndpoint, keyValue, limiter, maintainer, milestonesEndpoint, milestonesList, permissionEndpoint, site, start as startTime, userToken, storybook } from './defaultData.ts'
 import { call, signIn } from './support.ts'
 
 const purged: string[] = []
@@ -155,6 +155,7 @@ describe('Worker move', () => {
 
   it.each([
     ['another site', 'https://evil.example'],
+    ['the Storybook, which is on another address', storybook],
     ['no origin at all', null]
   ])('refuses a move that comes from %s', async (_name, origin) => {
     const { env, pair, fetcher } = await signed()

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { account, accountEnv, answered, bodyOf, callsTo, cookiesOf, env, headerOf, keyValue, limiter, oauthEndpoint, revokeEndpoint, site, start as startTime, userEndpoint, userToken, valueOf } from './defaultData.ts'
+import { account, accountEnv, answered, bodyOf, callsTo, cookiesOf, env, headerOf, keyValue, limiter, oauthEndpoint, revokeEndpoint, site, start as startTime, userEndpoint, userToken, valueOf, storybook } from './defaultData.ts'
 import { call, loginName, sessionName, signIn, start } from './support.ts'
 
 const stored = new Map<string, Response>()
@@ -217,6 +217,7 @@ describe('Worker login', () => {
   it.each([
     ['another site', 'https://evil.example'],
     ['a lookalike of the site', `${site}.evil.example`],
+    ['the Storybook, which is on another address', storybook],
     ['no origin at all', null]
   ])('refuses a logout that comes from %s', async (_name, origin) => {
     const sessions = keyValue()

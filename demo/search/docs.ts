@@ -1,8 +1,6 @@
-import { docsUrl } from '../defaultData.ts'
+import { docsIndexUrl, docsUrl } from '../defaultData.ts'
 
 import type { SearchEntry, StoryIndex } from './types.ts'
-
-const base = docsUrl.endsWith('/') ? docsUrl : `${docsUrl}/`
 
 const docsWeight = 3
 
@@ -21,7 +19,7 @@ export const docsEntriesOf = ({ entries = {} }: StoryIndex, group: string): Sear
       group,
       ...(docs && section ? { description: section } : {}),
       text: title,
-      href: `${base}?path=/${docs ? 'docs' : 'story'}/${id}`,
+      href: `${docsUrl}?path=/${docs ? 'docs' : 'story'}/${id}`,
       native: true,
       ...(docs ? {} : { family: title }),
       weight: docs ? docsWeight : 0
@@ -30,7 +28,7 @@ export const docsEntriesOf = ({ entries = {} }: StoryIndex, group: string): Sear
 
 export const docsEntries = async (group: string): Promise<SearchEntry[]> => {
   try {
-    const response = await fetch(`${base}index.json`)
+    const response = await fetch(docsIndexUrl)
 
     return response.ok ? docsEntriesOf((await response.json()) as StoryIndex, group) : []
   } catch {
