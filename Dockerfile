@@ -8,7 +8,7 @@ RUN npm ci
 COPY . .
 RUN npm run build && npm run build-storybook
 
-FROM nginx:1.30-alpine
+FROM nginx:1.31-alpine
 
 RUN apk upgrade --no-cache
 
