@@ -39,7 +39,7 @@ export const isContainingBlock = (style: CSSStyleDeclaration) =>
   /transform|translate|scale|rotate|perspective|filter/.test(style.willChange) ||
   /paint|layout|strict|content/.test(style.contain) ||
   (isSet(style.filter) && followsFilter('filter')) ||
-  (isSet(style.backdropFilter || (style as { webkitBackdropFilter?: string }).webkitBackdropFilter) && followsFilter('backdrop-filter'))
+  (isSet(style.backdropFilter || (style as { webkitBackdropFilter?: string | undefined }).webkitBackdropFilter) && followsFilter('backdrop-filter'))
 
 const identity: Frame = { x: 0, y: 0 }
 
