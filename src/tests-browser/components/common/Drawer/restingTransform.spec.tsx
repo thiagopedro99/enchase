@@ -5,11 +5,14 @@ import { page, userEvent } from 'vitest/browser'
 import { Drawer } from '@components/common/Drawer/index.tsx'
 import UIProvider from '@components/uiProvider/index.tsx'
 import { ptBR } from '@locales/ptBR.ts'
+import { clipsOnScreen, compareWithOldTransform, loudColor } from '../../../support/corners.ts'
 import { renderInBrowser } from '../../../support/harness.tsx'
 import { nextExit, waitForSettled } from '../../../support/settle.ts'
 
 import type { MotionOverride } from '@motion/types.ts'
 import type { DrawerSide } from '@components/common/Drawer/types.ts'
+import type { Corner } from '../../../support/corners.ts'
+import type { CSSProperties } from 'react'
 
 const panel = () => document.querySelector<HTMLElement>('[data-slot="drawer-panel"]') as HTMLElement
 
@@ -133,4 +136,45 @@ describe('the panel of a Drawer with nothing rendered inside it', () => {
       expect(panel().contains(document.activeElement)).toBe(true)
     }
   })
+
+  const cornerCases: [DrawerSide, Corner[], Corner[]][] = [
+    ['end', ['top-left'], ['bottom-left']],
+    ['start', ['top-right'], ['bottom-right']]
+  ]
+
+  const variants = [
+    { name: 'a loud colored scrolling body', title: undefined, footer: undefined, extraCss: '', inset: 40, padding: '0px' },
+    { name: 'a loud colored header and footer around a scrolling body', title: 'Corners', footer: <div style={{ blockSize: 24 }} />, extraCss: `[data-slot="drawer-header"], [data-slot="drawer-footer"] { background-color: ${loudColor} }`, inset: 8, padding: '16px' }
+  ]
+
+  for (const variant of variants) {
+    for (const [side, upper, lower] of cornerCases) {
+      it(`clips ${variant.name} to the rounded corners of a drawer on the ${side} side on the screen, at the top and at the bottom`, async ({ annotate }) => {
+        renderInBrowser(
+          <Drawer
+            open
+            onClose={() => undefined}
+            title={variant.title}
+            ariaLabel="Corners"
+            showCloseButton={false}
+            footer={variant.footer}
+            side={side}
+            size="sm"
+            style={{ '--enchase-drawer-panel-radius': '28px', '--enchase-drawer-panel-border-width': '0px', '--enchase-drawer-body-padding-block': variant.padding, '--enchase-drawer-body-padding-inline': variant.padding } as CSSProperties}
+          >
+            <div style={{ blockSize: 2400, backgroundColor: variant.title === undefined ? loudColor : 'transparent' }} />
+          </Drawer>,
+          'never'
+        )
+        await expect.element(page.getByRole('dialog')).toBeVisible()
+        await waitForSettled(panel)
+
+        const { now, report } = await compareWithOldTransform({ panel, body, slot: 'drawer-panel', oldTransform: 'translate(0, 0)', top: upper, bottom: lower, inset: variant.inset, extraCss: variant.extraCss })
+
+        await annotate(report)
+
+        expect(clipsOnScreen(now.readings), report).toBe(true)
+      })
+    }
+  }
 })

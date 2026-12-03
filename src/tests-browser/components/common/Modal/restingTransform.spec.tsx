@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
 import { Modal } from '@components/common/Modal/index.tsx'
+import { clipsOnScreen, compareWithOldTransform, loudColor } from '../../../support/corners.ts'
 import { renderInBrowser } from '../../../support/harness.tsx'
 import { nextExit, waitForSettled } from '../../../support/settle.ts'
 
 import type { MotionOverride } from '@motion/types.ts'
+import type { CSSProperties } from 'react'
 
 const panel = () => document.querySelector<HTMLElement>('[data-slot="modal-panel"]') as HTMLElement
 
@@ -73,16 +75,12 @@ describe('the panel of a Modal with nothing rendered inside it', () => {
     await expect.poll(() => document.querySelector('[data-slot="modal-panel"]'), { timeout: 4000 }).toBeNull()
   })
 
-  it('keeps clipping its content to the rounded corners and keeps the scroll in the body, not in the panel', async () => {
+  it('keeps the scroll in the body, not in the panel', async () => {
     renderInBrowser(<Page tall />, 'never')
     await userEvent.click(page.getByRole('button', { name: 'Abrir' }))
     await expect.element(page.getByRole('dialog')).toBeVisible()
-    const box = panel().getBoundingClientRect()
-    const corner = document.elementFromPoint(box.left + 1, box.top + 1)
 
     expect(getComputedStyle(panel()).overflow).toBe('hidden')
-    expect(parseFloat(getComputedStyle(panel()).borderTopLeftRadius)).toBeGreaterThan(8)
-    expect(corner === null || !panel().contains(corner)).toBe(true)
     expect(body().scrollHeight).toBeGreaterThan(body().clientHeight)
     expect(getComputedStyle(body()).overflowY).toBe('auto')
 
@@ -102,4 +100,46 @@ describe('the panel of a Modal with nothing rendered inside it', () => {
       expect(panel().contains(document.activeElement)).toBe(true)
     }
   })
+
+  const variants = [
+    { name: 'a loud colored scrolling body', title: undefined, footer: undefined, extraCss: '', inset: 40, padding: '0px' },
+    { name: 'a loud colored header and footer around a scrolling body', title: 'Corners', footer: <div style={{ blockSize: 24 }} />, extraCss: `[data-slot="modal-header"], [data-slot="modal-footer"] { background-color: ${loudColor} }`, inset: 8, padding: '16px' }
+  ]
+
+  for (const variant of variants) {
+    it(`clips ${variant.name} to the rounded corners on the screen, at the top and at the bottom`, async ({ annotate }) => {
+      renderInBrowser(
+        <Modal
+          open
+          onClose={() => undefined}
+          title={variant.title}
+          ariaLabel="Corners"
+          showCloseButton={false}
+          footer={variant.footer}
+          size="sm"
+          style={{ '--enchase-modal-panel-radius': '28px', '--enchase-modal-panel-border-width': '0px', '--enchase-modal-body-padding-block': variant.padding, '--enchase-modal-body-padding-inline': variant.padding } as CSSProperties}
+        >
+          <div style={{ blockSize: 2400, backgroundColor: variant.title === undefined ? loudColor : 'transparent' }} />
+        </Modal>,
+        'never'
+      )
+      await expect.element(page.getByRole('dialog')).toBeVisible()
+      await waitForSettled(panel)
+
+      const { now, report } = await compareWithOldTransform({
+        panel,
+        body,
+        slot: 'modal-panel',
+        oldTransform: 'translate(0, 0) scale(1)',
+        top: ['top-left', 'top-right'],
+        bottom: ['bottom-left', 'bottom-right'],
+        inset: variant.inset,
+        extraCss: variant.extraCss
+      })
+
+      await annotate(report)
+
+      expect(clipsOnScreen(now.readings), report).toBe(true)
+    })
+  }
 })
