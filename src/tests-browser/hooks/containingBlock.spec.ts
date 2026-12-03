@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computePosition as floatingCompute, flip, hide, offset, shift, size } from '@floating-ui/dom'
+import { isContainingBlock as floatingIsContainingBlock } from '@floating-ui/utils/dom'
 
 import { computePosition } from '../../positioning/index.ts'
 import { isContainingBlock } from '../../positioning/containingBlock.ts'
@@ -63,6 +64,19 @@ afterEach(() => {
   cleanups.splice(0).forEach((element) => element.remove())
 })
 
+const followsFrame = (maker: string) => {
+  const frame = make(document.body, `position: absolute; left: 120px; top: 90px; width: 300px; height: 200px; ${maker}`)
+  const probe = make(frame, 'position: fixed; left: 0; top: 0; width: 10px; height: 10px')
+  const box = probe.getBoundingClientRect()
+  const area = frame.getBoundingClientRect()
+
+  return Math.abs(box.left - area.left) < 1 && Math.abs(box.top - area.top) < 1
+}
+
+const filterMakers = ['filter: blur(0px)', 'backdrop-filter: blur(0px)']
+
+const equivalentMaker = (maker: string) => (!filterMakers.includes(maker) ? maker : followsFrame(maker) ? 'transform: translate(0, 0)' : '')
+
 const oracle = async (reference: HTMLElement, floating: HTMLElement, placement: PlacementInput, gap: number, padding: number) => {
   const available = { width: 0, height: 0 }
   const result = await floatingCompute(reference, floating, {
@@ -89,6 +103,7 @@ const oracle = async (reference: HTMLElement, floating: HTMLElement, placement: 
 const compare = async (seed: number, count: number) => {
   const next = random(seed)
   const divergences: string[] = []
+  const equivalents = new Map(makers.map((maker) => [maker, equivalentMaker(maker)]))
 
   for (let index = 0; index < count; index += 1) {
     const maker = pick(next, makers)
@@ -97,11 +112,22 @@ const compare = async (seed: number, count: number) => {
     const border = pick(next, [0, 3])
     const gap = pick(next, [0, 4, 8])
     const padding = pick(next, [0, 8])
-    const frame = make(document.body, `position: absolute; left: ${between(next, 0, 500)}px; top: ${between(next, 0, 300)}px; width: ${between(next, 200, 700)}px; height: ${between(next, 160, 400)}px; overflow: ${clip}; border: ${border}px solid black; box-sizing: border-box; ${maker}`)
-    const reference = make(frame, `position: absolute; left: ${between(next, -20, 500)}px; top: ${between(next, -20, 300)}px; width: ${between(next, 10, 200)}px; height: ${between(next, 10, 100)}px`)
-    const floating = make(frame, `position: fixed; left: 0; top: 0; width: ${between(next, 40, 300)}px; height: ${between(next, 30, 260)}px`)
-    const expected = await oracle(reference, floating, placement, gap, padding)
-    const actual = computePosition(reference, floating, { placement, offset: gap, padding })
+    const geometry = {
+      frame: [between(next, 0, 500), between(next, 0, 300), between(next, 200, 700), between(next, 160, 400)],
+      reference: [between(next, -20, 500), between(next, -20, 300), between(next, 10, 200), between(next, 10, 100)],
+      floating: [between(next, 40, 300), between(next, 30, 260)]
+    }
+    const build = (frameMaker: string) => {
+      const frame = make(document.body, `position: absolute; left: ${geometry.frame[0]}px; top: ${geometry.frame[1]}px; width: ${geometry.frame[2]}px; height: ${geometry.frame[3]}px; overflow: ${clip}; border: ${border}px solid black; box-sizing: border-box; ${frameMaker}`)
+      const reference = make(frame, `position: absolute; left: ${geometry.reference[0]}px; top: ${geometry.reference[1]}px; width: ${geometry.reference[2]}px; height: ${geometry.reference[3]}px`)
+      const floating = make(frame, `position: fixed; left: 0; top: 0; width: ${geometry.floating[0]}px; height: ${geometry.floating[1]}px`)
+
+      return { reference, floating }
+    }
+    const real = build(maker)
+    const twin = maker === equivalents.get(maker) ? real : build(equivalents.get(maker) as string)
+    const expected = await oracle(twin.reference, twin.floating, placement, gap, padding)
+    const actual = computePosition(real.reference, real.floating, { placement, offset: gap, padding })
     const mismatch =
       expected.placement !== actual.placement ||
       Math.abs(expected.x - actual.x) > tolerance ||
@@ -110,7 +136,7 @@ const compare = async (seed: number, count: number) => {
       Math.abs(expected.availableHeight - actual.availableHeight) > tolerance ||
       expected.hidden !== actual.referenceHidden
 
-    if (mismatch) divergences.push(`${index} ${JSON.stringify({ maker, clip, placement, border, gap, padding })} expected ${JSON.stringify(expected)} actual ${JSON.stringify({ x: actual.x, y: actual.y, placement: actual.placement, w: actual.availableWidth, h: actual.availableHeight, hidden: actual.referenceHidden })}`)
+    if (mismatch) divergences.push(`${index} ${JSON.stringify({ maker, twin: equivalents.get(maker), clip, placement, border, gap, padding })} expected ${JSON.stringify(expected)} actual ${JSON.stringify({ x: actual.x, y: actual.y, placement: actual.placement, w: actual.availableWidth, h: actual.availableHeight, hidden: actual.referenceHidden })}`)
 
     cleanups.splice(0).forEach((element) => element.remove())
   }
@@ -119,7 +145,7 @@ const compare = async (seed: number, count: number) => {
 }
 
 describe('positioner inside an ancestor that is the containing block of fixed boxes', () => {
-  it('matches floating-ui when the floating element sits inside a transformed, filtered or contained frame, clipping or not', async () => {
+  it('matches floating-ui when the floating element sits inside a transformed, filtered or contained frame, clipping or not, where a frame with filter or backdrop-filter is compared with floating-ui on a twin frame that has an identity transform if this browser makes it a containing block and nothing if it does not, because the rule of floating-ui for those two is not the reference', async () => {
     const divergences = await compare(53, 900)
 
     expect(divergences.slice(0, 3)).toEqual([])
@@ -135,9 +161,9 @@ describe('positioner inside an ancestor that is the containing block of fixed bo
 
     const browser = inFrame ? 'frame' : inWindow ? 'window' : `neither (probe at ${box.left},${box.top})`
     const library = isContainingBlock(getComputedStyle(frame)) ? 'frame' : 'window'
-    const detected = CSS.supports('-webkit-backdrop-filter', 'none') ? 'WebKit' : 'not WebKit'
+    const floatingUi = floatingIsContainingBlock(getComputedStyle(frame)) ? 'frame' : 'window'
 
-    expect(`${maker}: the library puts a fixed box in the ${library}, this browser (${detected}) puts it in the ${browser}`).toBe(`${maker}: the library puts a fixed box in the ${browser}, this browser (${detected}) puts it in the ${browser}`)
+    expect(`${maker}: the library puts a fixed box in the ${library}, this browser puts it in the ${browser} (for information, floating-ui says ${floatingUi})`).toBe(`${maker}: the library puts a fixed box in the ${browser}, this browser puts it in the ${browser} (for information, floating-ui says ${floatingUi})`)
   })
 
   it('puts a fixed box at the offset of its transformed frame, not at the corner of the window', () => {
@@ -154,5 +180,59 @@ describe('positioner inside an ancestor that is the containing block of fixed bo
 
     expect(Math.abs(box.left - rect.left)).toBeLessThanOrEqual(0.5)
     expect(Math.abs(box.top - (rect.bottom + 4))).toBeLessThanOrEqual(0.5)
+  })
+})
+
+describe('the answer of the library about filter and backdrop-filter, measured on the browser the first time it meets one of them', () => {
+  const conditions: [string, () => () => void][] = [
+    ['with the page at rest', () => () => undefined],
+    [
+      'with the page scrolled before the first measure',
+      () => {
+        const filler = make(document.body, 'height: 3000px; width: 10px')
+
+        window.scrollTo(0, 400)
+
+        return () => {
+          filler.remove()
+          window.scrollTo(0, 0)
+        }
+      }
+    ],
+    [
+      'with the page zoomed before the first measure',
+      () => {
+        document.documentElement.style.zoom = '1.5'
+
+        return () => document.documentElement.style.removeProperty('zoom')
+      }
+    ]
+  ]
+
+  const word = (framed: boolean) => (framed ? 'frame' : 'window')
+
+  it.each(conditions)('equals what the browser does %s, and leaves the document as it was', async (_name, prepare) => {
+    const restore = prepare()
+
+    try {
+      vi.resetModules()
+      const fresh = await import('../../positioning/containingBlock.ts')
+      const before = { html: document.documentElement.children.length, hidden: document.querySelectorAll('[aria-hidden]').length, scrollX: window.scrollX, scrollY: window.scrollY }
+
+      for (const maker of filterMakers) {
+        const frame = make(document.body, `position: absolute; left: 120px; top: 90px; width: 300px; height: 200px; ${maker}`)
+        const browser = followsFrame(maker)
+        const first = fresh.isContainingBlock(getComputedStyle(frame))
+        const again = fresh.isContainingBlock(getComputedStyle(frame))
+        const floatingUi = floatingIsContainingBlock(getComputedStyle(frame))
+
+        expect(`${maker}: the library says ${word(first)}, then ${word(again)}; this browser puts a fixed box in the ${word(browser)} (for information, floating-ui says ${word(floatingUi)})`).toBe(`${maker}: the library says ${word(browser)}, then ${word(browser)}; this browser puts a fixed box in the ${word(browser)} (for information, floating-ui says ${word(floatingUi)})`)
+      }
+
+      expect({ html: document.documentElement.children.length, scrollX: window.scrollX, scrollY: window.scrollY }).toEqual({ html: before.html, scrollX: before.scrollX, scrollY: before.scrollY })
+      expect(document.querySelectorAll('[aria-hidden]').length).toBe(before.hidden)
+    } finally {
+      restore()
+    }
   })
 })
