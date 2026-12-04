@@ -5,7 +5,7 @@ const config: StorybookConfig = {
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
   framework: '@storybook/react-vite',
   storySorts: [{ order: ['Introduction', 'Foundations', 'System', 'Components'] }],
-  features: { docgenServer: false },
+  features: { docgenServer: false, componentsManifest: false },
   typescript: { reactDocgen: 'react-docgen' },
   staticDirs: ['../public'],
   core: { disableTelemetry: true },
