@@ -348,7 +348,7 @@ describe('Tabs indicator', () => {
     const { container } = renderWithProviders(<Tabs items={items} defaultValue="billing" />)
     const indicator = container.querySelector('[data-slot="tabs-indicator"]') as HTMLElement
 
-    expect(indicator.style.translate).toBe('80px 0')
+    expect(indicator.style.translate).toBe('80px')
     expect(indicator.style.scale).toBe('120 1')
 
     for (const spy of spies) spy.mockRestore()

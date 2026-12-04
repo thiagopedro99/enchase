@@ -135,7 +135,7 @@ describe('Tree structure and roles', () => {
 
     expect(ref.current).toBe(screen.getByTestId('tree'))
     expect(ref.current).toHaveClass('mine')
-    expect(ref.current).toHaveStyle({ maxInlineSize: '20rem' })
+    expect(ref.current?.style.maxInlineSize).toBe('20rem')
     expect(ref.current).toHaveAttribute('id', 'files')
     expect(ref.current).toHaveAttribute('data-slot', 'tree')
     expect(ref.current).toHaveAttribute('role', 'tree')
