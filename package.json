@@ -273,6 +273,7 @@
     "postcss-selector-parser": "^7.2.1",
     "publint": "^0.3.25",
     "react": "^19.3.1",
+    "react-docgen": "^8.0.4",
     "react-dom": "^19.3.1",
     "react-hook-form": "7.92.0",
     "storybook": "^11.0.2",
