@@ -1,5 +1,10 @@
 {
-  "since": "0.35.0",
+  "since": "0.36.0",
   "breaks": [],
-  "behavior": []
+  "behavior": [
+    {
+      "key": "combobox-option-name",
+      "note": "an option of the Combobox that has a description is now named by its content, the label followed by the description, and no longer has an accessible description: the option carries no aria-labelledby and no aria-describedby, and the label and the description have no id. In 0.36.0, the only version with description, the name was the label alone and the description was the accessible description. A test that finds such an option by its exact name, as getByRole('option', { name: 'Pro' }), now has to use both parts, 'Pro For small teams'. An option without a description is named by its label, as before."
+    }
+  ]
 }
