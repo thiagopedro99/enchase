@@ -53,9 +53,6 @@ updates:
       - dependency-name: eslint-plugin-react-hooks
         update-types:
           - version-update:semver-major
-      - dependency-name: vite
-        versions:
-          - '>=8.4.0'
       - dependency-name: axe-core
         versions:
           - '>=4.14.0'
