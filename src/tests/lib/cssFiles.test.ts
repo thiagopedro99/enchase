@@ -1,6 +1,9 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { resolve, sep } from 'node:path'
+
 import { describe, expect, it } from 'vitest'
 
-import { componentOf, cssComponents, cssFileProblems, cssMap, joinModules, kebab, keepsMapOrder, keepsOrder, normalizeCss, orderModules, reachable, rulesOf, sameRules } from '../../../scripts/cssFiles.mjs'
+import { componentOf, cssComponents, cssFileProblems, cssMap, cssOrderFile, joinModules, kebab, keepsMapOrder, keepsOrder, normalizeCss, orderModules, orderProblems, orderStyles, reachable, rulesOf, sameRules } from '../../../scripts/cssFiles.mjs'
 
 import type { CssMap } from '../../../scripts/cssFiles.mjs'
 
@@ -56,6 +59,116 @@ describe('orderModules', () => {
     expect(() => orderModules(stylesOf(icon), [icon, button])).toThrow('components/common/Button/styles.module.css is not in styles.css')
     expect(() => orderModules(stylesOf(icon, icon), [icon])).toThrow('appears more than once')
     expect(() => orderModules(stylesOf(icon), [{ path: 'components/toast/styles.module.css', css: '' }])).toThrow('is not in styles.css')
+  })
+})
+
+describe('orderStyles', () => {
+  const modules = [icon, button, buttonLink, swap, toast]
+  const order = modules.map(({ path }) => path)
+
+  it('writes the modules of styles.css in the order of the list, whatever the order the bundler gave', () => {
+    const shuffled = stylesOf(toast, swap, buttonLink, button, icon)
+
+    expect(orderStyles({ styles: shuffled, modules, order })).toBe(stylesOf(icon, button, buttonLink, swap, toast))
+    expect(orderStyles({ styles: stylesOf(button, toast, icon, swap, buttonLink), modules: [...modules].reverse(), order })).toBe(stylesOf(...modules))
+  })
+
+  it('gives back the same text when the bundler already followed the list', () => {
+    const styles = stylesOf(...modules)
+
+    expect(orderStyles({ styles, modules, order })).toBe(styles)
+  })
+
+  it('keeps what comes before the first module and the marker of Vite after the last', () => {
+    const styles = `@charset "utf-8";${stylesOf(toast, icon)}`
+
+    expect(orderStyles({ styles, modules: [toast, icon], order: [icon.path, toast.path] })).toBe(`@charset "utf-8";${stylesOf(icon, toast)}`)
+  })
+
+  it('keeps every rule of every module, only moved as a block', () => {
+    const shuffled = stylesOf(toast, swap, buttonLink, button, icon)
+
+    expect(normalizeCss(orderStyles({ styles: shuffled, modules, order }))).not.toBe(normalizeCss(shuffled))
+    expect(rulesOf(orderStyles({ styles: shuffled, modules, order })).sort()).toEqual(rulesOf(shuffled).sort())
+  })
+
+  it('refuses a list that does not name the modules of the build once each', () => {
+    const styles = stylesOf(...modules)
+
+    expect(() => orderStyles({ styles, modules, order: order.slice(1) })).toThrow('scripts/cssOrder.json and the build do not match')
+    expect(() => orderStyles({ styles, modules, order: [...order.slice(1), 'components/common/Badge/styles.module.css'] })).toThrow('scripts/cssOrder.json and the build do not match')
+    expect(() => orderStyles({ styles, modules, order: [...order.slice(1), icon.path, icon.path] })).toThrow('scripts/cssOrder.json and the build do not match')
+  })
+
+  it('refuses a module whose first rule is not in styles.css', () => {
+    expect(() => orderStyles({ styles: stylesOf(icon), modules: [icon, button], order })).toThrow('components/common/Button/styles.module.css is not in styles.css')
+  })
+})
+
+describe('orderProblems', () => {
+  const modules = [icon, button, buttonLink, swap, toast]
+  const order = modules.map(({ path }) => path)
+
+  const js = {
+    'components/common/Icon/index.js': "import styles from './styles.module.js'",
+    'components/common/Icon/swap.module.js': 'export default {}',
+    'components/common/Icon/styles.module.js': 'export default {}',
+    'components/common/Icon/IconSwap.js': "import styles from './swap.module.js'",
+    'components/common/Button/index.js': "import styles from './styles.module.js'",
+    'components/common/Button/styles.module.js': 'export default {}',
+    'components/common/ButtonLink/index.js': "import { Button } from '../Button/index.js'\nimport styles from './styles.module.js'\nimport { Icon } from '../Icon/index.js'",
+    'components/common/ButtonLink/styles.module.js': 'export default {}',
+    'components/toast/toastItem.js': "import { IconSwap } from '../common/Icon/IconSwap.js'\nimport styles from './styles.module.js'",
+    'components/toast/styles.module.js': 'export default {}'
+  }
+
+  const check = (changes: { order?: string[]; modules?: typeof modules; js?: Record<string, string> } = {}) => orderProblems({ order, modules, js, ...changes })
+
+  it('finds nothing wrong in a list that names each module of the build once, with every component after what it needs', () => {
+    expect(check()).toEqual([])
+    expect(check({ modules: [...modules].reverse() })).toEqual([])
+  })
+
+  it('tells where to add a module that the list does not have', () => {
+    expect(check({ order: order.filter((path) => path !== toast.path) })).toEqual([`${toast.path} is not in scripts/cssOrder.json: add the line "${toast.path}" right after "${swap.path}", so that it comes after its own component and the components that it needs`])
+    expect(check({ order: order.filter((path) => path !== icon.path) }).join('\n')).toContain(`add the line "${icon.path}" right after "${swap.path}"`)
+    expect(check({ order: [] }).length).toBe(modules.length)
+    expect(check({ order: order.filter((path) => path !== buttonLink.path) })).toEqual([expect.stringContaining(`add the line "${buttonLink.path}" right after "${swap.path}"`)])
+    expect(check({ order: order.filter((path) => path !== button.path) })).toEqual([expect.stringContaining(`add the line "${button.path}" at the start of the list`)])
+  })
+
+  it('tells which line to remove when the list names a module that the build no longer has', () => {
+    const stale = 'components/common/Badge/styles.module.css'
+
+    expect(check({ order: [...order, stale] })).toEqual([`scripts/cssOrder.json lists ${stale}, which the build no longer has: remove that line, or correct the path if the module was renamed or moved`])
+    expect(check({ modules: modules.filter(({ path }) => path !== toast.path) })).toEqual([expect.stringContaining(`lists ${toast.path}, which the build no longer has`)])
+  })
+
+  it('refuses a module that the list names twice', () => {
+    expect(check({ order: [...order, button.path, button.path] })).toEqual([`scripts/cssOrder.json lists ${button.path} more than once: keep one line`])
+  })
+
+  it('refuses a css module that has no javascript beside it, since what its component needs could not be read', () => {
+    const { 'components/common/Button/styles.module.js': removed, ...rest } = js
+
+    expect(removed).toBeDefined()
+    expect(check({ js: rest })).toEqual([expect.stringContaining('the build has no components/common/Button/styles.module.js for the css module components/common/Button/styles.module.css')])
+  })
+
+  it('tells which line to move when a component is listed before one that it needs', () => {
+    expect(check({ order: [toast.path, icon.path, swap.path, button.path, buttonLink.path] })).toEqual([`toast needs icon, which scripts/cssOrder.json lists after it: move the line "${icon.path}" up, to right before the line "${toast.path}"`])
+    expect(check({ order: [icon.path, buttonLink.path, swap.path, button.path, toast.path] }).join('\n')).toContain(`button-link needs button, which scripts/cssOrder.json lists after it: move the line "${button.path}" up, to right before the line "${buttonLink.path}"`)
+  })
+
+  it('has, in the list of the repository, each css module of the sources once, each inside the folder of a component', () => {
+    const listed = JSON.parse(readFileSync(resolve(__dirname, '../../../', cssOrderFile), 'utf8')) as string[]
+    const sources = readdirSync(resolve(__dirname, '../..'), { recursive: true })
+      .map((name) => String(name).split(sep).join('/'))
+      .filter((name) => name.startsWith('components/') && name.endsWith('.module.css'))
+
+    expect([...listed].sort()).toEqual(sources.sort())
+    expect(new Set(listed).size).toBe(listed.length)
+    expect(() => listed.forEach(componentOf)).not.toThrow()
   })
 })
 
@@ -226,7 +339,7 @@ describe('cssFileProblems', () => {
   const files = Object.fromEntries(components.map(({ file, css }) => [file, css]))
   const map = cssMap(components)
 
-  const check = (changes: { map?: CssMap; files?: Record<string, string>; styles?: string; sources?: string[] } = {}) => cssFileProblems({ map, files, styles, sources, js, ...changes })
+  const check = (changes: { map?: CssMap; files?: Record<string, string>; styles?: string; sources?: string[]; order?: string[] } = {}) => cssFileProblems({ map, files, styles, sources, js, ...changes })
 
   const withEntry = (key: string, change: object): CssMap => ({ ...map, components: { ...map.components, [key]: { ...map.components[key]!, ...change } } })
 
@@ -265,6 +378,14 @@ describe('cssFileProblems', () => {
     const reversed: CssMap = { ...map, components: Object.fromEntries(Object.entries(map.components).reverse()) }
 
     expect(check({ map: reversed }).join('\n')).toContain('lists the components in another order')
+  })
+
+  it('refuses a map that lists the components in another order than the list of the repository', () => {
+    const listed = sources
+    const swapped = [button.path, icon.path, swap.path, buttonLink.path, toast.path]
+
+    expect(check({ order: listed })).toEqual([])
+    expect(check({ order: swapped }).join('\n')).toContain('lists the components in another order than scripts/cssOrder.json')
   })
 
   it('accepts a declaration in another place of a rule, which the second build of Vite does', () => {

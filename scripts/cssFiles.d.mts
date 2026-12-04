@@ -16,7 +16,13 @@ export const jsOf: (modulePath: string) => string
 
 export const firstRule: (css: string) => string
 
+export const cssOrderFile: string
+
 export const orderModules: (styles: string, modules: CssModule[]) => CssModule[]
+
+export const orderStyles: (input: { styles: string; modules: CssModule[]; order: string[] }) => string
+
+export const orderProblems: (input: { order: string[]; modules: CssModule[]; js: Record<string, string> }) => string[]
 
 export const joinModules: (modules: CssModule[]) => string
 
@@ -40,4 +46,4 @@ export const cssComponents: (input: { modules: CssModule[]; js: Record<string, s
 
 export const cssMap: (components: CssComponent[]) => CssMap
 
-export const cssFileProblems: (input: { map: CssMap; files: Record<string, string>; styles: string; sources: string[]; js: Record<string, string> }) => string[]
+export const cssFileProblems: (input: { map: CssMap; files: Record<string, string>; styles: string; sources: string[]; js: Record<string, string>; order?: string[] }) => string[]

@@ -23,19 +23,36 @@ export const jsOf = (modulePath) => modulePath.replace(/\.css$/, '.js')
 
 export const firstRule = (css) => css.slice(0, css.indexOf('}') + 1)
 
+export const cssOrderFile = 'scripts/cssOrder.json'
+
+const locateModules = (styles, modules) =>
+  modules.map(({ path, css }) => {
+    const rule = firstRule(css)
+    const offset = rule === '' ? -1 : styles.indexOf(rule)
+
+    if (offset < 0) throw new Error(`the first rule of ${path} is not in styles.css, so its place in the order of the file is unknown`)
+    if (styles.indexOf(rule, offset + 1) >= 0) throw new Error(`the first rule of ${path} appears more than once in styles.css, so its place in the order of the file is ambiguous`)
+
+    return { path, css, offset }
+  })
+
 export const orderModules = (styles, modules) =>
-  modules
-    .map(({ path, css }) => {
-      const rule = firstRule(css)
-      const offset = rule === '' ? -1 : styles.indexOf(rule)
-
-      if (offset < 0) throw new Error(`the first rule of ${path} is not in styles.css, so its place in the order of the file is unknown`)
-      if (styles.indexOf(rule, offset + 1) >= 0) throw new Error(`the first rule of ${path} appears more than once in styles.css, so its place in the order of the file is ambiguous`)
-
-      return { path, css, offset }
-    })
+  locateModules(styles, modules)
     .sort((first, second) => first.offset - second.offset)
     .map(({ path, css }) => ({ path, css }))
+
+export const orderStyles = ({ styles, modules, order }) => {
+  const found = locateModules(styles, modules).sort((first, second) => first.offset - second.offset)
+
+  if (found.length === 0) return styles
+
+  const end = marker.exec(styles)?.index ?? styles.length
+  const slices = new Map(found.map(({ path, offset }, index) => [path, styles.slice(offset, index + 1 < found.length ? found[index + 1].offset : end)]))
+
+  if (order.length !== slices.size || order.some((path) => !slices.has(path))) throw new Error(`the order has to name each css module of the build once: ${cssOrderFile} and the build do not match`)
+
+  return `${styles.slice(0, found[0].offset)}${order.map((path) => slices.get(path)).join('')}${styles.slice(end)}`
+}
 
 export const joinModules = (modules) => `${modules.map(({ css }) => css.replace(/\n$/, '')).join('')}\n`
 
@@ -186,6 +203,63 @@ export const needsOf = ({ groups, js }) => {
   )
 }
 
+const groupsOf = (paths) => {
+  const grouped = new Map()
+
+  for (const path of paths) {
+    const { key, folder } = componentOf(path)
+
+    if (!grouped.has(key)) grouped.set(key, { key, folder, files: [] })
+
+    grouped.get(key).files.push(path)
+  }
+
+  return [...grouped.values()]
+}
+
+export const orderProblems = ({ order, modules, js }) => {
+  const built = modules.map(({ path }) => path)
+  const problems = []
+
+  for (const path of new Set(order.filter((item, index) => order.indexOf(item) !== index))) problems.push(`${cssOrderFile} lists ${path} more than once: keep one line`)
+
+  for (const path of order) if (!built.includes(path)) problems.push(`${cssOrderFile} lists ${path}, which the build no longer has: remove that line, or correct the path if the module was renamed or moved`)
+
+  const listed = order.filter((path, index) => built.includes(path) && order.indexOf(path) === index)
+  const missing = built.filter((path) => !order.includes(path))
+
+  if (missing.length > 0) {
+    const groups = groupsOf([...listed, ...missing])
+    const needs = needsOf({ groups, js })
+
+    for (const path of missing) {
+      const { key } = componentOf(path)
+      const related = [key, ...needs[key]]
+      const after = listed.filter((other) => related.includes(componentOf(other).key)).pop()
+
+      problems.push(`${path} is not in ${cssOrderFile}: add the line "${path}" ${after ? `right after "${after}", so that it comes after its own component and the components that it needs` : 'at the start of the list, since its component needs no other and every component that needs it is listed later'}`)
+    }
+  }
+
+  for (const path of built) if (!(jsOf(path) in js)) problems.push(`the build has no ${jsOf(path)} for the css module ${path}, so what its component needs cannot be read: the names of the javascript files and of the css modules do not match`)
+
+  if (problems.length > 0) return problems
+
+  const groups = groupsOf(listed)
+  const needs = needsOf({ groups, js })
+  const keys = groups.map(({ key }) => key)
+
+  for (const { key, files } of groups) {
+    for (const need of needs[key]) {
+      const needFirst = groups.find((group) => group.key === need).files[0]
+
+      if (keys.indexOf(need) > keys.indexOf(key)) problems.push(`${key} needs ${need}, which ${cssOrderFile} lists after it: move the line "${needFirst}" up, to right before the line "${files[0]}"`)
+    }
+  }
+
+  return problems
+}
+
 const gzipOf = (css) => gzipSync(css, { level: 9 }).length
 
 export const cssComponents = ({ modules, js }) => {
@@ -218,7 +292,7 @@ const rightToLeft = /\[dir=["']?rtl["']?\]/g
 
 const countOf = (css, pattern) => (css.match(pattern) ?? []).length
 
-export const cssFileProblems = ({ map, files, styles, sources, js }) => {
+export const cssFileProblems = ({ map, files, styles, sources, js, order }) => {
   const problems = []
   const entries = Object.entries(map.components ?? {})
   const names = Object.keys(files)
@@ -262,6 +336,8 @@ export const cssFileProblems = ({ map, files, styles, sources, js }) => {
   if (repeated.length > 0) problems.push(`css/index.json lists a css module in more than one file: ${repeated.map(([path]) => path).join(', ')}`)
   if (missing.length > 0) problems.push(`css modules of the sources that no file of css/ has: ${missing.join(', ')}`)
   if (stray.length > 0) problems.push(`css/index.json lists css modules that the sources do not have: ${stray.map(([path]) => path).join(', ')}`)
+
+  if (order !== undefined && groupsOf(order).map(({ key }) => key).join() !== entries.map(([key]) => key).join()) problems.push(`css/index.json lists the components in another order than ${cssOrderFile}`)
 
   const mapOrder = entries.flatMap(([, component]) => (component.file in files ? [files[component.file]] : []))
 

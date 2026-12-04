@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 import { ladderProblems } from './cascadeLadder.mjs'
 import { consumerCss } from './consumerCss.mjs'
-import { cssFileProblems } from './cssFiles.mjs'
+import { cssFileProblems, cssOrderFile } from './cssFiles.mjs'
 import { deprecationGaps } from './hookDeclarations.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -221,7 +221,8 @@ else {
       files: Object.fromEntries(cssNames.map((name) => [name, readFileSync(join(cssDir, name), 'utf8')])),
       styles: readFileSync(join(root, 'dist-lib', 'styles.css'), 'utf8'),
       sources: sources.map(toPosix).filter((name) => name.startsWith('components/')),
-      js
+      js,
+      order: JSON.parse(readFileSync(join(root, cssOrderFile), 'utf8'))
     })
   )
 }
