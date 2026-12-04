@@ -50,3 +50,6 @@ updates:
           - patch
     ignore:
       - dependency-name: playwright
+      - dependency-name: eslint-plugin-react-hooks
+        update-types:
+          - version-update:semver-major
