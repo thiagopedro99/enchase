@@ -267,7 +267,7 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.0",
-    "jsdom": "^29.1.1",
+    "jsdom": "^31.0.1",
     "playwright": "^1.64.1",
     "postcss": "^8.5.34",
     "postcss-selector-parser": "^7.2.1",
