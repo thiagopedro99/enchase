@@ -49,6 +49,13 @@ const accepted = [
     rule: 'color-contrast',
     selector: '[data-slot="slider-value"]',
     reason: 'RC-01: the value of a disabled Slider is an inactive component, which WCAG 1.4.3 exempts from the contrast minimum'
+  },
+  {
+    storyPrefix: 'components-tree--',
+    rule: 'label-content-name-mismatch',
+    selector: '[data-slot="tree-item"]',
+    requires: 'namedByOwnLabel',
+    reason: 'axe-core issue 5505 (open, fix proposed in pull request 5509): axe counts the text of the child items of an expanded tree item as part of its visible text, and the name of a tree item is its own label by design, so only an expanded item whose name is the text of its own label is accepted'
   }
 ]
 
@@ -77,12 +84,19 @@ const control = {
     '<p id="good-contrast" style="margin:0;color:#1a1a1a;background:#ffffff;font-size:16px">Text with good contrast</p>',
     '<img id="with-alt" width="20" height="20" alt="One pixel" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">',
     '<button id="with-name" type="button" style="min-width:44px;min-height:44px">Save</button>',
+    '<ul role="tree" aria-label="Control tree">',
+    '<li role="treeitem" id="tree-own" aria-expanded="true" aria-labelledby="tree-own-label" tabindex="0"><div data-slot="tree-row"><span data-slot="tree-label" id="tree-own-label">Documents</span></div><ul role="group"><li role="treeitem" aria-labelledby="tree-own-child" tabindex="-1"><span id="tree-own-child">Report</span></li></ul></li>',
+    '<li role="treeitem" id="tree-drifted" aria-expanded="true" aria-labelledby="tree-drifted-name" tabindex="-1"><div data-slot="tree-row"><span data-slot="tree-label">Archive</span></div><ul role="group"><li role="treeitem" aria-labelledby="tree-drifted-child" tabindex="-1"><span id="tree-drifted-child">Old</span></li></ul></li>',
+    '</ul>',
+    '<span hidden id="tree-drifted-name">Backup</span>',
     '</main></body></html>'
   ].join('\n'),
   defects: [
     { rule: 'color-contrast', selector: '#low-contrast' },
     { rule: 'image-alt', selector: '#no-alt' },
-    { rule: 'button-name', selector: '#no-name' }
+    { rule: 'button-name', selector: '#no-name' },
+    { rule: 'label-content-name-mismatch', selector: '#tree-own', namedByOwnLabel: true },
+    { rule: 'label-content-name-mismatch', selector: '#tree-drifted', namedByOwnLabel: false }
   ],
   clean: ['#good-contrast', '#with-alt', '#with-name']
 }
@@ -236,6 +250,21 @@ const auditInPage = async ({ options }) => {
     return slot ? `[data-slot="${slot}"]` : targetOf(node)
   }
 
+  const textOf = (text) => (text || '').replace(/\s+/g, ' ').trim()
+
+  const namedByOwnLabel = (element) => {
+    if (!element || element.getAttribute('role') !== 'treeitem' || element.querySelector(':scope > [role="group"]') === null) return false
+
+    const label = element.querySelector(':scope > [data-slot="tree-row"] > [data-slot="tree-label"]')
+    const ids = (element.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean)
+
+    if (label === null || ids.length === 0) return false
+
+    const name = textOf(ids.map((id) => element.ownerDocument.getElementById(id)?.textContent).join(' '))
+
+    return name !== '' && name === textOf(label.textContent)
+  }
+
   const nodeOut = (rule, node) => {
     const checks = [...node.any, ...node.all, ...node.none]
     const worded = checks.find((check) => check.message)
@@ -247,7 +276,8 @@ const auditInPage = async ({ options }) => {
       selector: selectorOf(node),
       target: targetOf(node),
       message: clip(((worded && worded.message) || node.failureSummary || '').replace(/\s+/g, ' ').trim(), 240),
-      messageKey: keyed ? keyed.data.messageKey : null
+      messageKey: keyed ? keyed.data.messageKey : null,
+      namedByOwnLabel: namedByOwnLabel(node.element)
     }
   }
 
@@ -405,7 +435,7 @@ const runControl = async () => {
     await page.setContent(control.html)
 
     const { violations } = await auditPage(page)
-    const detected = control.defects.map((defect) => ({ ...defect, found: violations.some((node) => node.rule === defect.rule && node.target === defect.selector) }))
+    const detected = control.defects.map((defect) => ({ ...defect, found: violations.some((node) => node.rule === defect.rule && node.target === defect.selector && (defect.namedByOwnLabel === undefined || node.namedByOwnLabel === defect.namedByOwnLabel)) }))
     const flagged = violations.filter((node) => control.clean.includes(node.target))
     const passed = detected.every((defect) => defect.found) && flagged.length === 0
 
@@ -428,7 +458,7 @@ const duration = (ms) => `${Math.floor(ms / 60000)}m ${Math.round((ms % 60000) /
 
 const load = () => `${loadavg()[0].toFixed(2)} on ${cpus().length} cores`
 
-const acceptedBy = (node) => accepted.find((entry) => node.story.startsWith(entry.storyPrefix) && entry.rule === node.rule && entry.selector === node.selector)
+const acceptedBy = (node) => accepted.find((entry) => node.story.startsWith(entry.storyPrefix) && entry.rule === node.rule && entry.selector === node.selector && (entry.requires === undefined || node[entry.requires] === true))
 
 const familyOf = (node) => knownIncomplete.find((family) => family.rule === node.rule && family.messageKeys.includes(node.messageKey))
 
@@ -452,7 +482,7 @@ const report = (outcomes, jobs, elapsed, loadStart) => {
   accepted.forEach((entry) => {
     const matched = violations.filter((node) => acceptedBy(node) === entry)
 
-    console.log(`    ${entry.storyPrefix}* ${entry.rule} ${entry.selector}: matched ${matched.length} nodes. ${entry.reason}`)
+    console.log(`    ${entry.storyPrefix}* ${entry.rule} ${entry.selector}${entry.requires ? ` when ${entry.requires}` : ''}: matched ${matched.length} nodes. ${entry.reason}`)
     Object.entries(countBy(matched, (node) => node.story)).forEach(([story, count]) => console.log(`      ${story}: ${count} nodes`))
   })
   console.log(`  incomplete (needs review, never fails the audit): ${incomplete.length} nodes in ${audited.filter((outcome) => outcome.incomplete.length > 0).length} runs`)

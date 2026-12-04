@@ -1098,6 +1098,59 @@ describe('Tree colors in a real browser', () => {
   })
 })
 
+describe('Tree accessibility exception in a real browser', () => {
+  const renderOpen = async () => {
+    renderInBrowser(
+      <main>
+        <Tree items={files} ariaLabel="Files" defaultExpandedValues={['src', 'components']} />
+      </main>,
+      'never',
+      'light'
+    )
+    await waitForSettled(() => document.body)
+  }
+
+  const mismatches = async () => (await accessibilityViolations(document.body)).filter((violation) => violation.startsWith('label-content-name-mismatch'))
+
+  it('accepts an expanded item whose name is the text of its own label, although axe adds the text of its child items to what it sees', async () => {
+    await renderOpen()
+
+    expect(item('src')).toHaveAttribute('aria-expanded', 'true')
+    expect(item('src').querySelector(':scope > [role="group"]')).not.toBeNull()
+    expect(await mismatches()).toEqual([])
+  })
+
+  it('still reports an expanded item that points its name at the label of another item', async () => {
+    await renderOpen()
+
+    item('src').setAttribute('aria-labelledby', within('index.ts', 'tree-label').id)
+
+    expect(await mismatches()).toHaveLength(1)
+  })
+
+  it('still reports an expanded item that is named by an aria-label that is not its label', async () => {
+    await renderOpen()
+
+    item('src').removeAttribute('aria-labelledby')
+    item('src').setAttribute('aria-label', 'Sources')
+
+    expect(await mismatches()).toHaveLength(1)
+  })
+
+  it('still reports an expanded item named by the text of an element outside the tree', async () => {
+    await renderOpen()
+
+    const stray = document.createElement('span')
+
+    stray.id = 'stray-name'
+    stray.textContent = 'src folder'
+    document.body.append(stray)
+    item('src').setAttribute('aria-labelledby', 'stray-name')
+
+    expect(await mismatches()).toHaveLength(1)
+  })
+})
+
 describe('Tree controlled in a real browser', () => {
   const Controlled = () => {
     const [expanded, setExpanded] = useState<string[]>(['src'])
