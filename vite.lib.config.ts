@@ -88,7 +88,7 @@ export default defineConfig({
       output: {
         preserveModules: true,
         preserveModulesRoot: 'src',
-        entryFileNames: '[name].js',
+        entryFileNames: (chunk) => `${chunk.name.replace(/\.css$/, '')}.js`,
         banner: (chunk) => (chunk.isEntry && isClientEntry(chunk.name) ? "'use client'" : '')
       }
     }
