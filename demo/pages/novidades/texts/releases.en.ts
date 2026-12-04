@@ -1,6 +1,22 @@
 import type { ReleasesTexts } from '../types.ts'
 
 export const releaseTexts: ReleasesTexts = {
+  '0.37.0': {
+    title: 'The name of an option includes its description',
+    summary: 'An option of the `Combobox` with a `description` is now named by the label followed by the description. The documentation has its own address, and the package is now built with Vite 8.4, with the order of the CSS fixed.',
+    groups: {
+      mudou: [
+        'An option of the `Combobox` with a `description` is named by its content: the label followed by the description. In 0.36.0 the name was the label alone. What is drawn is the same, and the field still shows only the label after a choice.',
+        'The option no longer carries `aria-labelledby` and `aria-describedby`. An option without a `description` is still named by its label.',
+        'The documentation is at enchase-docs.othiagosilva.com.br, and the links of the package point to it. The old address redirects to the same page.',
+        'The order of the rules in `styles.css` now comes from a list kept in the repository, not from the order in which the bundler reads the modules. The order is the one of 0.36.0.'
+      ]
+    },
+    migration: {
+      text: 'Nothing to change in the app. It only changes for a test that finds an option with a description by its name: use the label and the description together.',
+      blocks: [{ label: 'Test that finds an option with a description', code: "screen.getByRole('option', { name: 'Pro For small teams' })" }]
+    }
+  },
   '0.36.0': {
     title: 'Options with a description and a group',
     summary: 'The options of the `Combobox` get a second line of description and a group heading. And what opens inside a `Modal` or a `Drawer` with `container` now shows in the right place. This site got a search, built with both.',

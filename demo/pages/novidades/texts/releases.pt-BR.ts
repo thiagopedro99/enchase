@@ -1,6 +1,22 @@
 import type { ReleasesTexts } from '../types.ts'
 
 export const releaseTexts: ReleasesTexts = {
+  '0.37.0': {
+    title: 'O nome da opção inclui a descrição',
+    summary: 'Uma opção do `Combobox` com `description` passa a ter como nome o rótulo seguido da descrição. A documentação ganhou endereço próprio, e o pacote passa a ser construído com o Vite 8.4, com a ordem do CSS fixada.',
+    groups: {
+      mudou: [
+        'Uma opção do `Combobox` com `description` é nomeada pelo conteúdo: o rótulo seguido da descrição. Na 0.36.0 o nome era só o rótulo. O que aparece na tela é igual, e o campo continua mostrando só o rótulo depois da escolha.',
+        'A opção deixa de ter `aria-labelledby` e `aria-describedby`. Opção sem `description` continua nomeada pelo rótulo.',
+        'A documentação fica em enchase-docs.othiagosilva.com.br, e os links do pacote apontam para lá. O endereço antigo redireciona para a mesma página.',
+        'A ordem das regras do `styles.css` passa a vir de uma lista no repositório, e não da ordem em que o empacotador lê os módulos. A ordem é a mesma da 0.36.0.'
+      ]
+    },
+    migration: {
+      text: 'Nada a mudar no app. Só muda para um teste que encontra pelo nome uma opção com descrição: use o rótulo e a descrição juntos.',
+      blocks: [{ label: 'Teste que busca uma opção com descrição', code: "screen.getByRole('option', { name: 'Pro Para equipes pequenas' })" }]
+    }
+  },
   '0.36.0': {
     title: 'Opções com descrição e grupo',
     summary: 'As opções do `Combobox` ganham uma segunda linha de descrição e um título de grupo. E o que abre dentro de um `Modal` ou de um `Drawer` com `container` passa a aparecer no lugar certo. Este site ganhou uma busca, feita com as duas novidades.',
