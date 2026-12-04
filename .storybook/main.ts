@@ -5,6 +5,8 @@ const config: StorybookConfig = {
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
   framework: '@storybook/react-vite',
   storySorts: [{ order: ['Introduction', 'Foundations', 'System', 'Components'] }],
+  features: { docgenServer: false },
+  typescript: { reactDocgen: 'react-docgen' },
   staticDirs: ['../public'],
   core: { disableTelemetry: true },
   managerHead: (head) => `${head}<link rel="icon" type="image/svg+xml" href="enchase-marca.svg" />`
