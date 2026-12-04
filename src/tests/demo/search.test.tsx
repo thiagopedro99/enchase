@@ -172,7 +172,7 @@ describe('Search of the site', () => {
     const docs = () => within(screen.getByRole('group', { name: 'Documentação' })).getAllByRole('option')
 
     expect(docs().map((option) => option.getAttribute('aria-labelledby') ?? option.textContent)).toHaveLength(4)
-    expect(screen.getByRole('option', { name: 'Table' })).toHaveAccessibleDescription('Components')
+    expect(screen.getByRole('option', { name: 'Table Components' })).not.toHaveAccessibleDescription()
     expect(screen.getByRole('option', { name: 'Table: Small' })).toBeInTheDocument()
     expect(screen.queryByRole('option', { name: 'Table: Sortable' })).not.toBeInTheDocument()
 
@@ -184,7 +184,7 @@ describe('Search of the site', () => {
     await user.clear(field())
     await user.type(field(), 'servidor')
 
-    expect(screen.getByRole('option', { name: 'O erro que vem do servidor' })).toHaveAccessibleDescription('Formulários')
+    expect(screen.getByRole('option', { name: 'O erro que vem do servidor Formulários' })).not.toHaveAccessibleDescription()
   })
 
   it('goes to the place that was chosen and closes', async () => {
@@ -194,7 +194,7 @@ describe('Search of the site', () => {
     await user.click(screen.getByRole('button', { name: 'Buscar' }))
     await screen.findByRole('option', { name: 'Início' })
     await user.type(field(), 'lista longa')
-    await user.click(screen.getByRole('option', { name: 'Lista longa' }))
+    await user.click(screen.getByRole('option', { name: /^Lista longa / }))
 
     expect(`${window.location.pathname}${window.location.search}`).toBe('/exemplos?exemplo=registro')
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
@@ -226,7 +226,7 @@ describe('Search of the site', () => {
     expect(screen.getByRole('dialog', { name: 'Search' })).toBeInTheDocument()
 
     await user.type(field(), 'long list')
-    await user.click(screen.getByRole('option', { name: 'Long list' }))
+    await user.click(screen.getByRole('option', { name: /^Long list / }))
 
     expect(`${window.location.pathname}${window.location.search}`).toBe('/en/examples?exemplo=registro')
   })

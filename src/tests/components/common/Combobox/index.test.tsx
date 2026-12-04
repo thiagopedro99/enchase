@@ -1214,17 +1214,31 @@ const groupNames = () => within(listbox()).queryAllByRole('group').map((group) =
 const active = () => document.getElementById(field().getAttribute('aria-activedescendant') as string)?.textContent
 
 describe('Combobox option descriptions', () => {
-  it('names each option by its label and describes it with its description, which stays out of the name', async () => {
+  it('names each option by its content, the label and then the description as two words, and gives it no description of its own', async () => {
     const user = userEvent.setup()
     renderWithProviders(<Combobox label="Plan" options={plans} />)
 
     await user.click(field())
-    const pro = screen.getByRole('option', { name: 'Pro' })
+    const pro = screen.getByRole('option', { name: 'Pro For small teams, billed monthly' })
 
-    expect(pro).toHaveAccessibleName('Pro')
-    expect(pro).toHaveAccessibleDescription('For small teams, billed monthly')
-    expect(pro).toHaveTextContent('ProFor small teams, billed monthly')
-    expect(screen.getByRole('option', { name: 'Team' })).toHaveAccessibleDescription('Shared workspaces')
+    expect(pro).toHaveAccessibleName('Pro For small teams, billed monthly')
+    expect(pro).not.toHaveAccessibleDescription()
+    expect(pro).toHaveTextContent('Pro For small teams, billed monthly')
+    expect(screen.getByRole('option', { name: 'Team Shared workspaces' })).not.toHaveAccessibleDescription()
+    expect(screen.getByRole('option', { name: 'Plain' })).toHaveAccessibleName('Plain')
+  })
+
+  it('adds no naming or describing attribute to any option, so the role names it from its content', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<Combobox label="Plan" options={plans} />)
+
+    await user.click(field())
+
+    for (const option of within(listbox()).getAllByRole('option')) {
+      expect(option).not.toHaveAttribute('aria-labelledby')
+      expect(option).not.toHaveAttribute('aria-describedby')
+      expect(option).not.toHaveAttribute('aria-label')
+    }
   })
 
   it('adds no naming or describing attribute to an option that has no description', async () => {
@@ -1244,7 +1258,7 @@ describe('Combobox option descriptions', () => {
     renderWithProviders(<Combobox label="Plan" options={plans} />)
 
     await user.click(field())
-    await user.click(screen.getByRole('option', { name: 'Pro' }))
+    await user.click(screen.getByRole('option', { name: 'Pro For small teams, billed monthly' }))
 
     expect(field()).toHaveValue('Pro')
   })
@@ -1256,7 +1270,7 @@ describe('Combobox option descriptions', () => {
     await user.type(field(), 'monthly')
 
     expect(screen.getByRole('option')).toHaveAttribute('aria-disabled', 'true')
-    expect(screen.queryByRole('option', { name: 'Pro' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: 'Pro For small teams, billed monthly' })).not.toBeInTheDocument()
   })
 
   it('lets the app search the description with its own filter', async () => {
@@ -1265,7 +1279,7 @@ describe('Combobox option descriptions', () => {
 
     await user.type(field(), 'monthly')
 
-    expect(labels()).toEqual(['ProFor small teams, billed monthly'])
+    expect(labels()).toEqual(['Pro For small teams, billed monthly'])
   })
 
   it('keeps a disabled option with a description out of the arrow keys', async () => {
@@ -1458,13 +1472,13 @@ describe('Combobox option descriptions and groups together', () => {
     renderWithProviders(<Controlled />)
 
     await user.click(field())
-    await user.click(screen.getByRole('option', { name: 'Bravo' }))
-    await user.click(screen.getByRole('option', { name: 'Alpha' }))
+    await user.click(screen.getByRole('option', { name: 'Bravo Second word' }))
+    await user.click(screen.getByRole('option', { name: 'Alpha First letter' }))
 
-    expect(screen.getByRole('option', { name: 'Bravo' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('option', { name: 'Alpha' })).toHaveAccessibleDescription('First letter')
+    expect(screen.getByRole('option', { name: 'Bravo Second word' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('option', { name: 'Alpha First letter' })).toHaveTextContent('Alpha First letter')
     expect(within(screen.getByRole('group', { name: 'Greek' })).getAllByRole('option')).toHaveLength(2)
-    expect(screen.getByRole('option', { name: 'Alpha' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('option', { name: 'Alpha First letter' })).toHaveAttribute('aria-selected', 'true')
   })
 
   it('walks the arrow keys through the drawn order and sends the chosen values of a form', async () => {
@@ -1478,7 +1492,7 @@ describe('Combobox option descriptions and groups together', () => {
     await user.click(field())
     await user.keyboard('{ArrowDown}{ArrowDown}{Enter}')
 
-    expect(screen.getByRole('option', { name: 'Beta' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('option', { name: 'Beta Second letter' })).toHaveAttribute('aria-selected', 'true')
     expect([...document.querySelectorAll<HTMLInputElement>('input[type="hidden"][name="letters"]')].map((input) => input.value)).toEqual(['c'])
   })
 

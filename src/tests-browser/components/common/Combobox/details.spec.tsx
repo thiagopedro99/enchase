@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { page, userEvent } from 'vitest/browser'
+import { cdp, page, userEvent } from 'vitest/browser'
 
 import { Combobox } from '@components/common/Combobox/index.tsx'
 import { enchase } from '@styles/presets/enchase.ts'
@@ -11,7 +11,9 @@ import { contrastRatio } from '@styles/theme/contrast.ts'
 import { parseComputedColor } from '../../../support/color.ts'
 import { renderInBrowser } from '../../../support/harness.tsx'
 import { onRoot, part, parts, style } from '../../../support/hookProbes.ts'
-import { frames } from '../../../support/settle.ts'
+import { accessibilityViolations } from '../../../support/axe.ts'
+import { chromiumOnly } from '../../../support/browserSkips.ts'
+import { frames, waitForSettled } from '../../../support/settle.ts'
 
 import type { ComboboxOption } from '@components/common/Combobox/types.ts'
 import type { ReactElement } from 'react'
@@ -45,9 +47,9 @@ const inside = (item: Element, container: Element) => {
   return box.top >= area.top - 1 && box.bottom <= area.bottom + 1
 }
 
-const labelOf = (option: Element) => option.querySelector('[id$="-label"]') as HTMLElement
-
 const descriptionOf = (option: Element) => option.querySelector('[data-slot="combobox-option-description"]') as HTMLElement
+
+const labelOf = (option: Element) => descriptionOf(option).previousElementSibling as HTMLElement
 
 afterEach(() => {
   document.documentElement.removeAttribute('style')
@@ -97,6 +99,59 @@ describe('Combobox option descriptions in a real browser', () => {
 
     expect(check.getBoundingClientRect().left).toBeGreaterThanOrEqual(text.getBoundingClientRect().right - 1)
     expect(pro.scrollWidth).toBeLessThanOrEqual(pro.clientWidth + 1)
+  })
+
+  const axOptions = async () => {
+    const client = cdp()
+
+    await client.send('Accessibility.enable')
+
+    const { frameTree } = (await client.send('Page.getFrameTree')) as { frameTree: { frame: { id: string }; childFrames?: unknown[] } }
+    const ids: string[] = []
+    const walk = (node: { frame: { id: string }; childFrames?: unknown[] }) => {
+      ids.push(node.frame.id)
+      ;(node.childFrames ?? []).forEach((child) => walk(child as typeof node))
+    }
+
+    walk(frameTree)
+
+    const found: { name?: string; description?: string }[] = []
+
+    for (const frameId of ids) {
+      const { nodes } = (await client.send('Accessibility.getFullAXTree', { frameId })) as { nodes: { role?: { value: string }; name?: { value: string }; description?: { value: string } }[] }
+
+      for (const node of nodes) if (node.role?.value === 'option') found.push({ name: node.name?.value, description: node.description?.value })
+    }
+
+    return found
+  }
+
+  chromiumOnly('accessibilityTree')('names each option by its label and then its description, as two words, and gives it no description of its own', async () => {
+    renderInBrowser(stage(<Combobox label="Plan" options={plans} defaultOpen />, 360))
+    await opened()
+
+    expect(await axOptions()).toEqual([
+      { name: 'Free For trying it out', description: undefined },
+      { name: `Pro ${plans[1]?.description}`, description: undefined },
+      { name: `Team ${plans[2]?.description}`, description: undefined },
+      { name: 'Plain', description: undefined }
+    ])
+  })
+
+  it('finds an option by its label and its description with the role query of the browser', async () => {
+    renderInBrowser(stage(<Combobox label="Plan" options={plans} defaultOpen />, 360))
+    await opened()
+
+    await expect.element(page.getByRole('option', { name: 'Free For trying it out', exact: true })).toBeVisible()
+    await expect.element(page.getByRole('option', { name: 'Plain', exact: true })).toBeVisible()
+  })
+
+  it('has no accessibility violations with descriptions, open, with one option chosen', async () => {
+    renderInBrowser(stage(<Combobox label="Plan" options={plans} defaultOpen defaultValue="pro" />, 360))
+    await opened()
+    await waitForSettled(() => document.body)
+
+    expect(await accessibilityViolations(document.body)).toEqual([])
   })
 
   it('leaves the option without a description a plain row with the label alone', async () => {

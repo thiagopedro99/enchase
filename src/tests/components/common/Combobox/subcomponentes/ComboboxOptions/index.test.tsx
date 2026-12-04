@@ -181,13 +181,16 @@ describe('ComboboxOptions', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('names an option by its label and describes it by its description, with ids built from the id of the option', () => {
+  it('names an option by its content, the label and the description as two words, with no naming attribute and no id of its own on the two parts', () => {
     renderWithProviders(<Harness options={[{ value: 'a', label: 'Alpha', description: 'First letter' }, ...fruits]} />)
-    const alpha = option('Alpha')
+    const alpha = screen.getByRole('option', { name: 'Alpha First letter' })
 
-    expect(alpha).toHaveAttribute('aria-labelledby', 'fruit-option-0-label')
-    expect(alpha).toHaveAttribute('aria-describedby', 'fruit-option-0-description')
-    expect(alpha).toHaveAccessibleDescription('First letter')
+    expect(alpha).toHaveAccessibleName('Alpha First letter')
+    expect(alpha).not.toHaveAccessibleDescription()
+    expect(alpha).not.toHaveAttribute('aria-labelledby')
+    expect(alpha).not.toHaveAttribute('aria-describedby')
+    expect(alpha.querySelectorAll('[id]')).toHaveLength(0)
+    expect(alpha.textContent).toBe('Alpha First letter')
     expect(option('Apple')).not.toHaveAttribute('aria-labelledby')
   })
 

@@ -15,6 +15,7 @@ export const browserSkips = {
   forcedColors: 'WebKit has no forced colors emulation to switch on',
   reducedTransparency: 'reduced transparency is emulated through a Chromium-only protocol call',
   contrastEmulation: 'Firefox applies the contrast emulation to matchMedia only, so the style rules of prefers-contrast do not change',
+  accessibilityTree: 'the name of an element is read from the accessibility tree of Chromium through the protocol',
   radioWrap: 'WebKit does not wrap the arrow keys around the ends of a native radio group'
 } as const
 

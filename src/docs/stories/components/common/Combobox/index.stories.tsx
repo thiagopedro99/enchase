@@ -132,7 +132,7 @@ const meta = {
   },
   argTypes: {
     options: {
-      description: 'The options, in order. Each one has `value` (unique), `label` (the text that is shown, filtered and read) and, optionally, `description`, `group` and `disabled`. A `description` is a second line under the label, in a smaller size and the secondary text color: it is not part of the name of the option, which stays the label, but its description, so a screen reader reads it after the name. A `group` draws the options that share it together under that text as a heading, in a `role="group"` named by it: the groups come in the order in which each first appears, after the options that have no group, and a group with no option left after filtering is not drawn. The arrow keys follow the order in which the options are drawn and never stop on a heading. The default filter looks at the label only, so pass your own `filter` to search the description too. A disabled option stays in the list, is skipped by the arrow keys and cannot be chosen. The label of a chosen option is remembered, so a list that the app replaces while the user searches does not blank the field or the tags. See the WithDescriptions, WithGroups and GroupsAndDescriptions stories.',
+      description: 'The options, in order. Each one has `value` (unique), `label` (the text that is shown, filtered and read) and, optionally, `description`, `group` and `disabled`. A `description` is a second line under the label, in a smaller size and the secondary text color: the option is named by its content, as the role `option` is, so its name is the label followed by the description, and a test that looks the option up by its name uses both. A `group` draws the options that share it together under that text as a heading, in a `role="group"` named by it: the groups come in the order in which each first appears, after the options that have no group, and a group with no option left after filtering is not drawn. The arrow keys follow the order in which the options are drawn and never stop on a heading. The default filter looks at the label only, so pass your own `filter` to search the description too. A disabled option stays in the list, is skipped by the arrow keys and cannot be chosen. The label of a chosen option is remembered, so a list that the app replaces while the user searches does not blank the field or the tags. See the WithDescriptions, WithGroups and GroupsAndDescriptions stories.',
       control: false,
       table: { type: { summary: 'ComboboxOption[]' } }
     },
@@ -281,7 +281,7 @@ export const Multiple: Story = {
 export const WithDescriptions: Story = {
   args: { label: 'Plan', placeholder: 'Choose a plan', options: plans, defaultOpen: true },
   parameters: {
-    docs: { description: { story: 'An option can carry a `description`: a second line under the label that wraps with it. The name of the option stays the label, the description is read after it, and the field shows the label once the option is chosen. The default filter looks at the label only.' } }
+    docs: { description: { story: 'An option can carry a `description`: a second line under the label that wraps with it. The name of the option is its content, the label followed by the description, and the field shows the label once the option is chosen. The default filter looks at the label only.' } }
   }
 }
 

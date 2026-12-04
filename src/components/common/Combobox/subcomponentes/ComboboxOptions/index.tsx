@@ -39,8 +39,6 @@ export const ComboboxOptions = ({ options, selected, active, idPrefix, empty, lo
   const renderOption = (option: ComboboxOption, index: number) => {
     const isSelected = selected.includes(option.value)
     const optionId = optionIdOf(idPrefix, index)
-    const labelId = `${optionId}-label`
-    const descriptionId = `${optionId}-description`
 
     return (
       <div
@@ -51,8 +49,6 @@ export const ComboboxOptions = ({ options, selected, active, idPrefix, empty, lo
         className={styles.option}
         aria-selected={isSelected}
         aria-disabled={option.disabled || undefined}
-        aria-labelledby={option.description ? labelId : undefined}
-        aria-describedby={option.description ? descriptionId : undefined}
         data-active={index === active ? '' : undefined}
         onPointerMove={(event) => handlePointerMove(event, option, index)}
         onClick={() => onChoose(option)}
@@ -60,10 +56,8 @@ export const ComboboxOptions = ({ options, selected, active, idPrefix, empty, lo
       >
         {option.description ? (
           <span className={styles.optionText}>
-            <span id={labelId} className={styles.optionLabel}>
-              {option.label}
-            </span>
-            <span id={descriptionId} className={styles.optionDescription} {...slot('combobox', 'option-description')}>
+            <span className={styles.optionLabel}>{option.label}</span>{' '}
+            <span className={styles.optionDescription} {...slot('combobox', 'option-description')}>
               {option.description}
             </span>
           </span>
