@@ -52,8 +52,5 @@ export const initialGlobals = { theme: 'light', style: 'enchase', density: 'defa
 
 export const parameters: NonNullable<Preview['parameters']> = {
   layout: 'centered',
-  controls: { expanded: true },
-  options: {
-    storySort: { order: ['Introduction', 'Foundations', 'System', 'Components'] }
-  }
+  controls: { expanded: true }
 }
