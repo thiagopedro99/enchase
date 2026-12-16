@@ -4,6 +4,10 @@
     {
       "key": "changed enchase SidebarProps.ref",
       "note": "the ref of the Sidebar is now a Ref<HTMLElement>: the root of the permanent variant is a <nav>, no longer a <div>, and the ref of the modal variant still lands on the panel, which is a <div>. A ref typed for a div still compiles, both an object such as useRef<HTMLDivElement>(null) and a callback that takes an HTMLDivElement, and in the permanent variant it now receives the <nav>. Only code that takes the type from SidebarProps['ref'] and hands that ref to a <div> has to change"
+    },
+    {
+      "key": "changed enchase VisuallyHiddenProps",
+      "note": "VisuallyHiddenProps is now an interface that extends HTMLAttributes<HTMLElement> and has ref?: Ref<HTMLElement>, because the new as prop ('span' | 'div', default 'span') lets the root be a <div>; it was HTMLAttributes<HTMLSpanElement> with ref?: Ref<HTMLSpanElement>. Without as the element is the same <span>. TypeScript gives an HTMLSpanElement the same members as an HTMLElement, so these still compile: a ref such as useRef<HTMLSpanElement>(null), a callback ref that takes an HTMLSpanElement, an onClick typed with MouseEvent<HTMLSpanElement> and VisuallyHiddenProps['ref'] handed to a <span>. Only handing VisuallyHiddenProps['ref'] to a <div> fails, and it failed before too. The type of the ref does not follow as: a ref typed for a span is also accepted with as=\"div\", and then it receives the <div>"
     }
   ],
   "behavior": [
