@@ -276,7 +276,7 @@
     "react-docgen": "^8.0.4",
     "react-dom": "^19.3.1",
     "react-hook-form": "7.93.0",
-    "storybook": "^11.0.2",
+    "storybook": "^11.0.5",
     "styled-components": "^6.7.0",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.30.1",
