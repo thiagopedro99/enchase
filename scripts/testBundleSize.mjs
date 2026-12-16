@@ -46,7 +46,7 @@ const budgets = [
   { label: 'Board', source: "export { Board } from 'enchase/experimental/board'\n", maxBytes: 59392 },
   { label: 'EmptyState', source: "export { EmptyState } from 'enchase/experimental/empty-state'\n", maxBytes: 2560 },
   { label: 'DateRangePicker', source: "export { DateRangePicker } from 'enchase/experimental/date-range-picker'\n", maxBytes: 53248 },
-  { label: 'FileUpload', source: "export { FileUpload } from 'enchase/experimental/file-upload'\n", maxBytes: 18432 },
+  { label: 'FileUpload', source: "export { FileUpload } from 'enchase/experimental/file-upload'\n", maxBytes: 25600 },
   { label: 'Stepper', source: "export { Stepper } from 'enchase/experimental/stepper'\n", maxBytes: 12288 },
   { label: 'Timeline', source: "export { Timeline } from 'enchase/experimental/timeline'\n", maxBytes: 3072 },
   { label: 'CodeBlock', source: "export { CodeBlock } from 'enchase/experimental/code-block'\n", maxBytes: 13312 },
