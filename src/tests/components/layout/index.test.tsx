@@ -205,6 +205,7 @@ describe('Layout with sidebar (default, desktop)', () => {
 
     expect(button).toHaveAttribute('aria-expanded', 'true')
     expect(document.getElementById(button.getAttribute('aria-controls') as string)).toBeInTheDocument()
+    expect(document.getElementById(button.getAttribute('aria-controls') as string)).toBe(screen.getByRole('navigation', { name: 'Navegação principal' }))
 
     await user.click(button)
 

@@ -57,6 +57,37 @@ describe('Sidebar (permanent)', () => {
     expect(screen.getByRole('list', { name: 'Nesta página' })).toBeInTheDocument()
   })
 
+  it('is itself the one navigation landmark, so the header, the footer and the collapse button are inside it', () => {
+    const { container } = renderWithProviders(<Sidebar sections={sections} header={<span>Marca</span>} footer={<span>Rodapé</span>} onToggleCollapsed={vi.fn()} />)
+    const navigation = screen.getByRole('navigation', { name: 'Navegação principal' })
+
+    expect(screen.getAllByRole('navigation')).toHaveLength(1)
+    expect(navigation).toBe(container.querySelector('[data-slot="sidebar"]'))
+    expect(navigation.tagName).toBe('NAV')
+    expect(within(navigation).getByText('Marca')).toBeInTheDocument()
+    expect(within(navigation).getByText('Rodapé')).toBeInTheDocument()
+    expect(within(navigation).getByRole('button', { name: 'Recolher menu lateral' })).toBeInTheDocument()
+    expect(within(navigation).getByRole('link', { name: 'Início' })).toBeInTheDocument()
+  })
+
+  it('names the landmark with ariaLabel and keeps the inner list holder as a plain unnamed div', () => {
+    const { container } = renderWithProviders(<Sidebar sections={sections} ariaLabel="Menu do app" />)
+    const inner = container.querySelector('[data-slot="sidebar-nav"]') as HTMLElement
+
+    expect(screen.getByRole('navigation', { name: 'Menu do app' })).toBe(container.querySelector('[data-slot="sidebar"]'))
+    expect(screen.queryByRole('navigation', { name: 'Navegação principal' })).not.toBeInTheDocument()
+    expect(inner.tagName).toBe('DIV')
+    expect(inner).not.toHaveAttribute('aria-label')
+    expect(inner.parentElement).toBe(container.querySelector('[data-slot="sidebar"]'))
+  })
+
+  it('keeps the id on the landmark, for the aria-controls of the button that opens the menu', () => {
+    const { container } = renderWithProviders(<Sidebar sections={sections} id="menu" />)
+
+    expect(screen.getByRole('navigation')).toHaveAttribute('id', 'menu')
+    expect(container.querySelector('#menu')).toBe(container.querySelector('[data-slot="sidebar"]'))
+  })
+
   it('marks the current route with aria-current page and only matches / exactly', () => {
     renderWithProviders(<Sidebar sections={sections} />, { route: '/components' })
 
@@ -284,6 +315,20 @@ describe('Sidebar (modal)', () => {
     expect(within(dialog).getByRole('navigation')).toBeInTheDocument()
   })
 
+  it('keeps the dialog as the container and a single navigation landmark inside it, with the header and the footer', async () => {
+    renderWithProviders(<Sidebar sections={sections} variant="modal" open onClose={vi.fn()} header={<span>Marca</span>} footer={<span>Rodapé</span>} />)
+    const dialog = await screen.findByRole('dialog', { name: 'Navegação mobile' })
+    const navigation = within(dialog).getByRole('navigation', { name: 'Navegação mobile' })
+
+    expect(screen.getAllByRole('navigation')).toHaveLength(1)
+    expect(navigation.tagName).toBe('NAV')
+    expect(navigation).toHaveAttribute('data-slot', 'sidebar-nav')
+    expect(navigation).not.toBe(dialog)
+    expect(dialog.contains(navigation)).toBe(true)
+    expect(within(dialog).getByText('Marca')).toBeInTheDocument()
+    expect(within(dialog).getByText('Rodapé')).toBeInTheDocument()
+  })
+
   it('closes with the overlay and after choosing an item', async () => {
     const user = userEvent.setup()
     const onClose = vi.fn()
@@ -417,12 +462,12 @@ describe('Sidebar contract', () => {
 
 describe('Sidebar ref', () => {
   it('gives the ref the root of the permanent sidebar, which still follows the collapse, and clears it on unmount', () => {
-    const ref = createRef<HTMLDivElement>()
+    const ref = createRef<HTMLElement>()
     const { rerender, unmount } = renderWithProviders(<Sidebar sections={sections} ref={ref} />)
 
     expect(ref.current).toBe(document.querySelector('[data-slot="sidebar"]'))
     expect(ref.current).toHaveAttribute('data-variant', 'permanent')
-    expect(ref.current).toBeInstanceOf(HTMLDivElement)
+    expect(ref.current?.tagName).toBe('NAV')
 
     rerender(<Sidebar sections={sections} ref={ref} collapsed />)
 

@@ -42,3 +42,9 @@ export const accessibilityViolations = async (context: ElementContext) => {
       .map((node) => `${rule.id}: ${node.target.join(' ')}: ${node.failureSummary ?? ''}`)
   )
 }
+
+export const regionViolations = async () => {
+  const results = await axe.run(document, { runOnly: { type: 'rule', values: ['region'] } })
+
+  return results.violations.flatMap((rule) => rule.nodes.map((node) => `${rule.id}: ${node.target.join(' ')}: ${node.html}`))
+}
