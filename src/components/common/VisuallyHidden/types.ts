@@ -1,3 +1,8 @@
 import type { HTMLAttributes, Ref } from 'react'
 
-export type VisuallyHiddenProps = HTMLAttributes<HTMLSpanElement> & { ref?: Ref<HTMLSpanElement> | undefined }
+export type VisuallyHiddenTag = 'span' | 'div'
+
+export interface VisuallyHiddenProps extends HTMLAttributes<HTMLElement> {
+  as?: VisuallyHiddenTag | undefined
+  ref?: Ref<HTMLElement> | undefined
+}
