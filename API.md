@@ -2137,10 +2137,10 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-file-upload-dropzone-padding-block` | `1rem` (`--enchase-space-md`) | `padding-block` |
 | `--enchase-file-upload-dropzone-padding-inline` | `1rem` (`--enchase-space-md`) | `padding-inline` |
 | `--enchase-file-upload-dropzone-radius` | `0.625rem` (`--enchase-radius-control`) | `border-radius` |
-| `--enchase-file-upload-duration` | `150ms` (`--enchase-motion-duration-fast`) | `transition` (also in FileUploadList) |
-| `--enchase-file-upload-ease` | `cubic-bezier(0.2, 0, 0, 1)` (`--enchase-motion-ease-out`) | `transition` (also in FileUploadList) |
+| `--enchase-file-upload-duration` | `150ms` (`--enchase-motion-duration-fast`) | `transition` (also in FileUploadItem) |
+| `--enchase-file-upload-ease` | `cubic-bezier(0.2, 0, 0, 1)` (`--enchase-motion-ease-out`) | `transition` (also in FileUploadItem) |
 | `--enchase-file-upload-error-font-size` | `var(--enchase-input-error-font-size, var(--enchase-font-size-xs))` | `font-size` |
-| `--enchase-file-upload-error-font-weight` | `var(--enchase-input-error-font-weight, var(--enchase-font-weight-medium))` | `font-weight` |
+| `--enchase-file-upload-error-font-weight` | `var(--enchase-input-error-font-weight, var(--enchase-font-weight-medium))` | `font-weight` (also in FileUploadItem) |
 | `--enchase-file-upload-helper-font-size` | `var(--enchase-input-helper-font-size, var(--enchase-font-size-xs))` | `font-size` |
 | `--enchase-file-upload-icon-color` | `var(--enchase-color-text-secondary)` | `color` |
 | `--enchase-file-upload-icon-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
@@ -2153,7 +2153,7 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-file-upload-prompt-font-weight` | `500` (`--enchase-font-weight-medium`) | `font-weight` |
 | `--enchase-file-upload-prompt-line-height` | `1.4` (`--enchase-line-height-snug`) | `line-height` |
 
-### FileUploadList
+### FileUploadItem
 
 | Hook | Default | Property |
 | --- | --- | --- |
@@ -2170,8 +2170,25 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-file-upload-item-remove-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
 | `--enchase-file-upload-item-remove-color-hover` | `var(--enchase-color-text-primary)` | `color` |
 | `--enchase-file-upload-item-remove-radius` | `0.625rem` (`--enchase-radius-button`) | `border-radius` |
+| `--enchase-file-upload-item-retry-color` | `var(--enchase-color-primary)` | `color` |
+| `--enchase-file-upload-item-retry-color-disabled` | `var(--enchase-color-text-disabled)` | `color` |
+| `--enchase-file-upload-item-retry-color-hover` | `var(--enchase-color-primary-hover)` | `color` |
+| `--enchase-file-upload-item-retry-font-weight` | `500` (`--enchase-font-weight-medium`) | `font-weight` |
+| `--enchase-file-upload-item-retry-padding-inline` | `0.25rem` (`--enchase-space-xs`) | `padding-inline` |
+| `--enchase-file-upload-item-retry-radius` | `0.625rem` (`--enchase-radius-button`) | `border-radius` |
 | `--enchase-file-upload-item-size-color` | `var(--enchase-color-text-secondary)` | `color` |
 | `--enchase-file-upload-item-size-font-size` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` |
+| `--enchase-file-upload-item-state-color` | `var(--enchase-color-text-secondary)` | `color` |
+| `--enchase-file-upload-item-state-color-done` | `var(--enchase-color-success)` | `color` |
+| `--enchase-file-upload-item-state-color-error` | `var(--enchase-input-error-color, var(--enchase-color-error))` | `color` |
+| `--enchase-file-upload-item-state-font-size` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` |
+| `--enchase-file-upload-item-state-gap` | `0.25rem` (`--enchase-space-xs`) | `gap` |
+| `--enchase-file-upload-item-state-padding-block-end` | `0.25rem` (`--enchase-space-xs`) | `padding-block-end` |
+
+### FileUploadList
+
+| Hook | Default | Property |
+| --- | --- | --- |
 | `--enchase-file-upload-list-gap` | `0.25rem` (`--enchase-space-xs`) | `gap` |
 
 ### Flex
@@ -2228,9 +2245,9 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | --- | --- | --- |
 | `--enchase-input-duration` | `150ms` (`--enchase-motion-duration-fast`) | `transition` |
 | `--enchase-input-ease` | `cubic-bezier(0.2, 0, 0, 1)` (`--enchase-motion-ease-out`) | `transition` |
-| `--enchase-input-error-color` | `var(--enchase-color-error)` | `color` (also in Checkbox, Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Switch, Textarea) |
+| `--enchase-input-error-color` | `var(--enchase-color-error)` | `color` (also in Checkbox, Combobox, DatePicker, DateRangePicker, FileUpload, FileUploadItem, NumberInput, Select, Switch, Textarea) |
 | `--enchase-input-error-font-size` | `0.75rem` (`--enchase-font-size-xs`) | `font-size` (also in FileUpload) |
-| `--enchase-input-error-font-weight` | `500` (`--enchase-font-weight-medium`) | `font-weight` (also in FileUpload) |
+| `--enchase-input-error-font-weight` | `500` (`--enchase-font-weight-medium`) | `font-weight` (also in FileUpload, FileUploadItem) |
 | `--enchase-input-field-background` | `transparent` | `background-color` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
 | `--enchase-input-field-background-disabled` | `transparent` | `background-color` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
 | `--enchase-input-field-background-filled` | `var(--enchase-color-surface-container)` | `background-color` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
@@ -2261,7 +2278,7 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-input-label-line-height-stacked` | `1.4` (`--enchase-line-height-snug`) | `line-height` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
 | `--enchase-input-label-width` | `7.5rem` | `grid-template-columns` (also in Combobox, DatePicker, DateRangePicker, NumberInput, Select, Textarea) |
 | `--enchase-input-min-width` | `200px` | `inline-size`, `min-inline-size` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
-| `--enchase-input-opacity-disabled` | `1` | `opacity` (also in Combobox, ComboboxToggle, DatePicker, DatePickerToggle, DateRangePicker, DateRangePickerToggle, FileUpload, FileUploadList, NumberInput, Select, Textarea) |
+| `--enchase-input-opacity-disabled` | `1` | `opacity` (also in Combobox, ComboboxToggle, DatePicker, DatePickerToggle, DateRangePicker, DateRangePickerToggle, FileUpload, FileUploadItem, NumberInput, Select, Textarea) |
 | `--enchase-input-outline-border-color` | `var(--enchase-color-border-strong)` | `border` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
 | `--enchase-input-outline-border-color-disabled` | `color-mix(in srgb, var(--enchase-color-text-primary) calc(var(--enchase-state-disabled-container, 0.12) * 100%), transparent)` | `border-color` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
 | `--enchase-input-outline-border-color-error` | `var(--enchase-color-error)` | `border-color` (also in Combobox, DatePicker, DateRangePicker, FileUpload, NumberInput, Select, Textarea) |
@@ -2305,7 +2322,7 @@ Optional CSS variables that each component reads to change a measure, a font, a 
 | `--enchase-link-ease` | `cubic-bezier(0.2, 0, 0, 1)` (`--enchase-motion-ease-out`) | `transition` |
 | `--enchase-link-line-height` | `inherit` | `line-height` |
 | `--enchase-link-radius` | `0.375rem` (`--enchase-radius-sm`) | `border-radius` |
-| `--enchase-link-underline-offset` | `0.2em` | `text-underline-offset` |
+| `--enchase-link-underline-offset` | `0.2em` | `text-underline-offset` (also in FileUploadItem) |
 
 ### ListboxPopup
 

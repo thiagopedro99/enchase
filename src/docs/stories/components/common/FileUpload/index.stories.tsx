@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button, Flex, UIProvider } from 'enchase'
 import { en, ptBR } from 'enchase/locales'
 import { FileUpload } from 'enchase/experimental/file-upload'
-import { defaultFullWidth, defaultHideList, defaultMultiple, imageTypes, longNamedFile, reasonText, sampleFile, sampleFiles, spanishLabels, twoMegabytes } from './defaultData.ts'
+import { clearFinished, defaultFullWidth, defaultHideList, defaultMultiple, imageTypes, longNamedFile, reasonText, retryFile, sampleFile, sampleFiles, spanishLabels, startRun, stateOf, tick, twoMegabytes, uploadLimit, uploadTick } from './defaultData.ts'
 
 import type { FileUploadRejection } from 'enchase/experimental/file-upload'
 import type { Meta, StoryObj } from '@storybook/react-vite'
@@ -125,6 +125,40 @@ const LanguagesDemo = () => {
   )
 }
 
+const UploadsDemo = () => {
+  const [run, setRun] = useState(startRun)
+
+  useEffect(() => {
+    const timer = setInterval(() => setRun(tick), uploadTick)
+
+    return () => clearInterval(timer)
+  }, [])
+
+  return (
+    <div style={{ display: 'grid', gap: '0.75rem', justifyItems: 'start', inlineSize: 'min(24rem, 100%)' }}>
+      <FileUpload
+        label="Files for the bucket"
+        multiple
+        fullWidth
+        value={run.files}
+        onValueChange={(files) => setRun((current) => ({ ...current, files }))}
+        maxFiles={uploadLimit - run.moved}
+        helperText={`Up to ${uploadLimit} files in all, ${run.moved} already in the bucket`}
+        itemState={(file) => stateOf(run, file)}
+        onRetry={(file) => setRun((current) => retryFile(current, file))}
+      />
+      <Flex gap="0.5rem" wrap>
+        <Button variant="outline" size="sm" onClick={() => setRun(clearFinished)}>
+          Move the finished files to the bucket
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => setRun(startRun())}>
+          Start again
+        </Button>
+      </Flex>
+    </div>
+  )
+}
+
 const HooksDemo = () => (
   <div
     style={
@@ -156,7 +190,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'EXPERIMENTAL: it lives in `enchase/experimental/file-upload`, and its props, its CSS hooks and its `data-slot` names may change in a minor version. A field to choose files: a drop area over a native `<input type="file">`, and the list of the files that were chosen. It sends nothing over the network: the upload belongs to the app, which reads the files from `value` or `onValueChange`, or from the form when the field has a `name`. The value is an array of `File`, and the field is controlled with `value` and `onValueChange` or not controlled with `defaultValue`. The native input is the real control: it stays in the tab order, takes its name from the `label`, and the whole area triggers it, so a click anywhere in the area, or Enter and Space with the focus on it, opens the dialog of the system. The focus ring is drawn on the area when the input has the focus from the keyboard. Files can also be dropped on the area, and `data-dragging` is on the area while a file is over it. A field that is not `multiple` keeps one file, and choosing or dropping another replaces it. With `multiple`, new files are added to the list, and a file that is already there is skipped. The rules apply to the dialog and to the drop alike: `accept` takes the format of the native attribute (extensions, MIME types and wildcards such as `image/*`), `maxSize` is in bytes for each file and `maxFiles` limits the list. A file that breaks a rule is not added, and `onReject` receives the list of `{ file, reason }`, where the reason is `type`, `size` or `count`; a file is checked for its type first, then its size, then the count. A live region announces what was added, what was removed and what was refused, and why. The list has one item for each file, with its name, its size (B, kB, MB or GB, written as the language of the provider writes numbers) and a button named `Remove` plus the name of the file: when it is pressed, the focus goes to the next button or, if the list is empty, to the input. With a `name`, the native input carries the files of the value, also after one is removed or files are dropped, so a form sends exactly what the list shows, and `required` is satisfied only when there is a file. Resetting the form puts the default files back. The texts come in English and in pt-BR, chosen by the `locale` of the provider, and `labels` replaces any of them.'
+          'EXPERIMENTAL: it lives in `enchase/experimental/file-upload`, and its props, its CSS hooks and its `data-slot` names may change in a minor version. A field to choose files: a drop area over a native `<input type="file">`, and the list of the files that were chosen. It sends nothing over the network: the upload belongs to the app, which reads the files from `value` or `onValueChange`, or from the form when the field has a `name`. The value is an array of `File`, and the field is controlled with `value` and `onValueChange` or not controlled with `defaultValue`. The native input is the real control: it stays in the tab order, takes its name from the `label`, and the whole area triggers it, so a click anywhere in the area, or Enter and Space with the focus on it, opens the dialog of the system. The focus ring is drawn on the area when the input has the focus from the keyboard. Files can also be dropped on the area, and `data-dragging` is on the area while a file is over it. A field that is not `multiple` keeps one file, and choosing or dropping another replaces it. With `multiple`, new files are added to the list, and a file that is already there is skipped. The rules apply to the dialog and to the drop alike: `accept` takes the format of the native attribute (extensions, MIME types and wildcards such as `image/*`), `maxSize` is in bytes for each file and `maxFiles` limits the list. A file that breaks a rule is not added, and `onReject` receives the list of `{ file, reason }`, where the reason is `type`, `size` or `count`; a file is checked for its type first, then its size, then the count. A live region announces what was added, what was removed and what was refused, and why, and the same reasons are written under the area, in the error color, until the next choice or drop (also with `hideList`, and they are part of the description of the input). The list has one item for each file, with its name, its size (B, kB, MB or GB, written as the language of the provider writes numbers) and a button named `Remove` plus the name of the file: when it is pressed, the focus goes to the next button or, if the list is empty, to the input. The field sends nothing, so the app tells how each upload is going: `itemState` is called with each file of the value when the list renders and returns its `status`, `queued` (a text), `uploading` (a progress bar from 0 to 100, with no value while `progress` is missing), `done` (a check and a text) or `error` (the `message` in the error color, or a generic text, and a Try again button when the app gives `onRetry`); a file that gets nothing is drawn as before. The live region only announces a file that became done or that failed, once for each change, in one message when several change together, and never the queue nor the progress. Pressing Try again calls `onRetry` and puts the focus on the button that removes the same file, since the Try again button leaves when the app starts the upload again. When the app takes the file that has the focus out of the value, the focus goes to the input. To upload to a bucket, hold the queue in `value`: it is what is not finished, and a file leaves it when the app moves it elsewhere. Then `maxFiles` is the room that is left (for example the limit minus the files already uploaded) and the check for a file that is already in the list works because the field sees the queue, but it does not see a file that already left it; with `value={[]}` the field sees nothing, so each choice has the whole `maxFiles` for itself and the same file is accepted again. See the UploadingToABucket story. With a `name`, the native input carries the files of the value, also after one is removed or files are dropped, so a form sends exactly what the list shows, and `required` is satisfied only when there is a file. Resetting the form puts the default files back. The texts come in English and in pt-BR, chosen by the `locale` of the provider, and `labels` replaces any of them.'
       }
     }
   },
@@ -238,12 +272,24 @@ const meta = {
       table: { defaultValue: { summary: String(defaultFullWidth) } }
     },
     hideList: {
-      description: 'Hides the list of the files, for an app that draws its own from `value` or `onValueChange`. The value, the form, the rules and the announcements work as before. See the HiddenList story.',
+      description: 'Hides the list of the files, for an app that draws its own from `value` or `onValueChange`. The value, the form, the rules, the announcements and the refusals under the area work as before, and `itemState` is not called. See the HiddenList story.',
       control: 'boolean',
       table: { defaultValue: { summary: String(defaultHideList) } }
     },
+    itemState: {
+      description:
+        'Tells how the upload of each file is going, since the field sends nothing and the app does. It is called with each file of the value when the list renders, and the file is told apart by reference. It returns `{ status, progress?, message? }`, or nothing for a file that has no state, which is drawn as before. The `status` is `queued` (a text), `uploading` (a progress bar named after the file), `done` (a check and a text) or `error` (the `message` in the error color, or a generic text without it). The `progress` goes from 0 to 100, and the bar has no value while it is missing. The live region says when a file became done or failed, once for each change and in one message when several change together, and never the queue nor the progress. Not called with `hideList`. See the UploadingToABucket story.',
+      control: false,
+      table: { type: { summary: '(file: File) => FileUploadItemState | undefined' } }
+    },
+    onRetry: {
+      description:
+        'Called with the file when its Try again button is pressed. The button is drawn only in the item of a file whose state is `error`, and only when this is given, and it is disabled with the field. The focus goes at once to the button that removes the same file, since the Try again button leaves when the app starts the upload again. See the UploadingToABucket story.',
+      control: false,
+      table: { type: { summary: '(file: File) => void' } }
+    },
     labels: {
-      description: 'Texts of the field, to replace the ones of the language: `prompt` (the invitation in the area), `remove(name)` (the name of each remove button), `added(names)`, `removed(name)` (announcements), and `rejectedType(name)`, `rejectedSize(name, limit)` and `rejectedCount(name, limit)` (why a file was refused, with the limit already written for the size). English is built into the component, and another language comes from the `experimental.fileUpload` section of the `locale` of the provider (`ptBR` fills it, and a `locale` of your own can write it in part); without it, English applies unless you give them. See the CustomLabels story.',
+      description: 'Texts of the field, to replace the ones of the language: `prompt` (the invitation in the area), `remove(name)` (the name of each remove button), `added(names)`, `removed(name)` (announcements), and `rejectedType(name)`, `rejectedSize(name, limit)` and `rejectedCount(name, limit)` (why a file was refused, with the limit already written for the size, also written under the area), `queued`, `done` and `failedShort` (the texts of the state of an item), `uploading(name)` (the name of the progress bar), `uploaded(names)` and `failed(name, message)` (announcements) and `retry(name)` and `retryShort` (the name and the text of the Try again button). English is built into the component, and another language comes from the `experimental.fileUpload` section of the `locale` of the provider (`ptBR` fills it, and a `locale` of your own can write it in part); without it, English applies unless you give them. See the CustomLabels story.',
       control: false,
       table: { type: { summary: 'Partial<FileUploadLabels>' } }
     },
@@ -299,7 +345,7 @@ export const AcceptAndMaxSize: Story = {
     controls: { disable: true },
     docs: {
       description: {
-        story: 'Images and PDF files only, up to 2 MB each and at most 3 files. A file that breaks a rule is not added, the live region says why, and `onReject` receives it with the reason. Drop a text file, or an image larger than 2 MB, to see it. The rules apply to the dialog of the system and to the files that are dropped.'
+        story: 'Images and PDF files only, up to 2 MB each and at most 3 files. A file that breaks a rule is not added, the reason is written under the area and said by the live region, and `onReject` receives it with the reason. Drop a text file, or an image larger than 2 MB, to see it. The rules apply to the dialog of the system and to the files that are dropped.'
       }
     }
   },
@@ -320,6 +366,19 @@ export const HiddenList: Story = {
     docs: { description: { story: '`hideList` leaves the list out, for an app that draws its own from the value. Here the app keeps the files in its state and lists them with its own buttons.' } }
   },
   render: () => <HiddenListDemo />
+}
+
+export const UploadingToABucket: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'The app uploads one file at a time and tells the field how each one is going with `itemState`; the timers here only simulate it, and nothing is sent. The first file is uploading, the others wait in the queue, and one of them fails halfway: the queue stops there until Try again is pressed, and `onRetry` starts that upload again, this time to the end. `value` is the queue, what is not finished, and the files that are done stay in it only to show the check: the button moves them to the bucket, which takes them out of `value`. `maxFiles` is then the room that is left, the limit of 5 minus the files already in the bucket, so the field refuses what does not fit, and a file that is already in the queue is skipped because the field sees it. With `value={[]}` it would see neither. The refusals are written under the area.'
+      }
+    }
+  },
+  render: () => <UploadsDemo />
 }
 
 export const WithHelperText: Story = {
@@ -385,7 +444,7 @@ export const CustomHooks: Story = {
     controls: { disable: true },
     docs: {
       description: {
-        story: 'The area takes `--enchase-file-upload-dropzone-radius`, `-min-height`, `-padding-block`, `-padding-inline`, `-gap`, `-border-color`, `-background` and their `-hover`, `-dragging`, `-error` and `-disabled` variants; the prompt and the icon take `--enchase-file-upload-prompt-*` and `--enchase-file-upload-icon-*`; each item takes `--enchase-file-upload-item-*`, with `-name-*`, `-size-*` and `-remove-*` for its parts. Where a hook is not set, the field follows the hooks of the `Input` and the tokens of the theme, so it keeps the look of the other fields in every style.'
+        story: 'The area takes `--enchase-file-upload-dropzone-radius`, `-min-height`, `-padding-block`, `-padding-inline`, `-gap`, `-border-color`, `-background` and their `-hover`, `-dragging`, `-error` and `-disabled` variants; the prompt and the icon take `--enchase-file-upload-prompt-*` and `--enchase-file-upload-icon-*`; each item takes `--enchase-file-upload-item-*`, with `-name-*`, `-size-*`, `-remove-*`, `-state-*` and `-retry-*` for its parts; the refusals under the area read the `--enchase-file-upload-error-*` hooks and the `--enchase-input-error-*` ones. Where a hook is not set, the field follows the hooks of the `Input` and the tokens of the theme, so it keeps the look of the other fields in every style.'
       }
     }
   },
