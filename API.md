@@ -81,11 +81,11 @@ Also accepts the other HTML attributes of the root element.
 
 ### Button
 
-A button with seven variants and three sizes, and press feedback made with CSS only. It is a real `<button>` and accepts its attributes.
+A button with seven variants and three sizes, and press feedback made with CSS only. It is a real `<button>` and accepts its attributes. There is no `leftIcon` or `startIcon` prop: put the icon in as a child, before or after the text, and the button spaces it from the text by `--enchase-button-gap`, on the side that the direction of the text gives it. The icons of `enchase/icons` are hidden from assistive technology unless they have a `title`, so the text still names the button; for an icon alone, use `iconOnly` with an `aria-label`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `'primary' \| 'secondary' \| 'outline' \| 'ghost' \| 'danger' \| 'dashed' \| 'link'` | `'primary'` | Visual style of the button. `danger` is filled with the error color of the theme, for an action that deletes something or cannot be undone. `dashed` is the outline button with a dashed border, and `link` reads as a link, with no fill and no border. |
+| `variant` | `'primary' \| 'secondary' \| 'outline' \| 'ghost' \| 'danger' \| 'dashed' \| 'link'` | `'primary'` | Visual style of the button. `danger` is for an action that deletes something or cannot be undone: it is filled with the `error` color of the theme, `--enchase-color-error`, with the text in `--enchase-color-on-error`. No `--enchase-color-danger` exists; the `danger` in the hooks of the button, such as `--enchase-button-background-danger`, names this variant only. `dashed` is the outline button with a dashed border, and `link` reads as a link, with no fill and no border. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Size of the button. |
 | `fullWidth` | `boolean` | `false` | Takes up the full available width. |
 | `iconOnly` | `boolean` | `false` | Makes the button a square for a single icon: as wide as it is tall in every size, with the same padding on the four sides and the icon in the middle. There is no text to name it, so pass `aria-label`; without it a screen reader announces an empty button. |
@@ -98,7 +98,7 @@ Also accepts the other attributes of `<button>`, passed on to the element.
 
 ### ButtonLink
 
-A link that looks like a `Button`. It is a real `<a href>`, and goes through the `navigate` of the `UIProvider` for app routes, like the `Link`.
+A link that looks like a `Button`. It is a real `<a href>`, and goes through the `navigate` of the `UIProvider` for app routes, like the `Link`. As in the `Button`, there is no prop for an icon: it goes in as a child, before or after the text, with the same gap.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

@@ -87,7 +87,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: 'A link that looks like a `Button`. It is a real `<a href>`, and goes through the `navigate` of the `UIProvider` for app routes, like the `Link`.'
+        component: 'A link that looks like a `Button`. It is a real `<a href>`, and goes through the `navigate` of the `UIProvider` for app routes, like the `Link`. As in the `Button`, there is no prop for an icon: it goes in as a child, before or after the text, with the same gap.'
       }
     }
   },

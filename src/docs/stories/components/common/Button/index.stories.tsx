@@ -21,13 +21,13 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: 'A button with seven variants and three sizes, and press feedback made with CSS only. It is a real `<button>` and accepts its attributes.'
+        component: 'A button with seven variants and three sizes, and press feedback made with CSS only. It is a real `<button>` and accepts its attributes. There is no `leftIcon` or `startIcon` prop: put the icon in as a child, before or after the text, and the button spaces it from the text by `--enchase-button-gap`, on the side that the direction of the text gives it. The icons of `enchase/icons` are hidden from assistive technology unless they have a `title`, so the text still names the button; for an icon alone, use `iconOnly` with an `aria-label`.'
       }
     }
   },
   argTypes: {
     variant: {
-      description: 'Visual style of the button. `danger` is filled with the error color of the theme, for an action that deletes something or cannot be undone. `dashed` is the outline button with a dashed border, and `link` reads as a link, with no fill and no border.',
+      description: 'Visual style of the button. `danger` is for an action that deletes something or cannot be undone: it is filled with the `error` color of the theme, `--enchase-color-error`, with the text in `--enchase-color-on-error`. No `--enchase-color-danger` exists; the `danger` in the hooks of the button, such as `--enchase-button-background-danger`, names this variant only. `dashed` is the outline button with a dashed border, and `link` reads as a link, with no fill and no border.',
       control: 'select',
       options: ['primary', 'secondary', 'outline', 'ghost', 'danger', 'dashed', 'link'],
       table: { defaultValue: { summary: defaultVariant } }
@@ -159,6 +159,23 @@ export const Loading: Story = {
 
 export const LoadingWithText: Story = {
   args: { loading: true, loadingText: 'Saving', children: 'Save changes' }
+}
+
+export const WithIcon: Story = {
+  args: { children: 'Add item', variant: 'outline' },
+  render: ({ motionRecipe, motionDuration, motionScale, motionDistance, children, ...args }) => (
+    <Button {...args} animation={toAnimation({ motionRecipe, motionDuration, motionScale, motionDistance })}>
+      <PlusIcon size={18} />
+      {children}
+    </Button>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story: 'The icon is a child of the button, before the text here, and after it if you write it after. The button puts a gap of `--enchase-button-gap` between the two, in both directions of the text: in RTL the icon written first sits on the right. The icon is hidden from assistive technology, so the button is still named by its text.'
+      }
+    }
+  }
 }
 
 export const IconOnly: Story = {
