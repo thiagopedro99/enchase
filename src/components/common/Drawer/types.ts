@@ -40,7 +40,7 @@ export interface DrawerLayerProps {
   open: boolean
   state: PresenceState
   panelRef: RefObject<HTMLDivElement | null>
-  userRef?: Ref<HTMLDivElement> | undefined
+  userRef?: Ref<HTMLElement> | undefined
   label?: string | undefined
   labelledBy?: string | undefined
   onClose?: (() => void) | undefined

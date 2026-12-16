@@ -38,10 +38,11 @@ export interface SidebarProps {
   animation?: MotionOverride | undefined
   className?: string | undefined
   style?: CSSProperties | undefined
-  ref?: Ref<HTMLDivElement> | undefined
+  ref?: Ref<HTMLElement> | undefined
 }
 
 export interface SidebarContentProps {
+  variant: SidebarVariant
   sections: SidebarSection[]
   activeSectionId?: string | undefined
   currentHref?: string | undefined
@@ -51,7 +52,7 @@ export interface SidebarContentProps {
   compact?: boolean | undefined
   onToggleCollapsed?: (() => void) | undefined
   onSelect?: (() => void) | undefined
-  ariaLabel: string
+  ariaLabel?: string | undefined
 }
 
 export interface SidebarItemViewProps {

@@ -18,7 +18,7 @@ import type { SidebarProps } from './types.ts'
 const PermanentSidebar = ({ sections, activeSectionId, currentHref, header, footer, collapsed = false, onToggleCollapsed, ariaLabel, id, className, style, animation, ref: userRef }: SidebarProps) => {
   const { labels } = useUIConfig()
   const motionStyle = useMotionStyle('resize', 'sidebar', animation)
-  const { phase, ref, compact } = useCollapsePhase<HTMLDivElement>(collapsed)
+  const { phase, ref, compact } = useCollapsePhase<HTMLElement>(collapsed)
   const mergedRef = useMemo(() => mergeRefs(ref, userRef), [ref, userRef])
   const rootProps = mergeProps(
     {
@@ -32,8 +32,9 @@ const PermanentSidebar = ({ sections, activeSectionId, currentHref, header, foot
   )
 
   return (
-    <div ref={mergedRef} id={id} {...rootProps}>
+    <nav ref={mergedRef} id={id} aria-label={ariaLabel ?? labels.mainNavigation} {...rootProps}>
       <SidebarContent
+        variant="permanent"
         sections={sections}
         activeSectionId={activeSectionId}
         currentHref={currentHref}
@@ -42,9 +43,8 @@ const PermanentSidebar = ({ sections, activeSectionId, currentHref, header, foot
         collapsed={collapsed}
         compact={compact}
         onToggleCollapsed={onToggleCollapsed}
-        ariaLabel={ariaLabel ?? labels.mainNavigation}
       />
-    </div>
+    </nav>
   )
 }
 
@@ -77,7 +77,7 @@ const ModalSidebarPanel = ({ sections, activeSectionId, currentHref, header, foo
       overlay={{ ...slot('sidebar', 'overlay'), className: styles.overlay, style: motionStyle }}
       panel={panelProps}
     >
-      <SidebarContent sections={sections} activeSectionId={activeSectionId} currentHref={currentHref} header={header} footer={footer} collapsed={false} onSelect={onClose} ariaLabel={name} />
+      <SidebarContent variant="modal" sections={sections} activeSectionId={activeSectionId} currentHref={currentHref} header={header} footer={footer} collapsed={false} onSelect={onClose} ariaLabel={name} />
     </DrawerLayer>
   )
 }

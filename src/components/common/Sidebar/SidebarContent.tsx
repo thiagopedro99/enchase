@@ -66,11 +66,12 @@ const SidebarItemView = ({ item, current, collapsed, index, onSelect }: SidebarI
   )
 }
 
-export const SidebarContent = ({ sections, activeSectionId, currentHref, header, footer, collapsed, compact = collapsed, onToggleCollapsed, onSelect, ariaLabel }: SidebarContentProps) => {
+export const SidebarContent = ({ variant, sections, activeSectionId, currentHref, header, footer, collapsed, compact = collapsed, onToggleCollapsed, onSelect, ariaLabel }: SidebarContentProps) => {
   const { labels } = useUIConfig()
   const contextHref = useCurrentHref()
   const location = currentHref ?? contextHref
-  const navRef = useRef<HTMLElement>(null)
+  const navRef = useRef<HTMLDivElement>(null)
+  const Navigation = variant === 'modal' ? 'nav' : 'div'
   const order = new Map(sections.flatMap((section) => section.items).map((item, position) => [item.id, position]))
   const activeKey = sections.flatMap((section) => section.items).find((item) => currentOf(item, activeSectionId, location))?.id
   const indicator = useActiveIndicator(navRef, activeKey, compact, sections)
@@ -86,7 +87,7 @@ export const SidebarContent = ({ sections, activeSectionId, currentHref, header,
         </div>
       )}
 
-      <nav ref={navRef} {...slot('sidebar', 'nav')} className={styles.nav} aria-label={ariaLabel} data-indicator={indicator.visible ? '' : undefined}>
+      <Navigation ref={navRef} {...slot('sidebar', 'nav')} className={styles.nav} aria-label={ariaLabel} data-indicator={indicator.visible ? '' : undefined}>
         <span
           {...slot('sidebar', 'indicator')}
           className={styles.indicator}
@@ -110,7 +111,7 @@ export const SidebarContent = ({ sections, activeSectionId, currentHref, header,
             </ul>
           </div>
         ))}
-      </nav>
+      </Navigation>
 
       {(footerContent || onToggleCollapsed) && (
         <div {...slot('sidebar', 'footer')} className={styles.footerSlot} data-collapsed={compact ? '' : undefined}>
