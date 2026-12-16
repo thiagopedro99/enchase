@@ -30,20 +30,24 @@ export const FileUpload = ({
   id,
   fullWidth = defaultFullWidth,
   hideList = defaultHideList,
+  itemState,
+  onRetry,
   labels: labelOverrides,
   wrapperClassName,
   wrapperStyle,
   ref
 }: FileUploadProps) => {
   const generatedId = useId()
-  const upload = useFileUpload({ value, defaultValue: initialValue, onValueChange, accept, multiple, maxSize, maxFiles, onReject, disabled, form, labels: labelOverrides })
+  const upload = useFileUpload({ value, defaultValue: initialValue, onValueChange, accept, multiple, maxSize, maxFiles, onReject, disabled, form, hideList, itemState, labels: labelOverrides })
   const inputId = id ?? generatedId
   const promptId = `${inputId}-prompt`
   const errorId = `${inputId}-error`
   const helperId = `${inputId}-helper`
+  const rejectionsId = `${inputId}-rejections`
   const hasLabel = !!label
   const hasError = !!error
-  const describedBy = error ? errorId : helperText ? helperId : undefined
+  const hasRejections = upload.refusals.length > 0
+  const describedBy = [error ? errorId : helperText ? helperId : undefined, hasRejections ? rejectionsId : undefined].filter(Boolean).join(' ') || undefined
   const inputRef = useMemo(() => mergeRefs(upload.inputRef, ref), [upload.inputRef, ref])
 
   const wrapper = mergeProps(
@@ -95,7 +99,19 @@ export const FileUpload = ({
         </span>
       </div>
 
-      {!hideList && upload.files.length > 0 && <FileUploadList files={upload.files} labels={upload.labels} locale={upload.locale} disabled={disabled} onRemove={upload.remove} />}
+      {hasRejections && (
+        <ul id={rejectionsId} className={styles.rejections} role="list" {...slot('file-upload', 'rejections')}>
+          {upload.refusals.map((refusal, index) => (
+            <li key={index} className={styles.rejection}>
+              {refusal}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {!hideList && upload.files.length > 0 && (
+        <FileUploadList files={upload.files} states={upload.states} labels={upload.labels} locale={upload.locale} disabled={disabled} onRemove={upload.remove} onRetry={onRetry} onFocusLost={upload.markFocusLost} />
+      )}
 
       <VisuallyHidden role="status" aria-live="polite" aria-atomic="true">
         {upload.announcement}

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 
 import { sameFile, sameFiles, screenFiles } from './rules.ts'
 import { useControllableState } from '@hooks/useControllableState.ts'
@@ -7,7 +7,7 @@ import { useUIConfig } from '@hooks/useUIConfig.ts'
 import { formatSize } from './formatSize.ts'
 
 import type { ChangeEvent, DragEvent } from 'react'
-import type { FileUploadRejection } from './types.ts'
+import type { FileUploadItemState, FileUploadItemStatus, FileUploadRejection } from './types.ts'
 import type { FileUploadLabels } from './locales.ts'
 
 export type FileUploadOptions = {
@@ -21,6 +21,8 @@ export type FileUploadOptions = {
   onReject: ((rejections: FileUploadRejection[]) => void) | undefined
   disabled: boolean | undefined
   form: string | undefined
+  hideList: boolean
+  itemState: ((file: File) => FileUploadItemState | undefined) | undefined
   labels: Partial<FileUploadLabels> | undefined
 }
 
@@ -28,11 +30,14 @@ type FocusPlan = { expected: File[]; index: number }
 
 const carriesFiles = (event: DragEvent) => Array.from(event.dataTransfer?.types ?? []).includes('Files')
 
-export const useFileUpload = ({ value, defaultValue, onValueChange, accept, multiple, maxSize, maxFiles, onReject, disabled, form, labels: labelOverrides }: FileUploadOptions) => {
+const renewed = (current: string, text: string) => (text !== '' && text === current ? `${text}\u00a0` : text)
+
+export const useFileUpload = ({ value, defaultValue, onValueChange, accept, multiple, maxSize, maxFiles, onReject, disabled, form, hideList, itemState, labels: labelOverrides }: FileUploadOptions) => {
   const { locale, experimental } = useUIConfig()
   const labels = fileUploadLabelsFor(experimental?.fileUpload, labelOverrides)
   const [files, setFiles] = useControllableState<File[]>(value, defaultValue, onValueChange)
   const [announcement, setAnnouncement] = useState('')
+  const [refusals, setRefusals] = useState<string[]>([])
   const [hovering, setHovering] = useState(false)
   const [, refresh] = useReducer((count: number) => count + 1, 0)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -40,6 +45,10 @@ export const useFileUpload = ({ value, defaultValue, onValueChange, accept, mult
   const depth = useRef(0)
   const focusPlan = useRef<FocusPlan | null>(null)
   const restoreRef = useRef<() => void>(() => undefined)
+  const statuses = useRef(new WeakMap<File, FileUploadItemStatus>())
+  const fresh = useRef(false)
+  const focusLost = useRef(false)
+  const states = files.map((file) => (hideList ? undefined : itemState?.(file)))
 
   const syncInput = (list: File[]) => {
     const input = inputRef.current
@@ -63,16 +72,18 @@ export const useFileUpload = ({ value, defaultValue, onValueChange, accept, mult
     input.files = transfer.files
   }
 
-  const describe = (added: File[], rejections: FileUploadRejection[]) => {
-    const refused = rejections.map(({ file, reason }) => {
+  const say = (text: string) => {
+    fresh.current = true
+    setAnnouncement((current) => renewed(current, text))
+  }
+
+  const refuse = (rejections: FileUploadRejection[]) =>
+    rejections.map(({ file, reason }) => {
       if (reason === 'type') return labels.rejectedType(file.name)
       if (reason === 'size') return labels.rejectedSize(file.name, formatSize(maxSize ?? 0, locale))
 
       return labels.rejectedCount(file.name, multiple ? (maxFiles ?? 0) : 1)
     })
-
-    return [added.length > 0 ? labels.added(added.map((file) => file.name)) : '', ...refused].filter(Boolean).join(' ')
-  }
 
   const receive = (incoming: File[]) => {
     refresh()
@@ -80,10 +91,12 @@ export const useFileUpload = ({ value, defaultValue, onValueChange, accept, mult
     if (disabled || incoming.length === 0) return
 
     const { next, added, rejections } = screenFiles(incoming, files, { accept, multiple, maxSize, maxFiles })
+    const refused = refuse(rejections)
 
     if (added.length > 0) setFiles(next)
 
-    setAnnouncement(describe(added, rejections))
+    setRefusals(refused)
+    say([added.length > 0 ? labels.added(added.map((file) => file.name)) : '', ...refused].filter(Boolean).join(' '))
 
     if (rejections.length > 0) onReject?.(rejections)
   }
@@ -97,15 +110,20 @@ export const useFileUpload = ({ value, defaultValue, onValueChange, accept, mult
 
     focusPlan.current = { expected: next, index }
     setFiles(next)
-    setAnnouncement(labels.removed(file.name))
+    say(labels.removed(file.name))
     refresh()
   }
 
   restoreRef.current = () => {
     setFiles(defaultValue)
-    setAnnouncement('')
+    setRefusals([])
+    say('')
     refresh()
   }
+
+  const markFocusLost = useCallback(() => {
+    focusLost.current = true
+  }, [])
 
   useEffect(() => {
     const owner = form ? document.getElementById(form) : rootRef.current?.closest('form')
@@ -140,6 +158,39 @@ export const useFileUpload = ({ value, defaultValue, onValueChange, accept, mult
     target?.focus()
   }, [files])
 
+  useLayoutEffect(() => {
+    if (!focusLost.current) return
+
+    focusLost.current = false
+
+    if (!rootRef.current?.contains(document.activeElement)) inputRef.current?.focus()
+  })
+
+  useEffect(() => {
+    const finished: File[] = []
+    const failed: { file: File; message: string | undefined }[] = []
+
+    files.forEach((file, index) => {
+      const state = states[index]
+
+      if (statuses.current.get(file) === state?.status) return
+
+      if (state) statuses.current.set(file, state.status)
+      else statuses.current.delete(file)
+
+      if (state?.status === 'done') finished.push(file)
+      if (state?.status === 'error') failed.push({ file, message: state.message })
+    })
+
+    const joined = fresh.current
+
+    fresh.current = false
+
+    const spoken = [finished.length > 0 ? labels.uploaded(finished.map((file) => file.name)) : '', ...failed.map(({ file, message }) => labels.failed(file.name, message))].filter(Boolean).join(' ')
+
+    if (spoken) setAnnouncement((current) => renewed(current, joined && current ? `${current} ${spoken}` : spoken))
+  }, [files, labels, states])
+
   const dropProps = {
     onDragEnter: (event: DragEvent) => {
       if (disabled || !carriesFiles(event)) return
@@ -169,6 +220,8 @@ export const useFileUpload = ({ value, defaultValue, onValueChange, accept, mult
 
   return {
     files,
+    states,
+    refusals,
     labels,
     locale,
     announcement,
@@ -177,6 +230,7 @@ export const useFileUpload = ({ value, defaultValue, onValueChange, accept, mult
     rootRef,
     dropProps,
     remove,
+    markFocusLost,
     choose: (event: ChangeEvent<HTMLInputElement>) => receive(Array.from(event.target.files ?? []))
   }
 }

@@ -81,7 +81,15 @@ export const ptBR: Locale = {
       removed: (name) => `${name} removido.`,
       rejectedType: (name) => `${name} não foi adicionado: este tipo de arquivo não é aceito.`,
       rejectedSize: (name, limit) => `${name} não foi adicionado: é maior que ${limit}.`,
-      rejectedCount: (name, limit) => `${name} não foi adicionado: ${limit === 1 ? 'só é permitido um arquivo' : `são permitidos no máximo ${limit} arquivos`}.`
+      rejectedCount: (name, limit) => `${name} não foi adicionado: ${limit === 1 ? 'só é permitido um arquivo' : `são permitidos no máximo ${limit} arquivos`}.`,
+      queued: 'Na fila',
+      uploading: (name) => `Enviando ${name}`,
+      done: 'Enviado',
+      uploaded: (names) => (names.length === 1 ? `${names[0]} enviado.` : `${names.length} arquivos enviados.`),
+      failed: (name, message) => `Não foi possível enviar ${name}.${message ? ` ${message}` : ''}`,
+      failedShort: 'Falha no envio',
+      retry: (name) => `Tentar de novo: ${name}`,
+      retryShort: 'Tentar de novo'
     },
     stepper: {
       steps: 'Etapas',

@@ -25,7 +25,7 @@ const buttons = [
   'common/Combobox/subcomponentes/ComboboxToggle/styles.module.css',
   'common/DatePicker/subcomponentes/DatePickerToggle/styles.module.css',
   'common/DateRangePicker/subcomponentes/DateRangePickerToggle/styles.module.css',
-  'common/FileUpload/subcomponentes/FileUploadList/styles.module.css',
+  'common/FileUpload/subcomponentes/FileUploadItem/styles.module.css',
   'common/Stepper/subcomponentes/StepperItem/styles.module.css',
   'common/CodeBlock/subcomponentes/CopyButton/styles.module.css',
   'common/Tree/subcomponentes/TreeNode/styles.module.css',

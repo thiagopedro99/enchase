@@ -173,6 +173,27 @@
   color: var(--enchase-input-error-color, var(--enchase-color-error));
 }
 
+.rejections {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where(.rejections) {
+  gap: var(--enchase-input-gap, var(--enchase-space-xs));
+}
+
+.rejection {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--enchase-file-upload-error-font-size, var(--enchase-input-error-font-size, var(--enchase-font-size-xs)));
+  font-weight: var(--enchase-file-upload-error-font-weight, var(--enchase-input-error-font-weight, var(--enchase-font-weight-medium)));
+  color: var(--enchase-input-error-color, var(--enchase-color-error));
+}
+
 .helper {
   font-size: var(--enchase-file-upload-helper-font-size, var(--enchase-input-helper-font-size, var(--enchase-font-size-xs)));
   color: var(--enchase-input-helper-color, var(--enchase-color-text-secondary));
