@@ -6,6 +6,7 @@ import { axe } from '@tests/axe.ts'
 import { createRef } from 'react'
 
 import { Button } from '@components/common/Button/index.tsx'
+import { PlusIcon } from '@components/common/Icon/icons/PlusIcon.tsx'
 
 describe('Button', () => {
   it('is focusable and activates with keyboard', async () => {
@@ -400,6 +401,33 @@ describe('Button loading', () => {
           <svg aria-hidden="true" width="16" height="16" />
         </Button>
       </>
+    )
+
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})
+
+describe('Button with an icon child', () => {
+  it.each(['before', 'after'] as const)('is named by the text alone when the icon is %s it', (place) => {
+    renderWithProviders(
+      <Button>
+        {place === 'before' && <PlusIcon />}
+        Add item
+        {place === 'after' && <PlusIcon />}
+      </Button>
+    )
+    const button = screen.getByRole('button', { name: 'Add item' })
+
+    expect(button.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    expect(button.firstChild === button.querySelector('svg')).toBe(place === 'before')
+  })
+
+  it('has no axe violations with an icon and a text', async () => {
+    const { container } = renderWithProviders(
+      <Button>
+        <PlusIcon />
+        Add item
+      </Button>
     )
 
     expect(await axe(container)).toHaveNoViolations()
