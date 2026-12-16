@@ -1,5 +1,15 @@
 {
   "since": "0.37.0",
-  "breaks": [],
-  "behavior": []
+  "breaks": [
+    {
+      "key": "changed enchase SidebarProps.ref",
+      "note": "the ref of the Sidebar is now a Ref<HTMLElement>: the root of the permanent variant is a <nav>, no longer a <div>, and the ref of the modal variant still lands on the panel, which is a <div>. A ref typed for a div still compiles, both an object such as useRef<HTMLDivElement>(null) and a callback that takes an HTMLDivElement, and in the permanent variant it now receives the <nav>. Only code that takes the type from SidebarProps['ref'] and hands that ref to a <div> has to change"
+    }
+  ],
+  "behavior": [
+    {
+      "key": "sidebar-permanent-landmark",
+      "note": "the root of the permanent Sidebar is now the <nav> with the accessible name, so the header, the footer and the collapse button are inside the navigation landmark, which is what the region rule of axe-core asks of a whole page. [data-slot=\"sidebar-nav\"] is a <div> without aria-label inside it in that variant, and it keeps its class, its data-indicator and everything that it drew. A test that finds the landmark with getByRole('navigation', { name }) still finds exactly one element, but it is now the root, so within(navigation) also reaches the header and the footer. CSS written against the tag, such as nav[data-slot=\"sidebar-nav\"], no longer matches in the permanent variant; the data-slot and the classes are the same. The modal variant did not change: the dialog panel holds a <nav aria-label> with that data-slot"
+    }
+  ]
 }

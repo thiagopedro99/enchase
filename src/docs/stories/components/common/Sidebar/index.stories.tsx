@@ -35,7 +35,7 @@ const meta = {
     layout: 'fullscreen',
     docs: {
       description: {
-        component: 'A side menu. `permanent` stays on the page and collapses to a bar of icons; `modal` becomes a drawer with trapped focus. Each item is a route, an anchor or an action.'
+        component: 'A side menu. `permanent` stays on the page and collapses to a bar of icons; `modal` becomes a drawer with trapped focus. Each item is a route, an anchor or an action. The permanent sidebar is itself the `navigation` landmark, so its `header` and `footer` are inside it; the drawer is a dialog with a `navigation` landmark inside.'
       }
     }
   },
@@ -85,7 +85,7 @@ const meta = {
       control: false
     },
     ariaLabel: {
-      description: 'Accessible name of the navigation. The default comes from the UIProvider: labels.mainNavigation in permanent and labels.mobileNavigation in modal.',
+      description: 'Accessible name of the navigation landmark: the root in permanent; in modal, the dialog and the navigation inside it. The default comes from the UIProvider: labels.mainNavigation in permanent and labels.mobileNavigation in modal.',
       control: 'text'
     },
     id: {
@@ -103,7 +103,7 @@ const meta = {
     },
     style: { description: 'Style of the root in permanent or of the panel in modal.', control: false },
     ref: {
-      description: 'Ref of the element that receives `className` and `style`: the root `<div>` of the permanent sidebar or, with `variant="modal"`, the panel of the dialog (`data-slot="sidebar-panel"`), which is `null` while the sidebar is closed.',
+      description: 'Ref of the element that receives `className` and `style`: the root `<nav>` of the permanent sidebar or, with `variant="modal"`, the panel of the dialog (`data-slot="sidebar-panel"`), which is `null` while the sidebar is closed.',
       control: false
     }
   }

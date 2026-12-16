@@ -749,7 +749,7 @@ Also accepts the other attributes of `<select>`, passed on to the element. Forwa
 
 ### Sidebar
 
-A side menu. `permanent` stays on the page and collapses to a bar of icons; `modal` becomes a drawer with trapped focus. Each item is a route, an anchor or an action.
+A side menu. `permanent` stays on the page and collapses to a bar of icons; `modal` becomes a drawer with trapped focus. Each item is a route, an anchor or an action. The permanent sidebar is itself the `navigation` landmark, so its `header` and `footer` are inside it; the drawer is a dialog with a `navigation` landmark inside.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -763,12 +763,12 @@ A side menu. `permanent` stays on the page and collapses to a bar of icons; `mod
 | `onToggleCollapsed` | `() => void` | — | Shows the collapse button in the footer and is called when the button is clicked. Without this prop the button does not appear; you keep the state of collapsed. |
 | `open` | `boolean` | — | Only in modal: opens the drawer. When closed, nothing is rendered. |
 | `onClose` | `() => void` | — | Only in modal: called when the backdrop is clicked, Esc is pressed or an item is chosen. |
-| `ariaLabel` | `string` | — | Accessible name of the navigation. The default comes from the UIProvider: labels.mainNavigation in permanent and labels.mobileNavigation in modal. |
+| `ariaLabel` | `string` | — | Accessible name of the navigation landmark: the root in permanent; in modal, the dialog and the navigation inside it. The default comes from the UIProvider: labels.mainNavigation in permanent and labels.mobileNavigation in modal. |
 | `id` | `string` | — | id of the root in permanent or of the panel in modal, useful for the aria-controls of the button that opens the menu. |
 | `animation` | `false \| { recipe, from, tuning }` | — | false turns off the motion. In permanent it adjusts the collapse ({ tuning: { duration } }); in modal, the slide of the drawer ({ tuning: { distance, duration } }). |
 | `className` | `string` | — | Class of the root (data-slot="sidebar"); in the drawer, of the panel (data-slot="sidebar-panel"). You can also style it by data-slot, data-state and data-variant. |
 | `style` | `CSSProperties` | — | Style of the root in permanent or of the panel in modal. |
-| `ref` | `Ref<HTMLDivElement>` | — | Ref of the element that receives `className` and `style`: the root `<div>` of the permanent sidebar or, with `variant="modal"`, the panel of the dialog (`data-slot="sidebar-panel"`), which is `null` while the sidebar is closed. |
+| `ref` | `Ref<HTMLElement>` | — | Ref of the element that receives `className` and `style`: the root `<nav>` of the permanent sidebar or, with `variant="modal"`, the panel of the dialog (`data-slot="sidebar-panel"`), which is `null` while the sidebar is closed. |
 
 ### Skeleton
 
