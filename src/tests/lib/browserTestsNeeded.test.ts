@@ -88,6 +88,20 @@ describe('the browser tests workflow', () => {
     expect(browser).toContain("if: needs.changes.outputs.run == 'true'")
   })
 
+  it('splits firefox and webkit in shards that cover the whole suite, and runs chromium whole', () => {
+    const browser = job(browserTests, 'browser')
+    const shards = /^ {8}shard: \[([\d, ]+)\]$/m.exec(browser)?.[1]?.split(', ').map(Number) ?? []
+    const totals = [...browser.matchAll(/\{0\}\/(\d+)/g)].map((match) => Number(match[1]))
+
+    expect(browser).toMatch(/^ {8}browser: \[firefox, webkit\]$/m)
+    expect(browser).toMatch(/^ {8}include:\n {10}- browser: chromium\n {4}steps:/m)
+    expect(browser).toContain("run: node scripts/runBrowserTests.mjs ${{ matrix.browser }} ${{ matrix.shard && format('--shard={0}/")
+    expect(totals).toHaveLength(2)
+    expect(new Set(totals).size).toBe(1)
+    expect(shards.length).toBeGreaterThan(1)
+    expect(shards).toEqual(Array.from({ length: totals[0] ?? 0 }, (_, index) => index + 1))
+  })
+
   it('gets from the release workflow the permission that its first job asks for', () => {
     const browsers = job(workflow('release.yml'), 'browsers')
 

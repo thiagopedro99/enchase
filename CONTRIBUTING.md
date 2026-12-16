@@ -35,6 +35,8 @@ npm run check:api         # compares this build with the last version on npm: wh
 
 A change to focus, `inert`, layout or animation also has to be checked in a browser: jsdom does not simulate those. Use `npm run test:browser:repeat [N]` to find flaky tests.
 
+In CI, `browser-tests.yml` runs Chromium in one job, with its test files in parallel. Firefox and WebKit run one file at a time (`--no-file-parallelism`, set by `scripts/runBrowserTests.mjs`), because in parallel they did not fit in the memory of the runner, and one file at a time the suite takes about three times as long. So each of the two is split in five shards, one job each: the workflow passes `--shard=1/5` to `--shard=5/5`, and the script hands it to Vitest. Vitest splits the files by the hash of their path, not by how long they take, so the shards are uneven, and the count was chosen for the heaviest one. To change it, change the list of `shard` and the two totals in the workflow together: `src/tests/lib/browserTestsNeeded.test.ts` fails when they disagree, since a shard left out is a part of the suite that does not run.
+
 ## Conventions
 
 - **No comments in the code**: no `//`, no `/* */`, no `{/* */}`, no file header.
