@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
+import { useState } from 'react'
 
 import { FileUpload } from '@components/common/FileUpload/index.tsx'
 import { Input } from '@components/common/Input/index.tsx'
@@ -9,10 +10,11 @@ import { contrastRatio } from '@styles/theme/contrast.ts'
 import { unlessWebkit } from '../../../support/browserSkips.ts'
 import { accessibilityViolations } from '../../../support/axe.ts'
 import { renderInBrowser } from '../../../support/harness.tsx'
-import { at, becomes, hooked, part } from '../../../support/hookProbes.ts'
+import { at, becomes, hooked, onRoot, part } from '../../../support/hookProbes.ts'
 import { setForcedColors } from '../../../support/media.ts'
 import { waitForSettled } from '../../../support/settle.ts'
 
+import type { FileUploadItemState } from '@components/common/FileUpload/types.ts'
 import type { ReactElement } from 'react'
 
 const hello = () => new File(['hello'], 'hello.txt', { type: 'text/plain' })
@@ -85,6 +87,26 @@ const sizeOf = (token: string) => {
 const paint = () => {
   document.body.style.backgroundColor = 'var(--enchase-color-background)'
   document.body.style.color = 'var(--enchase-color-text-primary)'
+}
+
+const allStates = (file: File): FileUploadItemState | undefined =>
+  ({ 'hello.txt': { status: 'queued' }, 'photo.png': { status: 'uploading', progress: 40 }, 'report.pdf': { status: 'done' }, 'notes.md': { status: 'error', message: 'A conexão caiu no meio do envio' } } as const)[file.name as 'hello.txt']
+
+const notes = () => new File(['notes'], 'notes.md', { type: 'text/markdown' })
+
+const retry = (name: string) => document.querySelector<HTMLButtonElement>(`[data-slot="file-upload-item-retry"][aria-label="Tentar de novo: ${name}"]`) as HTMLButtonElement
+
+const Leaving = ({ files }: { files: File[] }) => {
+  const [list, setList] = useState(files)
+
+  return (
+    <>
+      <FileUpload label="Anexos" multiple value={list} onValueChange={setList} onRetry={() => undefined} itemState={() => ({ status: 'error' })} />
+      <button id="leave" type="button" onClick={() => setList(list.slice(1))}>
+        Tirar o primeiro
+      </button>
+    </>
+  )
 }
 
 const stage = (ui: ReactElement, width = 360) => <div style={{ display: 'grid', gap: 24, padding: 24, inlineSize: width }}>{ui}</div>
@@ -487,6 +509,160 @@ describe('the focus of the FileUpload in a real browser', () => {
   })
 })
 
+describe('the focus of the state of the FileUpload in a real browser', () => {
+  it('puts the focus on the remove button of the same item when the retry is pressed, and the button is gone when the app starts again', async () => {
+    const Holder = () => {
+      const [again, setAgain] = useState(false)
+
+      return <FileUpload label="Anexos" multiple defaultValue={[hello(), photo()]} onRetry={() => setAgain(true)} itemState={(file) => (file.name === 'hello.txt' && !again ? { status: 'error' } : { status: 'uploading' })} />
+    }
+
+    renderInBrowser(stage(<Holder />))
+    await userEvent.click(retry('hello.txt'))
+
+    await expect.poll(() => document.activeElement).toBe(remove('hello.txt'))
+    expect(document.querySelector('[data-slot="file-upload-item-retry"]')).toBeNull()
+  })
+
+  it('puts the focus on the input when the app takes out the item that had it, and leaves it alone when it was elsewhere', async () => {
+    renderInBrowser(stage(<Leaving files={[hello(), photo()]} />))
+    remove('hello.txt').focus()
+
+    expect(document.activeElement).toBe(remove('hello.txt'))
+
+    document.getElementById('leave')?.click()
+
+    await expect.poll(() => names()).toEqual(['photo.png'])
+    expect(document.activeElement).toBe(input())
+
+    remove('photo.png').focus()
+    document.getElementById('leave')?.click()
+
+    await expect.poll(() => names()).toEqual([])
+    expect(document.activeElement).toBe(input())
+  })
+
+  it('does not move the focus when the item that leaves was not the one that had it', async () => {
+    renderInBrowser(stage(<Leaving files={[hello(), photo()]} />))
+    remove('photo.png').focus()
+    document.getElementById('leave')?.click()
+
+    await expect.poll(() => names()).toEqual(['photo.png'])
+    expect(document.activeElement).toBe(remove('photo.png'))
+  })
+
+  it('does not move the focus when it was on the page', async () => {
+    renderInBrowser(stage(<Leaving files={[hello(), photo()]} />))
+
+    const trigger = document.getElementById('leave') as HTMLElement
+
+    trigger.focus()
+    trigger.click()
+
+    await expect.poll(() => names()).toEqual(['photo.png'])
+    expect(document.activeElement).toBe(trigger)
+  })
+})
+
+describe('the look of the state of the FileUpload in a real browser', () => {
+  const withStates = (width = 360) =>
+    stage(<FileUpload label="Anexos" multiple defaultValue={[hello(), photo(), report(), notes()]} onRetry={() => undefined} itemState={allStates} />, width)
+
+  it('draws a progress bar that is visible and as full as the progress says, below the name of the file', async () => {
+    renderInBrowser(withStates())
+    await waitForSettled(() => document.body)
+
+    const item = document.querySelectorAll('[data-slot="file-upload-item"]')[1] as HTMLElement
+    const track = item.querySelector('[data-slot="progress-track"]') as HTMLElement
+    const indicator = item.querySelector('[data-slot="progress-indicator"]') as HTMLElement
+
+    expect(rect(track).height).toBeGreaterThan(0)
+    expect(rect(track).width).toBeGreaterThan(100)
+    expect(rect(indicator).width).toBeGreaterThan(0)
+    expect(Math.abs(rect(indicator).width / rect(track).width - 0.4)).toBeLessThan(0.02)
+    expect(getComputedStyle(indicator).backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
+    expect(rect(track).top).toBeGreaterThanOrEqual(rect(item.querySelector('[data-slot="file-upload-item-name"]')).bottom - 0.5)
+    expect(rect(track).right).toBeLessThanOrEqual(rect(item).right)
+  })
+
+  it('writes the message of an error in the error color, with the retry button after it', async () => {
+    renderInBrowser(withStates())
+    await waitForSettled(() => document.body)
+
+    expect(getComputedStyle(part('file-upload-item-message')).color).toBe(colorOf('--enchase-color-error'))
+    expect(rect(part('file-upload-item-message')).right).toBeLessThanOrEqual(rect(retry('notes.md')).left + 0.5)
+    expect(rect(retry('notes.md')).width).toBeGreaterThanOrEqual(24)
+    expect(rect(retry('notes.md')).height).toBeGreaterThanOrEqual(24)
+    expect(getComputedStyle(retry('notes.md')).cursor).toBe('pointer')
+  })
+
+  it('draws the done state in the success color and the queued one in the secondary color', async () => {
+    renderInBrowser(withStates())
+    await waitForSettled(() => document.body)
+
+    const states = [...document.querySelectorAll('[data-slot="file-upload-item-state"]')]
+
+    expect(getComputedStyle(states[0] as Element).color).toBe(colorOf('--enchase-color-text-secondary'))
+    expect(getComputedStyle(states[2] as Element).color).toBe(colorOf('--enchase-color-success'))
+  })
+
+  it('dims the retry button and shows the not-allowed cursor when the field is disabled', async () => {
+    renderInBrowser(stage(<FileUpload label="Fechado" disabled defaultValue={[notes()]} onRetry={() => undefined} itemState={allStates} />))
+    await waitForSettled(() => document.body)
+
+    expect(retry('notes.md')).toBeDisabled()
+    expect(getComputedStyle(retry('notes.md')).cursor).toBe('not-allowed')
+    expect(getComputedStyle(retry('notes.md')).color).toBe(colorOf('--enchase-color-text-disabled'))
+  })
+
+  it('draws the refusals below the area in the error color, as long as they last', async () => {
+    renderInBrowser(stage(<FileUpload label="Anexos" multiple accept="image/*" helperText="Imagens" />))
+    await userEvent.upload(input(), [hello(), report()])
+
+    await expect.poll(() => part('file-upload-rejections')).toBeTruthy()
+
+    const lines = [...part('file-upload-rejections').querySelectorAll('li')]
+
+    expect(lines).toHaveLength(2)
+    expect(rect(part('file-upload-rejections')).top).toBeGreaterThanOrEqual(rect(zone()).bottom)
+    expect(rect(part('file-upload-rejections')).bottom).toBeLessThanOrEqual(rect(part('file-upload-helper')).top + 0.5)
+    expect(getComputedStyle(lines[0] as Element).color).toBe(colorOf('--enchase-color-error'))
+    expect(getComputedStyle(part('file-upload-rejections')).listStyleType).toBe('none')
+  })
+
+  it('reads the hooks of the state, of the retry button and of the refusals', () => {
+    hooked(
+      [
+        ['--enchase-file-upload-item-state-font-size', '1.125rem', at('file-upload-item-state', 1), 'font-size', '18px'],
+        ['--enchase-file-upload-item-state-color', 'rgb(1, 2, 3)', at('file-upload-item-state', 0), 'color'],
+        ['--enchase-file-upload-item-state-color-done', 'rgb(4, 5, 6)', at('file-upload-item-state', 2), 'color'],
+        ['--enchase-file-upload-item-state-gap', '1.5rem', at('file-upload-item-state', 2), 'column-gap', '24px'],
+        ['--enchase-file-upload-item-state-padding-block-end', '1rem', at('file-upload-item-state', 2), 'padding-bottom', '16px'],
+        ['--enchase-file-upload-item-state-color-error', 'rgb(7, 8, 9)', at('file-upload-item-message'), 'color'],
+        ['--enchase-file-upload-item-retry-color', 'rgb(10, 11, 12)', at('file-upload-item-retry'), 'color'],
+        ['--enchase-file-upload-item-retry-radius', '0.5rem', at('file-upload-item-retry'), 'border-top-left-radius', '8px'],
+        ['--enchase-file-upload-item-retry-font-weight', '800', at('file-upload-item-retry'), 'font-weight'],
+        ['--enchase-file-upload-item-retry-padding-inline', '1rem', at('file-upload-item-retry'), 'padding-left', '16px']
+      ],
+      withStates()
+    )
+  })
+
+  it('reads the hooks of the error and of the field for the refusals', async () => {
+    onRoot({ '--enchase-file-upload-error-font-size': '1.375rem', '--enchase-input-error-color': 'rgb(13, 14, 15)', '--enchase-input-gap': '1.5rem' })
+    renderInBrowser(stage(<FileUpload label="Anexos" multiple accept="image/*" />))
+    await userEvent.upload(input(), [hello(), report()])
+
+    await expect.poll(() => part('file-upload-rejections')).toBeTruthy()
+
+    const line = part('file-upload-rejections').querySelector('li') as HTMLElement
+
+    expect(getComputedStyle(line).fontSize).toBe('22px')
+    expect(getComputedStyle(line).color).toBe('rgb(13, 14, 15)')
+    expect(getComputedStyle(part('file-upload-rejections')).rowGap).toBe('24px')
+  })
+})
+
 describe('the look of the FileUpload in a real browser', () => {
   it('draws a dashed area that is two Inputs tall at least, with the corners of the fields', async () => {
     renderInBrowser(
@@ -669,6 +845,62 @@ describe('the layout of the FileUpload in a real browser', () => {
     for (const button of document.querySelectorAll('[data-slot="file-upload-item-remove"]')) expect(rect(button).right).toBeLessThanOrEqual(bounds.right + 0.5)
   })
 
+  it('keeps every state inside its item in a container of 320 px, with a long name, a long message and the retry button', async () => {
+    await page.viewport(320, 640)
+    document.body.style.margin = '0'
+
+    const long = (name: string, type: string) => new File(['x'], name, { type })
+
+    renderInBrowser(
+      <div data-testid="box" style={{ inlineSize: 320, overflow: 'auto' }}>
+        <FileUpload
+          label="Anexos"
+          fullWidth
+          multiple
+          onRetry={() => undefined}
+          defaultValue={[long(longName, 'application/pdf'), long(`${longName}.png`, 'image/png'), long(`${longName}.txt`, 'text/plain'), long(`${longName}.md`, 'text/markdown')]}
+          itemState={(file) =>
+            file.name.endsWith('.pdf')
+              ? { status: 'queued' }
+              : file.name.endsWith('.png')
+                ? { status: 'uploading', progress: 70 }
+                : file.name.endsWith('.txt')
+                  ? { status: 'done' }
+                  : { status: 'error', message: `Falhou ${'por um motivo muito comprido '.repeat(6)}${'semquebranenhuma'.repeat(5)}` }
+          }
+        />
+      </div>
+    )
+    await waitForSettled(() => document.body)
+
+    const box = document.querySelector<HTMLElement>('[data-testid="box"]') as HTMLElement
+    const bounds = rect(box)
+
+    expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth)
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(320)
+    expect(document.querySelectorAll('[data-slot="file-upload-item-state"]')).toHaveLength(4)
+
+    for (const item of document.querySelectorAll('[data-slot="file-upload-item"]'))
+      for (const inner of item.querySelectorAll('*')) {
+        expect(rect(inner).right, inner.getAttribute('data-slot') ?? inner.tagName).toBeLessThanOrEqual(rect(item).right + 0.5)
+        expect(rect(inner).left, inner.getAttribute('data-slot') ?? inner.tagName).toBeGreaterThanOrEqual(rect(item).left - 0.5)
+        expect(rect(item).right).toBeLessThanOrEqual(bounds.right + 0.5)
+      }
+
+    for (const state of document.querySelectorAll('[data-slot="file-upload-item-state"]')) {
+      expect((state as HTMLElement).scrollWidth).toBeLessThanOrEqual((state as HTMLElement).clientWidth)
+      expect(rect(state).height).toBeGreaterThan(0)
+    }
+
+    expect(rect(part('progress-track')).width).toBeGreaterThan(100)
+  })
+
+  it('mirrors the state in a right-to-left page: the retry button goes to the left of the message', () => {
+    renderInBrowser(rtl(stage(<FileUpload label="Anexos" defaultValue={[notes()]} onRetry={() => undefined} itemState={allStates} />)))
+
+    expect(rect(retry('notes.md')).left).toBeLessThan(rect(part('file-upload-item-message')).left)
+  })
+
   it('shrinks with a container that is narrower than its minimum width, instead of overflowing it', () => {
     renderInBrowser(
       <div data-testid="box" style={{ inlineSize: 180 }}>
@@ -773,6 +1005,26 @@ describe('the accessibility of the FileUpload in a real browser', () => {
       'never',
       mode
     )
+    await waitForSettled(() => document.body)
+
+    expect(await accessibilityViolations(document.body)).toEqual([])
+  })
+
+  it.each(['light', 'dark'] as const)('has no violations in the %s theme with the four states, the retry button and the refusals', async (mode) => {
+    paint()
+    renderInBrowser(
+      stage(
+        <>
+          <FileUpload label="Com estados" multiple accept=".txt,.png,.pdf,.md" defaultValue={[hello(), photo(), report(), notes()]} onRetry={() => undefined} itemState={allStates} />
+          <FileUpload label="Fechado" disabled defaultValue={[notes()]} onRetry={() => undefined} itemState={allStates} />
+          <FileUpload label="Com recusa" accept="image/*" helperText="Só imagens" />
+        </>
+      ),
+      'never',
+      mode
+    )
+    await userEvent.upload(document.querySelectorAll<HTMLInputElement>('input[type="file"]')[2] as HTMLInputElement, hello())
+    await expect.poll(() => part('file-upload-rejections')).toBeTruthy()
     await waitForSettled(() => document.body)
 
     expect(await accessibilityViolations(document.body)).toEqual([])

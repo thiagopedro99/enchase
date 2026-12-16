@@ -77,6 +77,23 @@ describe('FileUploadList', () => {
     expect(screen.getByRole('button', { name: 'Remove report.pdf' })).toBe(kept)
   })
 
+  it('gives each item the state at its own position, and the retry of the app', async () => {
+    const user = userEvent.setup()
+    const onRetry = vi.fn()
+
+    renderWithProviders(<FileUploadList files={[photo, report]} states={[undefined, { status: 'error', message: 'Caiu' }]} labels={fileUploadEn} locale="en" disabled={false} onRemove={vi.fn()} onRetry={onRetry} />)
+
+    const items = screen.getAllByRole('listitem')
+
+    expect(items[0]).not.toHaveAttribute('data-state')
+    expect(items[1]).toHaveAttribute('data-state', 'error')
+    expect(within(items[1] as HTMLElement).getByText('Caiu')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Try again: report.pdf' }))
+
+    expect(onRetry).toHaveBeenCalledWith(report)
+  })
+
   it('has no axe violations', async () => {
     const { container } = renderWithProviders(<FileUploadList files={[photo, report]} labels={fileUploadEn} locale="en" disabled={false} onRemove={vi.fn()} />)
 
