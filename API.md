@@ -977,9 +977,10 @@ Hides the text from the screen but keeps it in the accessibility tree. Use it to
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `ref` | `Ref<HTMLSpanElement>` | — | Ref of the `<span>`. |
+| `as` | `'span' \| 'div'` | `'span'` | Tag of the element: `span` or `div`. Use `div` for block content, such as a table or a list, which a `span` cannot hold. |
+| `ref` | `Ref<HTMLElement>` | — | Ref of the root element, which is the `as` tag (a `<span>` by default). |
 
-Also accepts the other attributes of `<span>`, passed on to the element.
+Also accepts the other HTML attributes of the root element.
 
 ## Hooks
 
