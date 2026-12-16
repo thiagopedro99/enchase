@@ -1,6 +1,31 @@
 import type { ReleasesTexts } from '../types.ts'
 
 export const releaseTexts: ReleasesTexts = {
+  '0.38.0': {
+    title: 'O menu lateral inteiro dentro da navegação',
+    summary: 'O `Sidebar` permanente passa a ser ele mesmo o landmark de navegação, com o cabeçalho e o rodapé dentro. O `VisuallyHidden` pode ser um `div`, e a documentação diz como pôr um ícone no botão e como testar um `Switch`.',
+    groups: {
+      novo: [
+        '`as` no `VisuallyHidden`: `span`, o padrão, ou `div`. Use `div` para esconder conteúdo em bloco, como uma tabela ou uma lista, que um `span` não pode conter.',
+        'Documentação: o `Button` não tem prop de ícone, o ícone entra como filho. A variante `danger` dele é pintada com `--enchase-color-error`, e não existe token `danger`.',
+        'Documentação: como agir sobre um `Switch`, um `Checkbox` ou um `RadioGroup` num teste. No Playwright, clique no texto do rótulo ou foque o controle e aperte Espaço, porque o input fica visualmente escondido.'
+      ],
+      mudou: [
+        'A raiz do `Sidebar` permanente é um `<nav>`, e o `[data-slot="sidebar-nav"]` é um `<div>` dentro dela. O que aparece na tela é igual, pixel a pixel. A variante em gaveta não mudou.',
+        'O `ref` do `Sidebar` e do `VisuallyHidden` passa a ser tipado como `Ref<HTMLElement>`. Um ref tipado para `div` ou para `span` continua compilando.'
+      ],
+      corrigido: [
+        'O cabeçalho, o rodapé e o botão de recolher do `Sidebar` permanente ficavam fora de qualquer landmark, e o axe os apontava com a regra `region` em tela larga. Agora ficam dentro da navegação.'
+      ]
+    },
+    migration: {
+      text: 'Nada a mudar na maioria dos apps. Se o seu CSS alcança a lista do menu lateral pela tag, use só o `data-slot`. E uma tabela escondida agora pode ir num `VisuallyHidden` com `as="div"`.',
+      blocks: [
+        { label: 'Seletor que vale nas duas variantes', code: "[data-slot='sidebar-nav'] {\n  padding-block: 1rem;\n}" },
+        { label: 'Uma tabela escondida da vista', code: '<VisuallyHidden as="div">\n  <table>\n    <caption>Visitas por mês</caption>\n    <tbody>\n      <tr>\n        <th scope="row">Janeiro</th>\n        <td>1.204</td>\n      </tr>\n    </tbody>\n  </table>\n</VisuallyHidden>' }
+      ]
+    }
+  },
   '0.37.0': {
     title: 'O nome da opção inclui a descrição',
     summary: 'Uma opção do `Combobox` com `description` passa a ter como nome o rótulo seguido da descrição. A documentação ganhou endereço próprio, e o pacote passa a ser construído com o Vite 8.4, com a ordem do CSS fixada.',

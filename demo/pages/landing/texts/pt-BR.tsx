@@ -53,7 +53,7 @@ const ptBR = {
   },
   hero: {
     announcement: (version: string) => `Novo na ${version}`,
-    news: 'O nome da opção inclui a descrição',
+    news: 'O menu lateral inteiro dentro da navegação',
     title: (accent: (word: string) => ReactNode) => (
       <>
         Componentes React {accent('lapidados')} para o seu produto

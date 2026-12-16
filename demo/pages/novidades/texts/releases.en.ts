@@ -1,6 +1,31 @@
 import type { ReleasesTexts } from '../types.ts'
 
 export const releaseTexts: ReleasesTexts = {
+  '0.38.0': {
+    title: 'The whole side menu inside the navigation',
+    summary: 'The permanent `Sidebar` is now the navigation landmark itself, with its header and footer inside. `VisuallyHidden` can be a `div`, and the documentation says how to put an icon in a button and how to test a `Switch`.',
+    groups: {
+      novo: [
+        '`as` on `VisuallyHidden`: `span`, the default, or `div`. Use `div` to hide block content, such as a table or a list, which a `span` cannot hold.',
+        'Documentation: the `Button` has no icon prop, the icon goes in as a child. Its `danger` variant is painted with `--enchase-color-error`, and no `danger` token exists.',
+        'Documentation: how to act on a `Switch`, a `Checkbox` or a `RadioGroup` in a test. In Playwright, click the label text or focus the control and press Space, because the input is visually hidden.'
+      ],
+      mudou: [
+        'The root of the permanent `Sidebar` is a `<nav>`, and `[data-slot="sidebar-nav"]` is a `<div>` inside it. What is drawn is the same, pixel by pixel. The drawer variant did not change.',
+        'The `ref` of the `Sidebar` and of the `VisuallyHidden` is typed as `Ref<HTMLElement>`. A ref typed for a `div` or for a `span` still compiles.'
+      ],
+      corrigido: [
+        'The header, the footer and the collapse button of the permanent `Sidebar` were outside every landmark, and axe reported them with the rule `region` on a wide screen. They are now inside the navigation.'
+      ]
+    },
+    migration: {
+      text: 'Nothing to change in most apps. If your CSS reaches the list of the sidebar by the tag, use the `data-slot` alone. And a hidden table can now go in a `VisuallyHidden` with `as="div"`.',
+      blocks: [
+        { label: 'Selector that matches in both variants', code: "[data-slot='sidebar-nav'] {\n  padding-block: 1rem;\n}" },
+        { label: 'A table hidden from sight', code: '<VisuallyHidden as="div">\n  <table>\n    <caption>Visits per month</caption>\n    <tbody>\n      <tr>\n        <th scope="row">January</th>\n        <td>1,204</td>\n      </tr>\n    </tbody>\n  </table>\n</VisuallyHidden>' }
+      ]
+    }
+  },
   '0.37.0': {
     title: 'The name of an option includes its description',
     summary: 'An option of the `Combobox` with a `description` is now named by the label followed by the description. The documentation has its own address, and the package is now built with Vite 8.4, with the order of the CSS fixed.',
