@@ -1,6 +1,28 @@
 import type { ReleasesTexts } from '../types.ts'
 
 export const releaseTexts: ReleasesTexts = {
+  '0.39.0': {
+    title: 'O estado de cada envio no campo de arquivos',
+    summary: 'O `FileUpload` experimental mostra como vai cada arquivo: na fila, enviando com uma barra de progresso, enviado, ou com falha e um botão para tentar de novo. O envio continua sendo do app. As recusas agora também aparecem na tela.',
+    groups: {
+      novo: [
+        '`itemState` no `FileUpload`: uma função que devolve `{ status, progress?, message? }` para cada arquivo, com `status` `queued`, `uploading`, `done` ou `error`. O item mostra o estado numa segunda linha e ganha `data-state`.',
+        '`onRetry` no `FileUpload`: um item com erro ganha o botão "Tentar de novo", e ao apertá-lo o foco vai para o botão de remover do mesmo item.',
+        'O campo anuncia quando um arquivo é enviado ou falha, numa frase só para os arquivos que mudam juntos. A fila e o progresso nunca são anunciados.',
+        'Uma story nova, `UploadingToABucket`, com o padrão do envio direto para um bucket.'
+      ],
+      mudou: [
+        'As recusas do `FileUpload` agora também aparecem na tela, numa lista abaixo da área de soltar que descreve o input. Até a 0.38.0 elas eram só anunciadas.'
+      ]
+    },
+    migration: {
+      text: 'Nada a mudar se você não usa o `FileUpload`. Para mostrar o estado de cada envio, passe `itemState`. Se o seu app já lista as recusas, fique com uma das duas listas.',
+      blocks: [
+        { label: 'O estado de cada arquivo', code: "<FileUpload\n  label=\"Anexos\"\n  multiple\n  value={files}\n  onValueChange={setFiles}\n  itemState={(file) => states.get(file)}\n  onRetry={(file) => send(file)}\n/>" },
+        { label: 'Manter a sua própria lista de recusas', code: "[data-slot='file-upload-rejections'] {\n  display: none;\n}" }
+      ]
+    }
+  },
   '0.38.0': {
     title: 'O menu lateral inteiro dentro da navegação',
     summary: 'O `Sidebar` permanente passa a ser ele mesmo o landmark de navegação, com o cabeçalho e o rodapé dentro. O `VisuallyHidden` pode ser um `div`, e a documentação diz como pôr um ícone no botão e como testar um `Switch`.',

@@ -1,6 +1,28 @@
 import type { ReleasesTexts } from '../types.ts'
 
 export const releaseTexts: ReleasesTexts = {
+  '0.39.0': {
+    title: 'The state of each upload in the file field',
+    summary: 'The experimental `FileUpload` shows how each file is going: in the queue, uploading with a progress bar, uploaded, or failed with a button to try again. The app still does the upload. The refusals now also show on the screen.',
+    groups: {
+      novo: [
+        '`itemState` on `FileUpload`: a function that returns `{ status, progress?, message? }` for each file, with `status` `queued`, `uploading`, `done` or `error`. The item shows it on a second line, and takes `data-state`.',
+        '`onRetry` on `FileUpload`: an item in error gets a "Try again" button, and the focus goes to the remove button of the same item when it is pressed.',
+        'The field announces when a file is uploaded or fails, in one sentence for the files that change together. The queue and the progress are never announced.',
+        'A new story, `UploadingToABucket`, with the pattern of an upload straight to storage.'
+      ],
+      mudou: [
+        'The refusals of the `FileUpload` now also show on the screen, in a list under the drop area that describes the input. Until 0.38.0 they were only announced.'
+      ]
+    },
+    migration: {
+      text: 'Nothing to change if you do not use the `FileUpload`. To show the state of each upload, pass `itemState`. If your app already lists the refusals, keep one of the two lists.',
+      blocks: [
+        { label: 'The state of each file', code: "<FileUpload\n  label=\"Attachments\"\n  multiple\n  value={files}\n  onValueChange={setFiles}\n  itemState={(file) => states.get(file)}\n  onRetry={(file) => send(file)}\n/>" },
+        { label: 'Keep your own list of refusals', code: "[data-slot='file-upload-rejections'] {\n  display: none;\n}" }
+      ]
+    }
+  },
   '0.38.0': {
     title: 'The whole side menu inside the navigation',
     summary: 'The permanent `Sidebar` is now the navigation landmark itself, with its header and footer inside. `VisuallyHidden` can be a `div`, and the documentation says how to put an icon in a button and how to test a `Switch`.',

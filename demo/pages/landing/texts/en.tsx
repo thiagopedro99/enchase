@@ -53,7 +53,7 @@ const en: LandingTexts = {
   },
   hero: {
     announcement: (version) => `New in ${version}`,
-    news: 'The whole side menu inside the navigation',
+    news: 'The state of each upload in the file field',
     title: (accent) => (
       <>
         {accent('Polished')} React components for your product
