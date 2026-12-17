@@ -1,5 +1,10 @@
 {
   "since": "0.38.0",
   "breaks": [],
-  "behavior": []
+  "behavior": [
+    {
+      "key": "hidden-input-size",
+      "note": "the input of the Checkbox, the Switch and each option of the RadioGroup is no longer 0 by 0: it has the size of the box, the track or the ring and sits over it, so its getBoundingClientRect() changes, and a Playwright click on [data-slot=\"checkbox-box\"], [data-slot=\"switch-track\"] or [data-slot=\"radio-group-control\"] is now intercepted by the input; a click on the input, on the label or on its text toggles it"
+    }
+  ]
 }
