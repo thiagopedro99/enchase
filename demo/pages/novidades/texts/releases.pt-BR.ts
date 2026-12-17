@@ -1,6 +1,29 @@
 import type { ReleasesTexts } from '../types.ts'
 
 export const releaseTexts: ReleasesTexts = {
+  '0.40.0': {
+    title: 'Caixas e chaves que as ferramentas de teste clicam',
+    summary: 'O input nativo do `Checkbox`, do `Switch` e do `RadioGroup` agora cobre o desenho, e o `click()` e o `check()` do Playwright funcionam neles. Em desenvolvimento, os providers avisam quando o CSS da biblioteca não está carregado.',
+    groups: {
+      novo: [
+        'Em desenvolvimento, o `ColorModeProvider` e o `UIProvider` mostram um único aviso `[enchase]` quando o CSS da biblioteca não está carregado, dizendo o que importar. Ele sai do build de produção e fica quieto no jsdom e no happy-dom.'
+      ],
+      mudou: [
+        'Um clique do Playwright na caixa, na trilha ou no anel (`[data-slot="checkbox-box"]`, `switch-track`, `radio-group-control`) agora é interceptado pelo input. Clique no input ou no rótulo, ou passe `force: true`.',
+        'O tamanho do input vem dos ganchos do desenho, então um CSS que muda o tamanho da caixa, da trilha ou do anel deve mudar o gancho.'
+      ],
+      corrigido: [
+        'O `click()`, o `check()` e o `setChecked()` do Playwright, e o `userEvent.click` do modo navegador do Vitest, alcançam o `Checkbox`, o `Switch`, o `RadioGroup`, o `CheckboxGroup` e a seleção de linhas da `Table`. Nada do que é desenhado muda.'
+      ]
+    },
+    migration: {
+      text: 'Nada a mudar, a não ser que um teste de navegador clique no desenho de um desses controles, ou que o seu CSS mude o tamanho dele sem o gancho.',
+      blocks: [
+        { label: 'Alcançar o controle pelo papel', code: "await page.getByRole('checkbox', { name: 'Aceito os termos' }).check()\nawait page.getByRole('switch', { name: 'Notificações' }).setChecked(true)" },
+        { label: 'Mudar o tamanho da caixa pelo gancho', code: ".terms {\n  --enchase-checkbox-box-size: 1.25rem;\n}" }
+      ]
+    }
+  },
   '0.39.0': {
     title: 'O estado de cada envio no campo de arquivos',
     summary: 'O `FileUpload` experimental mostra como vai cada arquivo: na fila, enviando com uma barra de progresso, enviado, ou com falha e um botão para tentar de novo. O envio continua sendo do app. As recusas agora também aparecem na tela.',

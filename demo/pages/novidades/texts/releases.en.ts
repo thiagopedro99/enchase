@@ -1,6 +1,29 @@
 import type { ReleasesTexts } from '../types.ts'
 
 export const releaseTexts: ReleasesTexts = {
+  '0.40.0': {
+    title: 'Checkboxes and switches that test tools can click',
+    summary: 'The native input of the `Checkbox`, the `Switch` and the `RadioGroup` now covers the drawing, so `click()` and `check()` of Playwright work on them. In development the providers warn when the stylesheet of the library is not loaded.',
+    groups: {
+      novo: [
+        'In development, `ColorModeProvider` and `UIProvider` log one `[enchase]` warning when the stylesheet of the library is not loaded, with what to import. It is removed from a production build and stays quiet in jsdom and happy-dom.'
+      ],
+      mudou: [
+        'A Playwright click on the box, the track or the ring (`[data-slot="checkbox-box"]`, `switch-track`, `radio-group-control`) is now intercepted by the input. Click the input or the label, or pass `force: true`.',
+        'The size of the input comes from the hooks of the drawing, so CSS that resizes the box, the track or the ring should set the hook.'
+      ],
+      corrigido: [
+        '`click()`, `check()` and `setChecked()` of Playwright, and `userEvent.click` of the browser mode of Vitest, reach the `Checkbox`, the `Switch`, the `RadioGroup`, the `CheckboxGroup` and the row selection of the `Table`. Nothing that is drawn changes.'
+      ]
+    },
+    migration: {
+      text: 'Nothing to change unless a browser test clicks the drawing of one of these controls, or your CSS resizes it without its hook.',
+      blocks: [
+        { label: 'Reach the control by its role', code: "await page.getByRole('checkbox', { name: 'Accept the terms' }).check()\nawait page.getByRole('switch', { name: 'Notifications' }).setChecked(true)" },
+        { label: 'Resize the box by its hook', code: ".terms {\n  --enchase-checkbox-box-size: 1.25rem;\n}" }
+      ]
+    }
+  },
   '0.39.0': {
     title: 'The state of each upload in the file field',
     summary: 'The experimental `FileUpload` shows how each file is going: in the queue, uploading with a progress bar, uploaded, or failed with a button to try again. The app still does the upload. The refusals now also show on the screen.',

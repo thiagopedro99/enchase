@@ -9,6 +9,7 @@ export const groupVariants: Record<GroupKind, 'success' | 'warning' | 'info'> = 
 export const anchorOf = (version: string) => `v-${version.replace(/\./g, '-')}`
 
 export const releases = [
+  { version: '0.40.0', previous: '0.39.0', date: '2026-12-17', behavior: true, groups: ['novo', 'mudou', 'corrigido'], blocks: ['tsx', 'css'] },
   { version: '0.39.0', previous: '0.38.0', date: '2026-12-17', behavior: true, groups: ['novo', 'mudou'], blocks: ['tsx', 'css'] },
   { version: '0.38.0', previous: '0.37.0', date: '2026-12-16', behavior: true, groups: ['novo', 'mudou', 'corrigido'], blocks: ['css', 'tsx'] },
   { version: '0.37.0', previous: '0.36.0', date: '2026-12-04', behavior: true, groups: ['mudou'], blocks: ['tsx'] },

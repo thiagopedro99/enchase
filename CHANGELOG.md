@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.40.0
+
+[compare changes](https://github.com/thiagopedro99/enchase/compare/v0.39.0...v0.40.0)
+
+### Enhancements
+
+- Warn in development when the library stylesheet is not loaded ([47442cd](https://github.com/thiagopedro99/enchase/commit/47442cd))
+
+### Fixes
+
+- Cover the drawing of Checkbox, Switch and RadioGroup with the native input ([321087f](https://github.com/thiagopedro99/enchase/commit/321087f))
+
+### Notes
+
+- No breaking change in the declarations. `npm run check:api` against 0.39.0 reports the same 34 keys of `exports`, the same 14 stable entries with 1,158 lines of declarations, none removed, changed or widened, 1,619 `--enchase-*` names (1 more, `--enchase-stylesheet`) and the same 381 `data-slot` names, and the same 991 hooks in the 5 styles. `api-breaks.json` declares one change of behavior, which is the second note.
+- The `<input>` of the `Checkbox`, of the `Switch` and of each option of the `RadioGroup` is no longer 0 by 0: it has the size of the box, of the track or of the ring, and it sits over it, still transparent. In a real browser, `click()`, `check()` and `setChecked()` of Playwright and `userEvent.click` of the browser mode of Vitest now reach the control, where until 0.39.0 they waited for an input that never became visible. The `CheckboxGroup` and the row selection of the `Table` use the `Checkbox`, so they work too. Nothing that is drawn changes: the stories of the three components, at 1280 and 320 pixels wide, in two styles and in both color modes, with hover and focus, are the same pixel for pixel.
+- What changes for your tests: a Playwright click on `[data-slot="checkbox-box"]`, `[data-slot="switch-track"]` or `[data-slot="radio-group-control"]` is now intercepted by the input, and Playwright refuses it. Click the input, the label or the text of the label (the way that 0.38.0 documented still works), or pass `force: true`. The `getBoundingClientRect()` of the input also changes, from 0 by 0 to the size of the drawing.
+- The size of the input comes from the hooks of the drawing: `--enchase-checkbox-box-size`, `--enchase-switch-track-width` with `--enchase-switch-track-height`, and `--enchase-radio-group-control-size`. If your CSS resizes the box, the track or the ring without them, set the hook instead, so that the input follows. The input sits at the start of the `<label>`, where the drawing is, and the `<label>` takes `isolation: isolate`, so its `z-index` stays inside it. The selection column of the `Table`, which centers the box in the cell, centers the input with it.
+- In development, `ColorModeProvider` and `UIProvider` now check once per page that the stylesheet of the library is loaded, and log one `[enchase]` warning that says what to import when it is not. `enchase/styles.css`, `enchase/styles.layer.css` and every file of `enchase/css/` set `--enchase-stylesheet: 1` on `:root`, in a rule of the lowest specificity, and `enchase/theme.css` does not. The check reads it after the page has loaded, stays quiet in jsdom and happy-dom, and is removed from a production build, which `test:size` checks. An app that imports the files of `enchase/css/` only in routes that it loads later gets the warning on the first page: import one of them with the entry of the app, such as `enchase/css/visually-hidden.css`.
+- The kit of `enchase eject` changes for the `Checkbox`, the `Switch`, the `RadioGroup` and the `Table`, in their `styles.module.css`; `enchase eject --diff` shows it. The providers are not in the kit, so the warning is not either.
+- Weight: the package goes from 1,317 to 1,320 files and from 644.0 kB packed (643,998 bytes) to 647.0 kB (647,003 bytes). The 3 new files are the check of the stylesheet (one of JavaScript and one declaration) and `docs/migration/0.40.md`. `styles.css` goes from 421,363 to 422,548 bytes and `styles.layer.css` from 421,428 to 422,613, with the rule of `--enchase-stylesheet` and the input of the three controls; `theme.css` stays at 45,303 bytes. Each of the 57 files of `enchase/css/` starts with the same rule, 47 bytes, which is all that `css/checkbox-group.css` gains (2,045 to 2,092), and the files with the input grow more: `css/checkbox.css` from 6,903 to 7,283 bytes, `css/switch.css` from 8,713 to 9,099, `css/radio-group.css` from 7,370 to 7,774 and `css/table.css` from 17,769 to 17,925. In `test:size` only the `ColorModeProvider` changes, minified: alone it goes from 61,560 to 62,292 bytes, with `shadcn` from 82,455 to 83,187, with `workbench` from 87,359 to 88,089 and with `material2` from 74,903 to 75,635, no budget raised; with `NODE_ENV` set to production it goes from 58,261 to 58,243, so the check and its message leave the build. The other rows are the same.
+- Checked: lint, `docs:api:check`, the build, the 7,581 jsdom tests, `build:lib`, `check:api` against 0.39.0, `pack:check` (publint and attw, with the 34 keys of `exports`), `test:consumer`, `test:eject`, `test:size` and the whole browser suite in real Chromium, 4,166 tests, pass here on the release commit. The code of the release, on the commit before it, passed CI: the package workflow, the browser suites in Chromium, Firefox and WebKit and the accessibility audit of the stories in the five styles and the two color modes. The new browser tests fail on 0.39.0, where `check()` waits for an input that never becomes visible, and pass now; the position of the input over the drawing was also measured in the stories of the three controls and of the `Table`, in the five styles, both densities and both directions, and the test of the centered input of the `Table` fails without its rule.
+
 ## v0.39.0
 
 [compare changes](https://github.com/thiagopedro99/enchase/compare/v0.38.0...v0.39.0)
