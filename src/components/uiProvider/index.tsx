@@ -5,6 +5,7 @@ import { defaultMotionSettings } from '../../motion/defaultData.ts'
 import { defaultBreakpoints, defaultDir, defaultLabels, defaultLocale } from './defaultData.ts'
 import { breakpointCss } from './breakpointCss.ts'
 import { UIContext } from './context.ts'
+import { warnWithoutStylesheet } from '@utils/stylesheetCheck.ts'
 
 import type { UIProviderProps } from './types.ts'
 
@@ -31,6 +32,14 @@ export const UIProvider = ({ children, motion, locale, labels, breakpoints, navi
   useEffect(() => {
     navigateRef.current = navigate
   }, [navigate])
+
+  useEffect(() => {
+    try {
+      if (process.env.NODE_ENV !== 'production') warnWithoutStylesheet()
+    } catch {
+      return
+    }
+  }, [])
 
   return (
     <UIContext.Provider value={value}>

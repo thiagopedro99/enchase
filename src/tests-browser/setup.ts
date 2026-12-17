@@ -3,6 +3,13 @@ import { cleanup } from '@testing-library/react'
 import { parkMouse } from './support/pointer.ts'
 import { afterEach } from 'vitest'
 import { page } from 'vitest/browser'
+import { sentinelRule } from '../../scripts/cssOutputs.mjs'
+
+const sentinel = document.createElement('style')
+
+sentinel.dataset.enchaseSentinel = ''
+sentinel.textContent = sentinelRule
+document.head.append(sentinel)
 
 afterEach(async () => {
   cleanup()

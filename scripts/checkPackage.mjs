@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { ladderProblems } from './cascadeLadder.mjs'
 import { consumerCss } from './consumerCss.mjs'
 import { cssFileProblems, cssOrderFile } from './cssFiles.mjs'
+import { sentinelCount, sentinelName } from './cssOutputs.mjs'
 import { deprecationGaps } from './hookDeclarations.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -167,7 +168,14 @@ for (const file of ['dist-lib/styles.css', 'dist-lib/styles.layer.css']) {
     if (css.includes(':dir(')) leaks.push(`${where} has :dir() selectors: an app that builds for a browser without :dir() gets them rewritten as :lang() lists, which follow the language of the page and not its direction, so a right to left rule must read the dir attribute`)
     if (css.includes(':lang(')) leaks.push(`${where} has :lang() selectors, which the sources do not: a right to left rule was rewritten as a list of languages, and a document with dir="rtl" and lang="en" is not mirrored`)
     if (css.includes('data-density')) leaks.push(`${where} reads data-density, which only theme.css may do: the compact density block is written with the theme, so that it follows the layer of the theme, and not with the components`)
+    if (css.split(sentinelName).length !== 2) leaks.push(`${where} must set ${sentinelName} once: it names it ${css.split(sentinelName).length - 1} times`)
   }
+}
+
+for (const file of ['dist-lib/styles.css', 'dist-lib/styles.layer.css']) {
+  const found = sentinelCount(readFileSync(join(root, file), 'utf8'))
+
+  if (found !== 1) leaks.push(`${file} must set ${sentinelName} once, which the providers read in development to tell that the stylesheet is loaded: it has ${found}`)
 }
 
 for (const file of ['dist-lib/styles.css', 'dist-lib/styles.layer.css']) {
@@ -177,6 +185,9 @@ for (const file of ['dist-lib/styles.css', 'dist-lib/styles.layer.css']) {
 }
 
 const themeFile = 'dist-lib/theme.css'
+
+if (readFileSync(join(root, themeFile), 'utf8').includes(sentinelName)) leaks.push(`${themeFile} sets ${sentinelName}: the sentinel says that the components are styled, and the theme alone does not style them`)
+
 const densitySelectors = [':root[data-density=compact]', ':where(:root[data-density=compact])']
 
 const themeStylesheets = [
@@ -251,4 +262,4 @@ if (leaks.length > 0) {
   process.exit(1)
 }
 
-console.log(`package outputs checked: ${built.length} export targets exist and are not empty, ${clientEntry} starts with "use client", each ${stylePrefix}<name> entry reaches only its own style, which no other entry reaches, and each ${headlessPrefix}<name> entry, and the ${experimentalPrefix}<name> that is an alias of it, starts with "use client" and reaches its hook and no component, stylesheet or other hook (${jsEntries.length} entries walked), the css mirrors right to left from the dir attribute, as published and after the default build of Vite, the css of each component is, all together and in order, the css of styles.css, with every module in one file and the map of the files as the javascript reaches them, and the compact density block is in theme.css once, behind the attribute on the root, and in no other stylesheet, and the eject kit has every file that it lists, out of the exports`)
+console.log(`package outputs checked: ${built.length} export targets exist and are not empty, ${clientEntry} starts with "use client", each ${stylePrefix}<name> entry reaches only its own style, which no other entry reaches, and each ${headlessPrefix}<name> entry, and the ${experimentalPrefix}<name> that is an alias of it, starts with "use client" and reaches its hook and no component, stylesheet or other hook (${jsEntries.length} entries walked), the css mirrors right to left from the dir attribute, as published and after the default build of Vite, the css of each component is, all together and in order, the css of styles.css, with every module in one file and the map of the files as the javascript reaches them, and the stylesheet of every component, and styles.css and styles.layer.css, set the sentinel that the providers read in development, which theme.css does not, and the compact density block is in theme.css once, behind the attribute on the root, and in no other stylesheet, and the eject kit has every file that it lists, out of the exports`)

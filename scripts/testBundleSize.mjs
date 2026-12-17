@@ -72,7 +72,7 @@ for (const name of names) {
 console.log(JSON.stringify(hooks))
 `
 
-const devOnlyMessages = ['below the minimum contrast', 'should stay at']
+const devOnlyMessages = ['below the minimum contrast', 'should stay at', 'The stylesheet of the library is not loaded']
 
 const bundle = async (project, entry, define = {}) => {
   const result = await build({

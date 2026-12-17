@@ -1,6 +1,8 @@
 import { posix } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
+import { sentinelCount, sentinelName, withSentinel, withoutSentinel } from './cssOutputs.mjs'
+
 export const formatVersion = 1
 
 const marker = /\n?\/\*\$vite\$:\d+\*\/\s*$/
@@ -277,7 +279,7 @@ export const cssComponents = ({ modules, js }) => {
   const needs = needsOf({ groups, js })
 
   return groups.map(({ key, files, modules: own }) => {
-    const css = joinModules(own)
+    const css = withSentinel(joinModules(own))
 
     return { key, file: `${key}.css`, files, needs: needs[key], css, bytes: Buffer.byteLength(css), gzip: gzipOf(css) }
   })
@@ -292,10 +294,16 @@ const rightToLeft = /\[dir=["']?rtl["']?\]/g
 
 const countOf = (css, pattern) => (css.match(pattern) ?? []).length
 
-export const cssFileProblems = ({ map, files, styles, sources, js, order }) => {
+export const cssFileProblems = ({ map, files: stamped, styles: stampedStyles, sources, js, order }) => {
   const problems = []
   const entries = Object.entries(map.components ?? {})
-  const names = Object.keys(files)
+  const names = Object.keys(stamped)
+  const files = Object.fromEntries(Object.entries(stamped).map(([name, css]) => [name, withoutSentinel(css)]))
+  const styles = withoutSentinel(stampedStyles)
+
+  if (sentinelCount(stampedStyles) !== 1) problems.push(`styles.css must have the rule that sets ${sentinelName} once, and it has ${sentinelCount(stampedStyles)}`)
+
+  for (const name of names) if (sentinelCount(stamped[name]) !== 1) problems.push(`css/${name} must have the rule that sets ${sentinelName} once, and it has ${sentinelCount(stamped[name])}`)
 
   if (map.format !== formatVersion) problems.push(`css/index.json has the format ${map.format}, and this build writes the format ${formatVersion}`)
 
@@ -309,8 +317,8 @@ export const cssFileProblems = ({ map, files, styles, sources, js, order }) => {
       continue
     }
 
-    if (Buffer.byteLength(css) !== component.bytes) problems.push(`css/index.json says that ${component.file} has ${component.bytes} bytes, and it has ${Buffer.byteLength(css)}`)
-    if (gzipOf(css) !== component.gzip) problems.push(`css/index.json says that ${component.file} has ${component.gzip} bytes in gzip, and it has ${gzipOf(css)}`)
+    if (Buffer.byteLength(stamped[component.file]) !== component.bytes) problems.push(`css/index.json says that ${component.file} has ${component.bytes} bytes, and it has ${Buffer.byteLength(stamped[component.file])}`)
+    if (gzipOf(stamped[component.file]) !== component.gzip) problems.push(`css/index.json says that ${component.file} has ${component.gzip} bytes in gzip, and it has ${gzipOf(stamped[component.file])}`)
     if (!css.endsWith('\n') || css.endsWith('\n\n')) problems.push(`css/${component.file} must end with one newline`)
     if (css.includes('$vite$')) problems.push(`css/${component.file} has the marker that Vite writes at the end of a stylesheet, which belongs to styles.css alone`)
     if (css.includes('data-density')) problems.push(`css/${component.file} reads data-density, which only theme.css may do`)

@@ -3,12 +3,19 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'url';
 import { dirname, resolve } from 'path';
 import cascadeLadder from './scripts/cascadeLadder.mjs';
+import { sentinelRule } from './scripts/cssOutputs.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
+const stylesheetSentinel = () => ({
+  name: 'enchase-stylesheet-sentinel',
+  apply: (_config: unknown, { command }: { command: string }) => command === 'serve' && !process.env.VITEST,
+  transformIndexHtml: () => [{ tag: 'style', children: sentinelRule, injectTo: 'head' as const }],
+});
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), stylesheetSentinel()],
 
   css: { postcss: { plugins: process.env.ENCHASE_CASCADE_LADDER === 'off' ? [] : [cascadeLadder()] } },
 

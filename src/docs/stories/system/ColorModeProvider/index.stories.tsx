@@ -72,7 +72,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: 'Applies the theme: it injects the `--enchase-*` variables, sets `data-theme` and `color-scheme` on the `<html>` and saves the mode (`light`, `dark` or `system`). The components read the variables, and `useColorMode` returns `{ mode, resolvedMode, setMode, toggleMode }`. The compact density is not a prop: put `data-density="compact"` on the `<html>` yourself (see System/Density in the Storybook). Its variables come with the theme, in the same layer when you pass `cssLayer`.'
+        component: 'Applies the theme: it injects the `--enchase-*` variables, sets `data-theme` and `color-scheme` on the `<html>` and saves the mode (`light`, `dark` or `system`). The components read the variables, and `useColorMode` returns `{ mode, resolvedMode, setMode, toggleMode }`. The compact density is not a prop: put `data-density="compact"` on the `<html>` yourself (see System/Density in the Storybook). Its variables come with the theme, in the same layer when you pass `cssLayer`. In development, once per page, it checks that the stylesheet of the library is loaded, by reading `--enchase-stylesheet` on `:root`, which `enchase/styles.css`, `enchase/styles.layer.css` and every file of `enchase/css/` set and `enchase/theme.css` does not: if it is missing when the page has loaded, it logs a `[enchase]` warning that says what to import. The `UIProvider` does the same check, and the warning shows only once between them. It never runs in production, in jsdom or in happy-dom.'
       }
     }
   },

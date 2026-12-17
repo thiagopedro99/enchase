@@ -3,6 +3,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { cssComponents, cssMap, joinModules, normalizeCss, orderModules } from './cssFiles.mjs'
+import { withoutSentinel } from './cssOutputs.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist-lib')
@@ -15,7 +16,7 @@ const filesOf = (directory, extension) =>
     .sort()
 
 try {
-  const styles = readFileSync(join(dist, 'styles.css'), 'utf8')
+  const styles = withoutSentinel(readFileSync(join(dist, 'styles.css'), 'utf8'))
   const modules = orderModules(styles, filesOf(split, '.css').map((path) => ({ path, css: readFileSync(join(split, path), 'utf8') })))
   const js = Object.fromEntries(filesOf(dist, '.js').map((path) => [path, readFileSync(join(dist, path), 'utf8')]))
 

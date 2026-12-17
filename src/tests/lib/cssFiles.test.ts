@@ -3,7 +3,10 @@ import { resolve, sep } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
+import { stylesheetProperty } from '@utils/stylesheetCheck.ts'
+import { ladderProblems } from '../../../scripts/cascadeLadder.mjs'
 import { componentOf, cssComponents, cssFileProblems, cssMap, cssOrderFile, joinModules, kebab, keepsMapOrder, keepsOrder, normalizeCss, orderModules, orderProblems, orderStyles, reachable, rulesOf, sameRules } from '../../../scripts/cssFiles.mjs'
+import { sentinelCount, sentinelName, sentinelRule, withSentinel, withoutSentinel } from '../../../scripts/cssOutputs.mjs'
 
 import type { CssMap } from '../../../scripts/cssFiles.mjs'
 
@@ -288,7 +291,7 @@ describe('cssComponents', () => {
     expect(components.map(({ key }) => key)).toEqual(['icon', 'button', 'button-link', 'toast'])
     expect(components.map(({ file }) => file)).toEqual(['icon.css', 'button.css', 'button-link.css', 'toast.css'])
     expect(components.map(({ needs }) => needs)).toEqual([[], [], ['icon', 'button'], ['icon']])
-    expect(components[0]).toMatchObject({ files: [icon.path, swap.path], css: '.i{display:inline-block}.s{flex-shrink:0}\n' })
+    expect(components[0]).toMatchObject({ files: [icon.path, swap.path], css: `${sentinelRule}\n.i{display:inline-block}.s{flex-shrink:0}\n` })
   })
 
   it('measures each file in bytes and in gzip', () => {
@@ -333,7 +336,7 @@ describe('cssFileProblems', () => {
     'components/toast/styles.module.js': 'export default {}'
   }
 
-  const styles = stylesOf(...modules)
+  const styles = withSentinel(stylesOf(...modules))
   const components = cssComponents({ modules, js })
   const sources = modules.map(({ path }) => path)
   const files = Object.fromEntries(components.map(({ file, css }) => [file, css]))
@@ -389,7 +392,9 @@ describe('cssFileProblems', () => {
   })
 
   it('accepts a declaration in another place of a rule, which the second build of Vite does', () => {
-    expect(check({ files: { ...files, 'button.css': '.b{color:red;margin:0}\n' }, map: withEntry('button', { bytes: 23, gzip: components[1]!.gzip }) }).filter((problem) => !problem.includes('gzip'))).toEqual([])
+    const moved = withSentinel('.b{color:red;margin:0}\n')
+
+    expect(check({ files: { ...files, 'button.css': moved }, map: withEntry('button', { bytes: Buffer.byteLength(moved), gzip: components[1]!.gzip }) }).filter((problem) => !problem.includes('gzip'))).toEqual([])
   })
 
   it('refuses a css module that is in no file, in two, under another component than its folder, or that the sources do not have', () => {
@@ -411,7 +416,43 @@ describe('cssFileProblems', () => {
     const rtlComponents = cssComponents({ modules: withRtl, js: { ...js, 'components/common/Badge/index.js': 'export const Badge = 1' } })
     const rtlFiles = Object.fromEntries(rtlComponents.map(({ file, css }) => [file, css]))
 
-    expect(cssFileProblems({ map: cssMap(rtlComponents), files: rtlFiles, styles: stylesOf(...withRtl), sources: withRtl.map(({ path }) => path), js: { ...js, 'components/common/Badge/index.js': 'export const Badge = 1' } })).toEqual([])
-    expect(cssFileProblems({ map: cssMap(rtlComponents), files: rtlFiles, styles: stylesOf(...modules, { css: '.r{top:0}\n' }), sources: withRtl.map(({ path }) => path), js }).join('\n')).toContain('[dir=rtl] selectors')
+    expect(cssFileProblems({ map: cssMap(rtlComponents), files: rtlFiles, styles: withSentinel(stylesOf(...withRtl)), sources: withRtl.map(({ path }) => path), js: { ...js, 'components/common/Badge/index.js': 'export const Badge = 1' } })).toEqual([])
+    expect(cssFileProblems({ map: cssMap(rtlComponents), files: rtlFiles, styles: withSentinel(stylesOf(...modules, { css: '.r{top:0}\n' })), sources: withRtl.map(({ path }) => path), js }).join('\n')).toContain('[dir=rtl] selectors')
+  })
+
+  it('wants the sentinel once in styles.css and once in each file', () => {
+    expect(check({ styles: withoutSentinel(styles) }).join('\n')).toContain(`styles.css must have the rule that sets ${sentinelName} once, and it has 0`)
+    expect(check({ styles: `${sentinelRule}\n${styles}` }).join('\n')).toContain('and it has 2')
+    expect(check({ files: { ...files, 'toast.css': withoutSentinel(files['toast.css']!) }, map: withEntry('toast', { bytes: Buffer.byteLength(withoutSentinel(files['toast.css']!)), gzip: 1 }) }).join('\n')).toContain(`css/toast.css must have the rule that sets ${sentinelName} once, and it has 0`)
+    expect(check({ files: { ...files, 'toast.css': `${sentinelRule}\n${files['toast.css']}` } }).join('\n')).toContain(`css/toast.css must have the rule that sets ${sentinelName} once, and it has 2`)
+  })
+})
+
+describe('the sentinel of the stylesheet', () => {
+  it('is the property that the providers read, and it is not in the theme', () => {
+    expect(sentinelName).toBe(stylesheetProperty)
+    expect(sentinelRule).toBe(`:where(:root):not(_ _){${stylesheetProperty}:1}`)
+  })
+
+  it('goes once at the start of a stylesheet, and only once when it is added again', () => {
+    const stamped = withSentinel('.a{top:0}\n')
+
+    expect(stamped).toBe(`${sentinelRule}\n.a{top:0}\n`)
+    expect(withSentinel(stamped)).toBe(stamped)
+    expect(sentinelCount(stamped)).toBe(1)
+    expect(sentinelCount('.a{top:0}\n')).toBe(0)
+    expect(withoutSentinel(stamped)).toBe('.a{top:0}\n')
+  })
+
+  it('sits on the bottom rung of the cascade ladder and matches the root', () => {
+    expect(ladderProblems(sentinelRule)).toEqual([])
+
+    const style = document.createElement('style')
+
+    style.textContent = sentinelRule
+    document.head.append(style)
+
+    expect(document.documentElement.matches(':where(:root):not(_ _)')).toBe(true)
+    style.remove()
   })
 })

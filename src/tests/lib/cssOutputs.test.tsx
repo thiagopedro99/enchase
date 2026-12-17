@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { defaultThemeCss } from 'enchase/theme'
 import { ColorModeProvider } from '@components/colorMode/index.tsx'
-import { layerOrder, layeredStyles, themeStylesheet } from '../../../scripts/cssOutputs.mjs'
+import { layerOrder, layeredStyles, sentinelName, themeStylesheet, withSentinel } from '../../../scripts/cssOutputs.mjs'
 
 describe('css outputs of the package', () => {
   it('writes the static theme with the same css the provider injects', () => {
@@ -28,5 +28,12 @@ describe('css outputs of the package', () => {
     expect(css.startsWith(layerOrder)).toBe(true)
     expect(layerOrder).toBe('@layer enchase-theme, enchase-base, enchase;')
     expect(css).toContain('@layer enchase {\n.a{color:red}\n}')
+  })
+
+  it('keeps the sentinel of the stylesheet inside the layer, and out of the theme', () => {
+    const css = layeredStyles(withSentinel('.a{color:red}'))
+
+    expect(css).toContain(`@layer enchase {\n:where(:root):not(_ _){${sentinelName}:1}\n.a{color:red}\n}`)
+    expect(themeStylesheet(defaultThemeCss)).not.toContain(sentinelName)
   })
 })

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, use
 
 import { colorModeScript, defaultColorMode, defaultStorageKey, getDefaultStorage, readStoredMode, subscribeToStoredMode, systemDarkQuery, writeStoredMode } from './defaultData.ts'
 import { useMediaQuery } from '@hooks/useMediaQuery.ts'
+import { warnWithoutStylesheet } from '@utils/stylesheetCheck.ts'
 import { defaultTheme } from '@styles/tokens/index.ts'
 import { createTheme } from '@styles/theme/createTheme.ts'
 import { defaultThemeCss, themeCss } from '@styles/css/declarations.ts'
@@ -54,10 +55,12 @@ export const ColorModeProvider = ({ children, theme, mode: controlledMode, defau
   }, [themeSet, cssLayer])
 
   useEffect(() => {
-    if (themeSet === undefined) return
-
     try {
       if (process.env.NODE_ENV === 'production') return
+
+      warnWithoutStylesheet()
+
+      if (themeSet === undefined) return
 
       const parts = [formatContrastIssues(validateTheme(themeSet)), formatMotionIssues(validateMotion(themeSet.base))].filter((part): part is string => part !== null)
       const message = parts.length === 0 ? null : parts.join('\n')
