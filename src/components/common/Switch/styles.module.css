@@ -7,6 +7,7 @@
   margin: 0;
   padding: 0;
   cursor: pointer;
+  isolation: isolate;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -20,11 +21,26 @@
 
 .hidden {
   position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 1;
+  box-sizing: border-box;
   margin: 0;
+  margin-block: auto;
   padding: 0;
+  border: 0;
   opacity: 0;
-  inline-size: 0;
-  block-size: 0;
+  appearance: none;
+  cursor: inherit;
+}
+
+:where(.hidden) {
+  inline-size: var(--enchase-switch-track-width, 3.25rem);
+  block-size: var(--enchase-switch-track-height, 2rem);
+}
+
+.hidden:disabled {
+  cursor: not-allowed;
 }
 
 .track {

@@ -175,6 +175,11 @@
   justify-content: center;
 }
 
+.select [data-slot='checkbox-input'] {
+  inset-inline: 0;
+  margin-inline: auto;
+}
+
 .expand {
   inline-size: 1%;
   min-inline-size: calc(var(--enchase-table-expand-toggle-size, max(24px, var(--enchase-hit-size, 40px))) + 2 * var(--enchase-table-cell-padding-inline, var(--enchase-space-md)));
