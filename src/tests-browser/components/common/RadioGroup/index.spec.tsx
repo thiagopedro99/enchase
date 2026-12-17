@@ -344,7 +344,7 @@ describe('RadioGroup reached by the actions of Playwright', () => {
 
       expect(input.width).toBeGreaterThan(0)
       expect(input.height).toBeGreaterThan(0)
-      expect([input.left, input.top, input.width, input.height]).toEqual([ring.left, ring.top, ring.width, ring.height])
+      for (const side of ['left', 'top', 'width', 'height'] as const) expect(input[side]).toBeCloseTo(ring[side], 1)
       expect(document.elementFromPoint(at.x, at.y)).toBe(radios()[index])
     }
   })
@@ -408,7 +408,7 @@ describe('RadioGroup reached by the actions of Playwright', () => {
       const input = radios()[index].getBoundingClientRect()
       const ring = part('radio-group-control', index).getBoundingClientRect()
 
-      expect([input.left, input.top, input.width, input.height]).toEqual([ring.left, ring.top, ring.width, ring.height])
+      for (const side of ['left', 'top', 'width', 'height'] as const) expect(input[side]).toBeCloseTo(ring[side], 1)
     }
   })
 

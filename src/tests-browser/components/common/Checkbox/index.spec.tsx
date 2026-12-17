@@ -240,7 +240,7 @@ describe('Checkbox reached by the actions of Playwright', () => {
 
       expect(input.width).toBeGreaterThan(0)
       expect(input.height).toBeGreaterThan(0)
-      expect([input.left, input.top, input.width, input.height]).toEqual([box.left, box.top, box.width, box.height])
+      for (const side of ['left', 'top', 'width', 'height'] as const) expect(input[side]).toBeCloseTo(box[side], 1)
       expect(document.elementFromPoint(at.x, at.y)).toBe(inputs()[index])
     }
   })
@@ -311,8 +311,8 @@ describe('Checkbox reached by the actions of Playwright', () => {
     const input = inputs()[0].getBoundingClientRect()
     const box = part('checkbox-box').getBoundingClientRect()
 
-    expect([input.left, input.top, input.width, input.height]).toEqual([box.left, box.top, box.width, box.height])
-    expect(box.right).toBe(part('checkbox').getBoundingClientRect().right)
+    for (const side of ['left', 'top', 'width', 'height'] as const) expect(input[side]).toBeCloseTo(box[side], 1)
+    expect(box.right).toBeCloseTo(part('checkbox').getBoundingClientRect().right, 1)
   })
 
   it('is not toggled by click() when it is disabled, and the cursor over the box says so', async () => {

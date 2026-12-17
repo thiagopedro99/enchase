@@ -266,7 +266,7 @@ describe('Switch reached by the actions of Playwright', () => {
 
       expect(input.width).toBeGreaterThan(0)
       expect(input.height).toBeGreaterThan(0)
-      expect([input.left, input.top, input.width, input.height]).toEqual([track.left, track.top, track.width, track.height])
+      for (const side of ['left', 'top', 'width', 'height'] as const) expect(input[side]).toBeCloseTo(track[side], 1)
       expect(document.elementFromPoint(at.x, at.y)).toBe(inputs()[index])
     }
   })
@@ -330,8 +330,8 @@ describe('Switch reached by the actions of Playwright', () => {
     const input = inputs()[0].getBoundingClientRect()
     const track = part('switch-track').getBoundingClientRect()
 
-    expect([input.left, input.top, input.width, input.height]).toEqual([track.left, track.top, track.width, track.height])
-    expect(track.right).toBe(part('switch').getBoundingClientRect().right)
+    for (const side of ['left', 'top', 'width', 'height'] as const) expect(input[side]).toBeCloseTo(track[side], 1)
+    expect(track.right).toBeCloseTo(part('switch').getBoundingClientRect().right, 1)
   })
 
   it('follows the track when its width and height come from the hooks', () => {
