@@ -4,6 +4,7 @@ import { page, userEvent } from 'vitest/browser'
 import { contrastRatio } from '@styles/theme/contrast.ts'
 import { RadioGroup } from '@components/common/RadioGroup/index.tsx'
 import { renderInBrowser } from '../../../support/harness.tsx'
+import { check, setChecked } from '../../../support/checkable.ts'
 import { setForcedColors, setReducedMotion } from '../../../support/media.ts'
 import { unlessWebkit } from '../../../support/browserSkips.ts'
 import { waitForSettled } from '../../../support/settle.ts'
@@ -27,10 +28,13 @@ const addStyle = (css: string) => {
 
 afterEach(async () => {
   added.splice(0).forEach((style) => style.remove())
+  document.documentElement.removeAttribute('dir')
   await setForcedColors('none')
 })
 
 const part = (name: string, index = 0) => document.body.querySelectorAll<HTMLElement>(`[data-slot="${name}"]`)[index]
+
+const inputSelector = '[data-slot="radio-group-input"]'
 
 const radios = () => [...document.body.querySelectorAll<HTMLInputElement>('[data-slot="radio-group-input"]')]
 
@@ -146,7 +150,7 @@ describe('RadioGroup in a real browser', () => {
   it('selects with a pointer on the ring as well as on the label', async () => {
     renderInBrowser(<RadioGroup label="Plano" options={plans} />)
 
-    await userEvent.click(part('radio-group-control', 1))
+    await userEvent.click(part('radio-group-control', 1), { force: true })
     expect(checkedValue()).toBe('pro')
 
     await userEvent.click(page.getByText('Equipe'))
@@ -326,5 +330,94 @@ describe('RadioGroup in forced colors', () => {
     expect(getComputedStyle(dot).opacity).toBe('1')
     expect(contrastRatio(paintOf(dot), canvas)).toBeGreaterThanOrEqual(3)
     expect(contrastRatio(getComputedStyle(part('radio-group-control', 1)).borderTopColor, canvas)).toBeGreaterThanOrEqual(3)
+  })
+})
+
+describe('RadioGroup reached by the actions of Playwright', () => {
+  it('gives each input the size and the place of its ring, with the input itself under the center of that ring', () => {
+    renderInBrowser(<RadioGroup label="Plano" options={plans} />)
+
+    for (const index of [0, 1, 2]) {
+      const input = radios()[index].getBoundingClientRect()
+      const ring = part('radio-group-control', index).getBoundingClientRect()
+      const at = centerOf(part('radio-group-control', index))
+
+      expect(input.width).toBeGreaterThan(0)
+      expect(input.height).toBeGreaterThan(0)
+      expect([input.left, input.top, input.width, input.height]).toEqual([ring.left, ring.top, ring.width, ring.height])
+      expect(document.elementFromPoint(at.x, at.y)).toBe(radios()[index])
+    }
+  })
+
+  it('selects an option with click() on its input', async () => {
+    renderInBrowser(<RadioGroup label="Plano" options={plans} />)
+
+    await userEvent.click(page.getByRole('radio', { name: 'Pro' }))
+    expect(checkedValue()).toBe('pro')
+
+    await userEvent.click(page.getByRole('radio', { name: 'Equipe' }))
+    expect(checkedValue()).toBe('team')
+  })
+
+  it('selects an option with check() and setChecked() on its input and tells the app', async () => {
+    const chosen: string[] = []
+
+    renderInBrowser(<RadioGroup label="Plano" options={plans} onValueChange={(value) => chosen.push(value)} />)
+
+    await check(inputSelector, 1)
+    expect(checkedValue()).toBe('pro')
+
+    await setChecked(inputSelector, true, 2)
+    expect(checkedValue()).toBe('team')
+    expect(chosen).toEqual(['pro', 'team'])
+  })
+
+  it('still selects from the text of the option and from a pointer on the ring', async () => {
+    renderInBrowser(<RadioGroup label="Plano" options={plans} />)
+
+    await userEvent.click(page.getByText('Pro'))
+    expect(checkedValue()).toBe('pro')
+
+    await userEvent.click(part('radio-group-control', 2), { force: true })
+    expect(checkedValue()).toBe('team')
+  })
+
+  it('stays invisible and inside a narrow container, in forced colors as well', async () => {
+    renderInBrowser(
+      <div style={{ inlineSize: 320 }}>
+        <RadioGroup label="Plano" options={plans} orientation="horizontal" defaultValue="pro" />
+      </div>
+    )
+    const container = part('radio-group').parentElement as HTMLElement
+
+    expect(getComputedStyle(radios()[0]).opacity).toBe('0')
+    expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth)
+
+    await setForcedColors('active')
+
+    expect(getComputedStyle(radios()[0]).opacity).toBe('0')
+    expect(getComputedStyle(radios()[0]).appearance).toBe('none')
+    expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth)
+  })
+
+  it('puts each input over its ring on the start side in right-to-left text', () => {
+    document.documentElement.setAttribute('dir', 'rtl')
+    renderInBrowser(<RadioGroup label="Plano" options={plans} />)
+
+    for (const index of [0, 1, 2]) {
+      const input = radios()[index].getBoundingClientRect()
+      const ring = part('radio-group-control', index).getBoundingClientRect()
+
+      expect([input.left, input.top, input.width, input.height]).toEqual([ring.left, ring.top, ring.width, ring.height])
+    }
+  })
+
+  it('does not select a disabled option with click(), and the cursor over its ring says so', async () => {
+    renderInBrowser(<RadioGroup label="Plano" options={[...plans.slice(0, 2), { ...plans[2], disabled: true }]} defaultValue="free" />)
+    const at = centerOf(part('radio-group-control', 2))
+
+    expect(getComputedStyle(document.elementFromPoint(at.x, at.y) as Element).cursor).toBe('not-allowed')
+    await userEvent.click(radios()[2], { force: true })
+    expect(checkedValue()).toBe('free')
   })
 })

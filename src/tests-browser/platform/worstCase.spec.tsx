@@ -52,7 +52,7 @@ const longSections: SidebarSection[] = [
 const isHidden = (element: Element) => element.closest('[data-slot="visually-hidden"], [hidden], [inert], [aria-hidden="true"]') !== null
 
 const controls = () =>
-  [...document.querySelectorAll<HTMLElement>('button, select, input:not([type="checkbox"]), [role="checkbox"], a[href]')].filter((element) => {
+  [...document.querySelectorAll<HTMLElement>('button, select, input:not([type="checkbox"], [type="radio"]), [role="checkbox"], a[href]')].filter((element) => {
     const box = element.getBoundingClientRect()
 
     return box.width > 1 && box.height > 1 && !isHidden(element) && element.getAttribute('data-slot') !== 'layout-skip-link'

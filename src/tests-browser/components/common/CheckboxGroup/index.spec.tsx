@@ -3,6 +3,7 @@ import { page, userEvent } from 'vitest/browser'
 
 import { CheckboxGroup } from '@components/common/CheckboxGroup/index.tsx'
 import { contrastRatio } from '@styles/theme/contrast.ts'
+import { check, setChecked } from '../../../support/checkable.ts'
 import { renderInBrowser } from '../../../support/harness.tsx'
 import { onRoot, part, parts, style } from '../../../support/hookProbes.ts'
 
@@ -109,12 +110,25 @@ describe('CheckboxGroup in a real browser', () => {
   it('checks and unchecks with a pointer on the box as well as on the label', async () => {
     renderInBrowser(<CheckboxGroup label="Assuntos" options={topics} />)
 
-    await userEvent.click(part('checkbox-box', 1))
+    await userEvent.click(part('checkbox-box', 1), { force: true })
     await userEvent.click(page.getByText('Eventos'))
 
     expect(checkedValues()).toEqual(['offers', 'events'])
 
     await userEvent.click(page.getByText('Ofertas'))
+
+    expect(checkedValues()).toEqual(['events'])
+  })
+
+  it('checks and unchecks an option with check() and setChecked() on its input', async () => {
+    renderInBrowser(<CheckboxGroup label="Assuntos" options={topics} />)
+
+    await check('[data-slot="checkbox-input"]', 1)
+    await setChecked('[data-slot="checkbox-input"]', true, 2)
+
+    expect(checkedValues()).toEqual(['offers', 'events'])
+
+    await setChecked('[data-slot="checkbox-input"]', false, 1)
 
     expect(checkedValues()).toEqual(['events'])
   })

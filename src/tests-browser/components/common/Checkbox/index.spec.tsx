@@ -4,6 +4,7 @@ import { page, userEvent } from 'vitest/browser'
 
 import { Checkbox } from '@components/common/Checkbox/index.tsx'
 import { contrastRatio } from '@styles/theme/contrast.ts'
+import { check, setChecked } from '../../../support/checkable.ts'
 import { setForcedColors } from '../../../support/media.ts'
 import { unlessWebkit } from '../../../support/browserSkips.ts'
 import { renderInBrowser } from '../../../support/harness.tsx'
@@ -22,6 +23,8 @@ const red = { r: 200, g: 40, b: 40, a: 1 }
 
 const white = { r: 250, g: 250, b: 250, a: 1 }
 
+const inputSelector = '[data-slot="checkbox-input"]'
+
 const inputs = () => [...document.body.querySelectorAll<HTMLInputElement>('[data-slot="checkbox-input"]')]
 
 const center = (box: HTMLElement) => {
@@ -38,6 +41,7 @@ const Clearing = () => {
 
 afterEach(async () => {
   document.documentElement.removeAttribute('style')
+  document.documentElement.removeAttribute('dir')
   await setForcedColors('none')
 })
 
@@ -217,5 +221,106 @@ describe('Checkbox indeterminate in a real browser', () => {
     expect(contrastRatio(dash.borderTopColor, style('checkbox-box').backgroundColor)).toBeGreaterThanOrEqual(3)
     expect(parseFloat(dash.borderTopWidth)).toBeGreaterThan(0)
     expect(parseFloat(getComputedStyle(part('checkbox-box').firstElementChild as Element).opacity)).toBe(1)
+  })
+})
+
+describe('Checkbox reached by the actions of Playwright', () => {
+  it('gives the input the size and the place of the box, with the input itself under the center of that box', () => {
+    renderInBrowser(
+      <>
+        <Checkbox label="Aceito" />
+        <Checkbox aria-label="Sem texto" />
+      </>
+    )
+
+    for (const index of [0, 1]) {
+      const input = inputs()[index].getBoundingClientRect()
+      const box = part('checkbox-box', index).getBoundingClientRect()
+      const at = center(part('checkbox-box', index))
+
+      expect(input.width).toBeGreaterThan(0)
+      expect(input.height).toBeGreaterThan(0)
+      expect([input.left, input.top, input.width, input.height]).toEqual([box.left, box.top, box.width, box.height])
+      expect(document.elementFromPoint(at.x, at.y)).toBe(inputs()[index])
+    }
+  })
+
+  it('toggles with click() on the input', async () => {
+    renderInBrowser(<Checkbox label="Aceito" />)
+    const input = page.getByRole('checkbox', { name: 'Aceito' })
+
+    await userEvent.click(input)
+    expect(inputs()[0].checked).toBe(true)
+
+    await userEvent.click(input)
+    expect(inputs()[0].checked).toBe(false)
+  })
+
+  it('toggles with check() and setChecked() on the input', async () => {
+    renderInBrowser(<Checkbox label="Aceito" />)
+
+    await check(inputSelector)
+    expect(inputs()[0].checked).toBe(true)
+
+    await setChecked(inputSelector, false)
+    expect(inputs()[0].checked).toBe(false)
+
+    await setChecked(inputSelector, true)
+    expect(inputs()[0].checked).toBe(true)
+  })
+
+  it('still toggles from the text of the label and from a pointer on the box', async () => {
+    renderInBrowser(<Checkbox label="Aceito" />)
+
+    await userEvent.click(page.getByText('Aceito'))
+    expect(inputs()[0].checked).toBe(true)
+
+    await userEvent.click(part('checkbox-box'), { force: true })
+    expect(inputs()[0].checked).toBe(false)
+  })
+
+  it('keeps a mixed box mixed after check() while the prop does not change', async () => {
+    renderInBrowser(<Checkbox label="Alguns" indeterminate />)
+
+    await check(inputSelector)
+
+    await expect.poll(() => inputs()[0].matches(':indeterminate')).toBe(true)
+  })
+
+  it('stays invisible and inside a narrow container, in forced colors as well', async () => {
+    renderInBrowser(
+      <div style={{ inlineSize: 320 }}>
+        <Checkbox label="Receber novidades por e-mail" defaultChecked />
+      </div>
+    )
+    const container = part('checkbox-field').parentElement as HTMLElement
+
+    expect(getComputedStyle(inputs()[0]).opacity).toBe('0')
+    expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth)
+
+    await setForcedColors('active')
+
+    expect(getComputedStyle(inputs()[0]).opacity).toBe('0')
+    expect(getComputedStyle(inputs()[0]).appearance).toBe('none')
+    expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth)
+  })
+
+  it('puts the input over the box on the start side in right-to-left text', () => {
+    document.documentElement.setAttribute('dir', 'rtl')
+    renderInBrowser(<Checkbox label="Aceito" />)
+    const input = inputs()[0].getBoundingClientRect()
+    const box = part('checkbox-box').getBoundingClientRect()
+
+    expect([input.left, input.top, input.width, input.height]).toEqual([box.left, box.top, box.width, box.height])
+    expect(box.right).toBe(part('checkbox').getBoundingClientRect().right)
+  })
+
+  it('is not toggled by click() when it is disabled, and the cursor over the box says so', async () => {
+    renderInBrowser(<Checkbox label="Bloqueado" disabled />)
+    const at = center(part('checkbox-box'))
+
+    expect(getComputedStyle(document.elementFromPoint(at.x, at.y) as Element).cursor).toBe('not-allowed')
+    await userEvent.click(inputs()[0], { force: true })
+    expect(inputs()[0].checked).toBe(false)
   })
 })

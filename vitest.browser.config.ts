@@ -74,6 +74,12 @@ const browserOptions = (provider = playwright()) => ({
     },
     parkMouse: async (context: { page: Page }) => {
       await context.page.mouse.move(-1, -1)
+    },
+    checkControl: async (context: { iframe: FrameLocator }, selector: string, index: number) => {
+      await context.iframe.locator(selector).nth(index).check({ timeout: 4000 })
+    },
+    setCheckedControl: async (context: { iframe: FrameLocator }, selector: string, index: number, checked: boolean) => {
+      await context.iframe.locator(selector).nth(index).setChecked(checked, { timeout: 4000 })
     }
   },
   instances: [{ browser }],

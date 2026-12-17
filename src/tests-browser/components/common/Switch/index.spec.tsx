@@ -5,6 +5,7 @@ import { contrastRatio } from '@styles/theme/contrast.ts'
 import { Switch } from '@components/common/Switch/index.tsx'
 import { renderInBrowser } from '../../../support/harness.tsx'
 import { unlessWebkit } from '../../../support/browserSkips.ts'
+import { check, setChecked } from '../../../support/checkable.ts'
 import { setForcedColors, setReducedMotion } from '../../../support/media.ts'
 import { waitForSettled } from '../../../support/settle.ts'
 
@@ -19,8 +20,19 @@ const addStyle = (css: string) => {
 
 afterEach(async () => {
   added.splice(0).forEach((style) => style.remove())
+  document.documentElement.removeAttribute('dir')
   await setForcedColors('none')
 })
+
+const inputSelector = '[data-slot="switch-input"]'
+
+const inputs = () => [...document.body.querySelectorAll<HTMLInputElement>(inputSelector)]
+
+const center = (element: HTMLElement) => {
+  const rect = element.getBoundingClientRect()
+
+  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+}
 
 const part = (name: string, index = 0) => document.body.querySelectorAll<HTMLElement>(`[data-slot="${name}"]`)[index]
 
@@ -84,7 +96,7 @@ describe('Switch in a real browser', () => {
     expect(thumbOffset()).toBeCloseTo(23, 0)
     expect(inside()).toBe(true)
 
-    await userEvent.click(part('switch-track'))
+    await userEvent.click(part('switch-track'), { force: true })
 
     expect(thumbOffset()).toBeCloseTo(9, 0)
   })
@@ -93,7 +105,7 @@ describe('Switch in a real browser', () => {
     renderInBrowser(<Switch label="Ligar" />)
     const input = page.getByRole('switch').element() as HTMLInputElement
 
-    await userEvent.click(part('switch-track'))
+    await userEvent.click(part('switch-track'), { force: true })
     expect(input.checked).toBe(true)
 
     await userEvent.click(page.getByText('Ligar'))
@@ -235,5 +247,110 @@ describe('Switch in forced colors', () => {
     expect(border(1)).not.toBe('rgba(0, 0, 0, 0)')
     expect(parseFloat(getComputedStyle(part('switch-thumb')).borderTopWidth)).toBeGreaterThanOrEqual(1)
     expect(thumbOffset(0)).toBeLessThan(thumbOffset(1))
+  })
+})
+
+describe('Switch reached by the actions of Playwright', () => {
+  it('gives the input the size and the place of the track, with the input itself under the center of that track', () => {
+    renderInBrowser(
+      <>
+        <Switch label="Ligar" />
+        <Switch aria-label="Sem texto" />
+      </>
+    )
+
+    for (const index of [0, 1]) {
+      const input = inputs()[index].getBoundingClientRect()
+      const track = part('switch-track', index).getBoundingClientRect()
+      const at = center(part('switch-track', index))
+
+      expect(input.width).toBeGreaterThan(0)
+      expect(input.height).toBeGreaterThan(0)
+      expect([input.left, input.top, input.width, input.height]).toEqual([track.left, track.top, track.width, track.height])
+      expect(document.elementFromPoint(at.x, at.y)).toBe(inputs()[index])
+    }
+  })
+
+  it('toggles with click() on the input', async () => {
+    renderInBrowser(<Switch label="Ligar" />)
+    const input = page.getByRole('switch', { name: 'Ligar' })
+
+    await userEvent.click(input)
+    expect(inputs()[0].checked).toBe(true)
+    expect(thumbOffset()).toBeCloseTo(23, 0)
+
+    await userEvent.click(input)
+    expect(inputs()[0].checked).toBe(false)
+  })
+
+  it('toggles with check() and setChecked() on the input', async () => {
+    renderInBrowser(<Switch label="Ligar" />)
+
+    await check(inputSelector)
+    expect(inputs()[0].checked).toBe(true)
+
+    await setChecked(inputSelector, false)
+    expect(inputs()[0].checked).toBe(false)
+
+    await setChecked(inputSelector, true)
+    expect(inputs()[0].checked).toBe(true)
+  })
+
+  it('still toggles from the text of the label and from a pointer on the track', async () => {
+    renderInBrowser(<Switch label="Ligar" />)
+
+    await userEvent.click(page.getByText('Ligar'))
+    expect(inputs()[0].checked).toBe(true)
+
+    await userEvent.click(part('switch-track'), { force: true })
+    expect(inputs()[0].checked).toBe(false)
+  })
+
+  it('stays invisible and inside a narrow container, in forced colors as well', async () => {
+    renderInBrowser(
+      <div style={{ inlineSize: 320 }}>
+        <Switch label="Receber novidades por e-mail" defaultChecked />
+      </div>
+    )
+    const container = part('switch-field').parentElement as HTMLElement
+
+    expect(getComputedStyle(inputs()[0]).opacity).toBe('0')
+    expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth)
+
+    await setForcedColors('active')
+
+    expect(getComputedStyle(inputs()[0]).opacity).toBe('0')
+    expect(getComputedStyle(inputs()[0]).appearance).toBe('none')
+    expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth)
+  })
+
+  it('puts the input over the track on the start side in right-to-left text', () => {
+    document.documentElement.setAttribute('dir', 'rtl')
+    renderInBrowser(<Switch label="Ligar" />)
+    const input = inputs()[0].getBoundingClientRect()
+    const track = part('switch-track').getBoundingClientRect()
+
+    expect([input.left, input.top, input.width, input.height]).toEqual([track.left, track.top, track.width, track.height])
+    expect(track.right).toBe(part('switch').getBoundingClientRect().right)
+  })
+
+  it('follows the track when its width and height come from the hooks', () => {
+    renderInBrowser(
+      <div style={{ '--enchase-switch-track-width': '100px', '--enchase-switch-track-height': '40px' } as object}>
+        <Switch label="Ligar" />
+      </div>
+    )
+    const input = inputs()[0].getBoundingClientRect()
+
+    expect([input.width, input.height]).toEqual([100, 40])
+  })
+
+  it('is not toggled by click() when it is disabled, and the cursor over the track says so', async () => {
+    renderInBrowser(<Switch label="Bloqueado" disabled />)
+    const at = center(part('switch-track'))
+
+    expect(getComputedStyle(document.elementFromPoint(at.x, at.y) as Element).cursor).toBe('not-allowed')
+    await userEvent.click(inputs()[0], { force: true })
+    expect(inputs()[0].checked).toBe(false)
   })
 })

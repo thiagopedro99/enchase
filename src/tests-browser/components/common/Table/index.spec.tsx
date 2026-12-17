@@ -5,6 +5,7 @@ import { page, userEvent } from 'vitest/browser'
 import { contrastRatio } from '@styles/theme/contrast.ts'
 import { Table } from '@components/common/Table/index.tsx'
 import { VisuallyHidden } from '@components/common/VisuallyHidden/index.tsx'
+import { check, setChecked } from '../../../support/checkable.ts'
 import { renderInBrowser } from '../../../support/harness.tsx'
 import { setForcedColors } from '../../../support/media.ts'
 import { letGoOfTheMouse, pressMouse } from '../../../support/pointer.ts'
@@ -812,6 +813,43 @@ describe('Table row selection in a real browser', () => {
     expect(parts('table-row')[1].hasAttribute('data-selected')).toBe(true)
     expect(inputs()[0].matches(':indeterminate')).toBe(true)
     expect(inputs()[0].checked).toBe(false)
+  })
+
+  it('selects a row and then every row with check() on their inputs', async () => {
+    const { Harness, changes } = selectable()
+    renderInBrowser(<Harness />)
+
+    await check('[data-slot="checkbox-input"]', 2)
+
+    expect(changes).toHaveBeenLastCalledWith(['#1002'])
+    expect(inputs()[2].checked).toBe(true)
+
+    await check('[data-slot="checkbox-input"]', 0)
+
+    expect(inputs().every((input) => input.checked)).toBe(true)
+
+    await setChecked('[data-slot="checkbox-input"]', false, 1)
+
+    expect(inputs()[1].checked).toBe(false)
+  })
+
+  it('centers the input of each selection checkbox over its box, as the column centers the box', async () => {
+    const { Harness } = selectable()
+    renderInBrowser(<Harness />)
+
+    const boxes = [...document.querySelectorAll('[data-slot="checkbox-box"]')]
+
+    expect(boxes.length).toBeGreaterThan(1)
+
+    for (const box of boxes) {
+      const input = box.closest('label')?.querySelector('[data-slot="checkbox-input"]')
+      const drawn = box.getBoundingClientRect()
+      const target = input!.getBoundingClientRect()
+
+      expect(Math.abs(target.left - drawn.left)).toBeLessThan(0.5)
+      expect(Math.abs(target.top - drawn.top)).toBeLessThan(0.5)
+      expect(Math.abs(target.width - drawn.width)).toBeLessThan(0.5)
+    }
   })
 
   it('selects every row from the select all box and clears them from it, with the mixed state gone', async () => {
