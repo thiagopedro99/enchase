@@ -86,3 +86,30 @@ describe('the publish job of the release workflow', () => {
     expect(publishes('publish', { decide: 'skipped', package: 'success', browsers: 'success' })).toBe(false)
   })
 })
+
+describe('the validation of the release notes before main', () => {
+  const packageWorkflow = readFileSync(path.join(root, '.github/workflows/package.yml'), 'utf8')
+  const manifest = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')) as { scripts: Record<string, string> }
+  const step = /^ {6}- if: (.+)\n {8}run: npm run release:check$/m.exec(packageWorkflow)
+
+  it('runs the validate mode of the script that the decide job runs on main', () => {
+    expect(manifest.scripts['release:check']).toBe('node scripts/release.mjs validate')
+    expect(workflow).toContain('run: node scripts/release.mjs check')
+  })
+
+  it('runs in the package workflow, before the install, on every ref but main', () => {
+    expect(step?.[1]).toBe("github.ref != 'refs/heads/main'")
+    expect(packageWorkflow.indexOf('npm run release:check')).toBeLessThan(packageWorkflow.indexOf('run: npm ci'))
+  })
+
+  it('runs on a push to dev and on pull requests, and is skipped when main reuses the workflow', () => {
+    const condition = new Function('github', `return ${step?.[1] ?? 'false'}`) as (github: { ref: string }) => boolean
+
+    expect(packageWorkflow).toMatch(/^on:\n {2}push:\n {4}branches: \[dev\]$/m)
+    expect(packageWorkflow).toMatch(/^ {2}pull_request:$/m)
+    expect(packageWorkflow).toMatch(/^ {2}workflow_call:$/m)
+    expect(condition({ ref: 'refs/heads/dev' })).toBe(true)
+    expect(condition({ ref: 'refs/pull/12/merge' })).toBe(true)
+    expect(condition({ ref: 'refs/heads/main' })).toBe(false)
+  })
+})

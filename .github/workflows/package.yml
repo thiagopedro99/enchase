@@ -57,6 +57,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - if: github.ref != 'refs/heads/main'
+        run: npm run release:check
       - run: npm ci
       - run: npm run lint
       - run: npm run docs:api:check

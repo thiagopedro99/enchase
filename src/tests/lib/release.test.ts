@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { compareVersions, decideRelease, distTag, extractSection, parseVersion, syncLockVersion } from '../../../scripts/release.mjs'
+import { assessRelease, compareVersions, decideRelease, distTag, extractSection, parseVersion, syncLockVersion } from '../../../scripts/release.mjs'
 
 describe('parseVersion', () => {
   it('reads the core numbers and the prerelease identifiers', () => {
@@ -123,5 +123,53 @@ describe('syncLockVersion', () => {
 
   it('works on a lock without the packages map', () => {
     expect(syncLockVersion({ name: 'enchase', version: '0.0.0' }, '0.1.0')).toEqual({ name: 'enchase', version: '0.1.0' })
+  })
+})
+
+describe('assessRelease', () => {
+  const file = { since: '0.39.0', breaks: [], behavior: [{ key: 'hidden-input-size', note: 'the input has the size of the box' }] }
+  const notes = (first: string) => `## v0.40.0\n\n### Notes\n\n${first}\n\n- A second bullet.\n\n## v0.39.0\n`
+  const release = (changelog: string, overrides: Record<string, unknown> = {}) => assessRelease({ version: '0.40.0', published: ['0.38.0', '0.39.0'], tagExists: false, readNotes: () => ({ file, changelog }), ...overrides })
+
+  it('passes a release whose first bullet cites each declared change', () => {
+    expect(release(notes('- The input is bigger (`hidden-input-size`).'))).toMatchObject({ failed: false, errors: [], decision: { action: 'publish' } })
+  })
+
+  it('fails a release whose first bullet does not cite a declared change', () => {
+    const result = release(notes('- No breaking change.'))
+
+    expect(result.failed).toBe(true)
+    expect(result.errors).toEqual([expect.stringContaining('the first bullet of the Notes must cite "hidden-input-size"')])
+  })
+
+  it('fails a release without a section in the changelog', () => {
+    expect(release('## v0.39.0\n').errors).toEqual([expect.stringContaining('has no section for v0.40.0')])
+  })
+
+  it('fails on the decision alone, with the same reasons as the workflow of main', () => {
+    expect(release(notes('- `hidden-input-size`'), { published: ['0.39.0', '0.41.0'] })).toMatchObject({ failed: true, decision: { action: 'fail' }, errors: [] })
+    expect(release(notes('- `hidden-input-size`'), { tagExists: true })).toMatchObject({ failed: true, decision: { action: 'fail' } })
+  })
+
+  it('does not read the notes, nor complain about them, when the version is already published', () => {
+    const readNotes = () => {
+      throw new Error('the notes were read')
+    }
+
+    expect(assessRelease({ version: '0.40.0', published: ['0.40.0'], tagExists: true, readNotes })).toMatchObject({ failed: false, errors: [], warnings: [], decision: { action: 'skip' } })
+    expect(assessRelease({ version: '0.40.0', published: ['0.40.0'], tagExists: false, readNotes })).toMatchObject({ failed: false, decision: { action: 'tag' } })
+    expect(assessRelease({ version: '0.0.0', published: ['0.40.0'], tagExists: false, readNotes })).toMatchObject({ failed: false, decision: { action: 'skip' } })
+  })
+
+  it('warns, without failing, about a file of breaks left from an older release', () => {
+    const result = release(notes('- No breaking change.'), { readNotes: () => ({ file: { ...file, since: '0.38.0' }, changelog: notes('- No breaking change.') }) })
+
+    expect(result).toMatchObject({ failed: false, errors: [] })
+    expect(result.warnings).toHaveLength(1)
+  })
+
+  it('gives the outputs that the workflow of main reads', () => {
+    expect(release(notes('- `hidden-input-size`')).outputs).toEqual({ action: 'publish', version: '0.40.0', tag: 'latest', prerelease: 'false', reason: '0.40.0 is not on npm yet' })
+    expect(release(notes('- `hidden-input-size`'), { version: '0.41.0-rc.1' }).outputs).toMatchObject({ tag: 'next', prerelease: 'true' })
   })
 })

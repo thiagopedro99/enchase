@@ -123,15 +123,29 @@ const remoteTagExists = (tag) => {
   throw new Error(`could not list the remote tags: ${result.stderr}`)
 }
 
-const check = async () => {
+export const assessRelease = ({ version, published, tagExists, readNotes }) => {
+  const decision = decideRelease({ version, published, tagExists })
+  const outputs = { action: decision.action, version, tag: decision.tag, prerelease: String(parseVersion(version).prerelease.length > 0), reason: decision.reason }
+  const { errors, warnings } = decision.action === 'publish' ? breaksAgainstNotes({ ...readNotes(), version, highest: highestOf(published) }) : { errors: [], warnings: [] }
+
+  return { decision, outputs, errors, warnings, failed: decision.action === 'fail' || errors.length > 0 }
+}
+
+const readIfExists = (file, read) => (existsSync(file) ? read(readFileSync(file, 'utf8')) : undefined)
+
+const check = async ({ writeOutputs }) => {
   const { name, version } = readPackage()
   const published = await publishedVersions(name)
-  const decision = decideRelease({ version, published, tagExists: remoteTagExists(`v${version}`) })
-  const outputs = { action: decision.action, version, tag: decision.tag, prerelease: String(parseVersion(version).prerelease.length > 0), reason: decision.reason }
+  const { decision, outputs, errors, warnings, failed } = assessRelease({
+    version,
+    published,
+    tagExists: remoteTagExists(`v${version}`),
+    readNotes: () => ({ file: readIfExists(join(root, breaksFile), JSON.parse), changelog: readIfExists(join(root, 'CHANGELOG.md'), String) ?? '' })
+  })
 
   console.log(`release decision: ${decision.action} (${decision.reason})`)
 
-  if (process.env.GITHUB_OUTPUT) {
+  if (writeOutputs && process.env.GITHUB_OUTPUT) {
     appendFileSync(
       process.env.GITHUB_OUTPUT,
       Object.entries(outputs)
@@ -140,19 +154,10 @@ const check = async () => {
     )
   }
 
-  if (decision.action === 'fail') process.exitCode = 1
+  for (const warning of warnings) console.log(`warning: ${warning}`)
+  for (const error of errors) console.error(`${breaksFile}: ${error}`)
 
-  if (decision.action === 'publish') {
-    const breaks = join(root, breaksFile)
-    const changelog = join(root, 'CHANGELOG.md')
-    const highest = highestOf(published)
-    const { errors, warnings } = breaksAgainstNotes({ file: existsSync(breaks) ? JSON.parse(readFileSync(breaks, 'utf8')) : undefined, changelog: existsSync(changelog) ? readFileSync(changelog, 'utf8') : '', version, highest })
-
-    for (const warning of warnings) console.log(`warning: ${warning}`)
-    for (const error of errors) console.error(`${breaksFile}: ${error}`)
-
-    if (errors.length > 0) process.exitCode = 1
-  }
+  if (failed) process.exitCode = 1
 }
 
 const notes = (version) => {
@@ -191,12 +196,13 @@ const prepare = (version) => {
 }
 
 const main = async ([command, argument]) => {
-  if (command === 'check') return check()
+  if (command === 'check') return check({ writeOutputs: true })
+  if (command === 'validate') return check({ writeOutputs: false })
   if (command === 'notes') return notes(argument)
   if (command === 'preview') return preview()
   if (command === 'prepare') return prepare(argument)
 
-  throw new Error('usage: node scripts/release.mjs <check | notes <version> | preview | prepare <version>>')
+  throw new Error('usage: node scripts/release.mjs <check | validate | notes <version> | preview | prepare <version>>')
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

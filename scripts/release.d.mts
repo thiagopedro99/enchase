@@ -15,3 +15,9 @@ export const decideRelease: (input: { version: string; published: string[]; tagE
 export const extractSection: (markdown: string, version: string) => string
 
 export const syncLockVersion: (lock: Record<string, unknown>, version: string) => Record<string, unknown>
+
+export type ReleaseNotes = { file: unknown; changelog: string }
+
+export type ReleaseOutputs = { action: ReleaseAction; version: string; tag: 'latest' | 'next'; prerelease: string; reason: string }
+
+export const assessRelease: (input: { version: string; published: string[]; tagExists: boolean; readNotes: () => ReleaseNotes }) => { decision: ReleaseDecision; outputs: ReleaseOutputs; errors: string[]; warnings: string[]; failed: boolean }
