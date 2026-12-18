@@ -88,18 +88,42 @@ describe('the browser tests workflow', () => {
     expect(browser).toContain("if: needs.changes.outputs.run == 'true'")
   })
 
-  it('splits firefox and webkit in shards that cover the whole suite, and runs chromium whole', () => {
-    const browser = job(browserTests, 'browser')
-    const shards = /^ {8}shard: \[([\d, ]+)\]$/m.exec(browser)?.[1]?.split(', ').map(Number) ?? []
-    const totals = [...browser.matchAll(/\{0\}\/(\d+)/g)].map((match) => Number(match[1]))
+  const jobsOf = (source: string) => {
+    const list = (key: string) => /\[([^\]]+)\]/.exec(new RegExp(`^ {8}${key}: (\\[.*\\])$`, 'm').exec(source)?.[1] ?? '')?.[1]?.split(', ') ?? []
+    const included = [...source.matchAll(/^ {10}- browser: (\w+)\n {12}shard: (\d+)\n {12}total: (\d+)$/gm)].map((match) => ({ browser: match[1], shard: Number(match[2]), total: Number(match[3]) }))
+    const crossed = list('browser').flatMap((browser) => list('shard').flatMap((shard) => list('total').map((total) => ({ browser, shard: Number(shard), total: Number(total) }))))
 
-    expect(browser).toMatch(/^ {8}browser: \[firefox, webkit\]$/m)
-    expect(browser).toMatch(/^ {8}include:\n {10}- browser: chromium\n {4}steps:/m)
-    expect(browser).toContain("run: node scripts/runBrowserTests.mjs ${{ matrix.browser }} ${{ matrix.shard && format('--shard={0}/")
-    expect(totals).toHaveLength(2)
-    expect(new Set(totals).size).toBe(1)
-    expect(shards.length).toBeGreaterThan(1)
-    expect(shards).toEqual(Array.from({ length: totals[0] ?? 0 }, (_, index) => index + 1))
+    return [...crossed, ...included]
+  }
+
+  it('splits every browser in shards that cover the whole suite, with the total next to each shard', () => {
+    const browser = job(browserTests, 'browser')
+    const jobs = jobsOf(browser)
+    const browsers = [...new Set(jobs.map((item) => item.browser))]
+
+    expect(browsers).toEqual(['firefox', 'webkit', 'chromium'])
+
+    for (const name of browsers) {
+      const own = jobs.filter((item) => item.browser === name)
+      const total = own[0]?.total ?? 0
+
+      expect(new Set(own.map((item) => item.total))).toEqual(new Set([total]))
+      expect(own.map((item) => item.shard)).toEqual(Array.from({ length: total }, (_, index) => index + 1))
+    }
+
+    expect(jobs.filter((item) => item.browser === 'chromium')).toHaveLength(3)
+    expect(jobs.filter((item) => item.browser !== 'chromium').every((item) => item.total === 5)).toBe(true)
+    expect(browser).toContain('run: node scripts/runBrowserTests.mjs ${{ matrix.browser }} --shard=${{ matrix.shard }}/${{ matrix.total }}')
+    expect(browser).toContain('name: ${{ matrix.browser }} ${{ matrix.shard }}/${{ matrix.total }}')
+    expect(browser).toContain("name: browser-failures-${{ matrix.browser }}-${{ matrix.shard }}")
+  })
+
+  it('has no job without a shard, so that the run only succeeds when every part of the suite passed', () => {
+    const browser = job(browserTests, 'browser')
+
+    expect(browser).not.toMatch(/matrix\.shard &&/)
+    expect(browser).toContain('fail-fast: false')
+    expect(browser).not.toContain('continue-on-error')
   })
 
   it('gets from the release workflow the permission that its first job asks for', () => {

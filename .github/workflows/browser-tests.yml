@@ -64,7 +64,7 @@ jobs:
         run: node scripts/browserTestsNeeded.mjs
 
   browser:
-    name: ${{ matrix.browser }}${{ matrix.shard && format(' {0}/5', matrix.shard) || '' }}
+    name: ${{ matrix.browser }} ${{ matrix.shard }}/${{ matrix.total }}
     needs: changes
     if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-24.04
@@ -76,8 +76,17 @@ jobs:
       matrix:
         browser: [firefox, webkit]
         shard: [1, 2, 3, 4, 5]
+        total: [5]
         include:
           - browser: chromium
+            shard: 1
+            total: 3
+          - browser: chromium
+            shard: 2
+            total: 3
+          - browser: chromium
+            shard: 3
+            total: 3
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -85,10 +94,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: node scripts/runBrowserTests.mjs ${{ matrix.browser }} ${{ matrix.shard && format('--shard={0}/5', matrix.shard) || '' }}
+      - run: node scripts/runBrowserTests.mjs ${{ matrix.browser }} --shard=${{ matrix.shard }}/${{ matrix.total }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: browser-failures-${{ matrix.browser }}${{ matrix.shard && format('-{0}', matrix.shard) || '' }}
+          name: browser-failures-${{ matrix.browser }}-${{ matrix.shard }}
           path: .vitest/failures
           if-no-files-found: ignore
